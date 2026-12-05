@@ -83,6 +83,16 @@ def rb(segs, ch=None):
 def kana(s):
     return re.sub(r'[.\-]', '', s or '')
 
+def kun_reads(kun):
+    """훈독 표기를 점·하이픈 없이 이어 붙일 때, 같은 읽기가 두 번 나오지 않게 순서대로 한 번만"""
+    out, seen = [], set()
+    for x in kun or []:
+        y = kana(x)
+        if y and y not in seen:
+            seen.add(y)
+            out.append(y)
+    return out
+
 def flow(text, last='b'):
     s = str(text or '')
     parts = re.split(r'\s+→\s*', s)
@@ -272,7 +282,7 @@ def kanji_page(ch):
 
     title = f'{ch} {means[0]}' + (f' (음 {eum[0]})' if eum else '') + f' · JLPT N{lv} 한자 읽기·예문 | 빛나는 일본어'
     # 설명: 150자 안팎
-    read_txt = ' '.join([('음독 ' + '・'.join(on)) if on else '', ('훈독 ' + '・'.join(kana(x) for x in kun)) if kun else '']).strip()
+    read_txt = ' '.join([('음독 ' + '・'.join(on)) if on else '', ('훈독 ' + '・'.join(kun_reads(kun))) if kun else '']).strip()
     eum_txt = ('한국 한자음 ' + '·'.join(eum)) if eum else '한국 한자음 미정'
     desc = f'{ch}({means[0]}, {eum_txt})는 JLPT N{lv} 상용한자 {i+1}번, 총 {strokes}획입니다. {exp}'
     if len(desc) > 155:
@@ -411,7 +421,7 @@ def kanji_page(ch):
     # 예문
     xs = d.get('x') or []
     ex_html = []
-    for t, name, rd in (('on', '음독', '・'.join(on)), ('kun', '훈독', '・'.join(kana(x) for x in kun))):
+    for t, name, rd in (('on', '음독', '・'.join(on)), ('kun', '훈독', '・'.join(kun_reads(kun)))):
         lst = [x for x in xs if x.get('t') == t]
         if not lst:
             continue
@@ -469,7 +479,7 @@ def kanji_page(ch):
 <section class="khead"><div class="kbig" lang="ja" aria-hidden="true">{esc(ch)}</div>
   <div class="kti"><p class="badges l{lv}"><span class="tag">JLPT N{lv}</span> 상용한자 {i+1}번 · 총 {strokes}획{f' <span class="type">{esc(typ)}문자</span>' if typ else ''}</p>
   <h1 class="kmean"><b>{esc(means[0])}</b>{(' <span>(' + esc(', '.join(means[1:])) + ')</span>') if len(means) > 1 else ''}</h1>
-  <p class="sub">한국 한자음 {esc('·'.join(eum) or '—')}{(' · ' + esc(' '.join([x for x in [('음 ' + '・'.join(on)) if on else '', ('훈 ' + '・'.join(kana(x) for x in kun)) if kun else ''] if x]))) if (on or kun) else ''}</p></div>
+  <p class="sub">한국 한자음 {esc('·'.join(eum) or '—')}{(' · ' + esc(' '.join([x for x in [('음 ' + '・'.join(on)) if on else '', ('훈 ' + '・'.join(kun_reads(kun))) if kun else ''] if x]))) if (on or kun) else ''}</p></div>
   {rep_btn}</section>
 <div class="kcols">
  <section class="card kpics"><div class="ch2"><h2>그림으로 보기</h2><small>눈으로 익히는 3단계 시각화</small></div>

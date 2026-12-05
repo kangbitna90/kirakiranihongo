@@ -41,6 +41,10 @@ function partInfo(el) {
 const seen = new Set(JSON.parse(localStorage.getItem('seen') || '[]'));
 const LV = { 5: ['입문 기초', '기초 필수 한자'], 4: ['초급 도약', '일상 회화 한자'], 3: ['중급 핵심', '실용 독해 한자'], 2: ['중상급 완성', '비즈니스·뉴스 한자'], 1: ['상급 마스터', '심화 상용한자 전체'] };
 const kana = s => (s || '').replace(/[.-]/g, '');
+// 훈독 표기를 점·하이픈 없이 이어 붙일 때, 같은 읽기가 두 번 나오지 않게 순서대로 한 번만
+const uniqKana = a => { const o = [], had = new Set(); for (const x of a || []) { const y = kana(x); if (y && !had.has(y)) { had.add(y); o.push(y); } } return o; };
+// 뜻 묶음을 괄호로 감싸되, 첫 항목이 이미 괄호로 시작하면 괄호가 겹치지 않게 그대로 쓴다 (丁 "(시가지의) 구획" 등)
+const parenList = a => { const s = (a || []).join(', '); return /^[(（]/.test(s) ? s : `(${s})`; };
 // r[8] = [상용한자표 음 수, 훈 수]: build.py 가 표 읽기를 앞에 두므로 앞 n 개가 표 읽기, 나머지는 표 외 읽기
 const jo = (r, t) => r[t].slice(0, r[8] ? r[8][t - 3] : r[t].length), gai = (r, t) => r[8] ? r[t].slice(r[8][t - 3]) : [];
 const tcard = i => { const r = K[i]; return `<a class="tk" href="#/k/${r[0]}"><span class="tn">${i + 1} ${esc(r[5][0] || '')}</span><span class="lv">N${r[1]}</span>
@@ -127,7 +131,7 @@ function kanji(ch) {
     <span class="pn2">${i ? `<a href="#/k/${K[i - 1][0]}">‹ ${i} <span lang="ja">${K[i - 1][0]}</span></a>` : ''}${i < K.length - 1 ? `<a href="#/k/${K[i + 1][0]}">${i + 2} <span lang="ja">${K[i + 1][0]}</span> ›</a>` : ''}</span></div>
   <section class="khead"><div class="kbig" lang="ja">${ch}</div>
     <div class="kti"><p class="badges l${r[1]}"><span class="tag">JLPT N${r[1]}</span> 상용한자 ${i + 1}번 · 총 ${r[2]}획 <span class="type" id="tb" hidden></span></p>
-    <p class="kmean"><b>${esc(r[6][0])}</b> <span id="means">${r[6].length > 1 ? '(' + esc(r[6].slice(1).join(', ')) + ')' : ''}</span></p></div>
+    <p class="kmean"><b>${esc(r[6][0])}</b> <span id="means">${r[6].length > 1 ? esc(parenList(r[6].slice(1))) : ''}</span></p></div>
     <button class="btn" id="say">🔊 대표 발음 듣기</button></section>
   <div class="kcols"><section class="card kpics"><div class="ch2"><h2>그림으로 보기</h2><small>눈으로 익히는 3단계 시각화</small></div>
     <div class="pics3"><figure id="f1"><figcaption><b>그림 조각별 색 구분</b></figcaption></figure><figure id="f2"><figcaption><b>연상 그림</b></figcaption></figure>
@@ -220,7 +224,7 @@ function explain(e, r) {
   if (!e) return;
   document.getElementById('formula').remove(); // 검수한 부품 설명이 있으면 획 데이터로 만든 공식은 겹치거나 틀린다(学 = 子)
   document.getElementById('mean').innerHTML = `“${esc(r[6][0])}” · ${esc(e.mean.join(', '))}`;
-  document.getElementById('means').textContent = `(${e.mean.join(', ')})`;
+  document.getElementById('means').textContent = parenList(e.mean);
   ['tb', 'tb2'].forEach(id => Object.assign(document.getElementById(id), { textContent: e.type + '문자', hidden: false }));
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
@@ -291,7 +295,7 @@ function examples(xs) {
   const ch = location.hash.split('/')[2] && decodeURIComponent(location.hash.split('/')[2]), r = K[byChar.get(ch)];
   // data-say: 브라우저 음성이 읽을 글(가나) · data-key: mp3 를 찾을 원문(예문은 한자+가나 원문으로 해시)
   const sp = (t, label, key) => `<button class="spk" data-say="${esc(t)}"${key ? ` data-key="${esc(key)}"` : ''} aria-label="${label} 듣기">🔊</button>`;
-  box.innerHTML = [['on', '음독', r[3].join('・')], ['kun', '훈독', r[4].map(kana).join('・')]].map(([t, name, rd]) => {
+  box.innerHTML = [['on', '음독', r[3].join('・')], ['kun', '훈독', uniqKana(r[4]).join('・')]].map(([t, name, rd]) => {
     const list = xs.filter(x => x.t === t);
     return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b><small lang="ja">${esc(rd)}</small></div>${list.map(x => `<div class="exw">
       <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
