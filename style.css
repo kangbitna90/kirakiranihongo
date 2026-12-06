@@ -1,15 +1,22 @@
+/* 빛나는 일본어 — 희귀 한자 보충 글꼴 (159자, 33KB) */
+@font-face{
+  font-family:"KiraRareHan";
+  src:url("/fonts/rare-hanja-v1.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+  unicode-range:U+3405, U+342C, U+342E, U+3431, U+3452, U+345E, U+34B3, U+34B8, U+34BC, U+34DE, U+353E, U+355E, U+3563, U+356F, U+3694, U+3761, U+3775, U+37B7, U+3829, U+382F, U+386D, U+387F, U+38FA, U+3905, U+3941, U+396F, U+3AC3-3AC4, U+3AD7, U+3AFA, U+3B0E, U+3BAF, U+3BE5, U+3C43, U+3C7F, U+3CC4, U+3CDF, U+3DB3, U+3E12, U+3E1A, U+414C, U+41C2, U+4343, U+43CD, U+4491, U+45B5, U+4613, U+465D, U+4674, U+470C, U+4836, U+48BD, U+49F9, U+4A23, U+4A2E, U+4A57, U+F9D0, U+FA38, U+20086-20087, U+20089-2008A, U+20094, U+200A2, U+200A4, U+200B9, U+200C9, U+2010E, U+20112, U+20122, U+20207, U+202B1, U+202BB, U+20336, U+20509, U+2053C, U+20674, U+206F1, U+2090E, U+20992, U+2099D, U+20A27, U+20A7A, U+20A9A, U+20AD3, U+20B1D, U+20B2A, U+20B36, U+20B38, U+20B9F, U+20BD1, U+20CCB, U+20DCE, U+211A7, U+211D2, U+2123C, U+212F2, U+2136E, U+21426, U+215D7, U+219CD, U+21A04, U+21AA2, U+21B74, U+21C42, U+21D00, U+21FEA, U+21FFA, U+2201C, U+22189, U+221B6, U+221C5, U+2233F, U+2234F, U+226A7, U+22843, U+2298F, U+229E2, U+22F38, U+22F73, U+22FF1, U+233B5, U+233DF, U+234C0, U+23950, U+23956, U+23A8A, U+23AED, U+23D92, U+241F3, U+241FE, U+24485, U+244FD, U+24514, U+24595, U+24ACA, U+24C08, U+25055, U+250E9, U+25115, U+2574C, U+25CD1, U+26521, U+26612, U+268DE, U+26951, U+26C29, U+27602, U+2761D, U+27751, U+27D2A, U+27DA0, U+28E0F, U+29810, U+29ACF, U+29C2A, U+29D4B, U+2A7B6, U+2C037;
+}
 :root{--bg:#FBF9F5;--card:#fff;--ink:#1E293B;--sub:#64748b;--line:#ece6da;--accent:#D97706;--gold:#F59E0B;--soft:#fff6e8;
   --c0:#c0392b;--c1:#1f6fb2;--c2:#2e8b57;--c3:#8e44ad;--c4:#b9770e;--c5:#16808a;--sh:0 1px 2px #0000000a,0 4px 14px #0000000d}
 @media (prefers-color-scheme:dark){:root{--bg:#17161a;--card:#222127;--ink:#efeef2;--sub:#a3a1ab;--line:#35333b;--accent:#F59E0B;--gold:#F59E0B;--soft:#2c2720;
   --c0:#ff7b6b;--c1:#6cb4f0;--c2:#6fd49b;--c3:#c792ea;--c4:#f0b860;--c5:#5fd0db}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
 a{color:var(--accent)}
 .sr{position:absolute;left:-9999px}
 header{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem 1rem;align-items:center;padding:.6rem 1.2rem;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);position:sticky;top:0;z-index:2}
 .logo{display:flex;gap:.55rem;align-items:center;text-decoration:none;color:var(--ink);line-height:1.15}
 .logo b{display:block;font-size:1.05rem}.logo small{color:var(--accent);font-size:.72rem;font-weight:700}
-.badge{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:9px;background:linear-gradient(135deg,#ffd27a,#f6a531);color:#8a3b00;font:700 1.2rem "Yu Mincho","Noto Serif JP",serif}
+.badge{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:9px;background:linear-gradient(135deg,#ffd27a,#f6a531);color:#8a3b00;font:700 1.2rem "Yu Mincho","Noto Serif JP","KiraRareHan",serif}
 nav{display:flex;flex-wrap:wrap;gap:.15rem;align-items:center;justify-content:center}
 nav a{padding:.3rem .65rem;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.92rem;font-weight:600}
 nav a:hover{background:var(--soft);color:var(--accent)}nav a[aria-current]{background:var(--accent);color:#fff}
@@ -41,7 +48,7 @@ h1{font-size:1.5rem;margin:.2rem 0 1rem}h2{font-size:1.15rem;margin:1.6rem 0 .6r
 .combo .cap{margin:0 0 .8rem;font-size:.78rem;color:var(--sub)}
 .eq,.eqn{display:grid;grid-template-columns:1fr auto 1fr auto 1.2fr;gap:.4rem;align-items:center;justify-items:center}
 .eq span{font-size:1.4rem;color:var(--sub)}.eqn{font-size:.72rem;color:var(--sub);margin-top:.3rem}.eqn span:last-child{font-weight:700;color:var(--ink)}
-.kbox{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:12px;border:2px solid #f2c14e;background:#fff8dc;color:#c27400;font:700 1.9rem "Yu Mincho","Noto Serif JP",serif;text-decoration:none}
+.kbox{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:12px;border:2px solid #f2c14e;background:#fff8dc;color:#c27400;font:700 1.9rem "Yu Mincho","Noto Serif JP","KiraRareHan",serif;text-decoration:none}
 .eq .kbox:nth-of-type(2){border-color:#a9b8ff;background:#eef1ff;color:#4b5bd6}
 .kbox.big2{width:4.6rem;height:4.6rem;font-size:1.8rem;letter-spacing:-.2em;border-color:var(--accent);background:var(--card);color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
 .say{margin:1rem 0 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;font-size:.82rem}.say b{color:var(--accent)}
@@ -65,15 +72,15 @@ h1{font-size:1.5rem;margin:.2rem 0 1rem}h2{font-size:1.15rem;margin:1.6rem 0 .6r
 .tk{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem .5rem .8rem;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
 .tk:hover{border-color:var(--gold);box-shadow:0 6px 18px color-mix(in srgb,var(--gold) 30%,transparent)}.tk .tn{position:absolute;left:.6rem;top:.45rem;font-size:.68rem;color:var(--sub)}
 .tk .lv{position:absolute;right:.5rem;top:.4rem;font-size:.65rem;font-weight:700;background:var(--line);border-radius:5px;padding:0 .35rem}
-.tk .ch{font:700 3rem/1.3 "Yu Mincho","Noto Serif JP",serif}.tk b{font-size:.88rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk small{font-size:.8rem;color:var(--accent);margin-top:.1rem}
+.tk .ch{font:700 3rem/1.3 "Yu Mincho","Noto Serif JP","KiraRareHan",serif}.tk b{font-size:.88rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk small{font-size:.8rem;color:var(--accent);margin-top:.1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.4rem}
 .grid a{background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center;text-decoration:none;color:var(--ink);padding:.3rem 0 .2rem}
 .grid a:hover{border-color:var(--accent)}
-.grid .ch{font-size:1.9rem;line-height:1.2;font-family:"Yu Mincho","Noto Serif JP",serif}.grid small{display:block;color:var(--sub);font-size:.7rem}
+.grid .ch{font-size:1.9rem;line-height:1.2;font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif}.grid small{display:block;color:var(--sub);font-size:.7rem}
 .tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
 .on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .head{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
-.big{font-size:5.5rem;line-height:1;font-family:"Yu Mincho","Noto Serif JP",serif}
+.big{font-size:5.5rem;line-height:1;font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif}
 .meta{color:var(--sub)}.ko{font-size:1.6rem;font-weight:700}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .pics figure{margin:0;text-align:center}.pics figcaption{color:var(--sub);font-size:.85rem}
@@ -98,8 +105,8 @@ dl.read{display:grid;grid-template-columns:7rem 1fr;gap:.3rem .8rem;margin:0}dl.
 img.kv{width:100%;max-width:260px;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;object-fit:cover}
 .story{font-size:1.1rem;margin:.8rem 0 0;padding:.6rem .9rem;background:var(--bg);border-radius:8px;line-height:1.7}
 .exs{display:grid;gap:1rem}.exw{border-bottom:1px dashed var(--line);padding-bottom:.8rem}.exw:last-child{border:0;padding:0}
-.word{font-size:1.5rem;font-family:"Yu Mincho","Noto Serif JP",serif;display:inline-block;margin-right:.6rem;white-space:nowrap}.wko{display:inline-block;color:var(--sub)}
-.ja{font-size:1.15rem;line-height:2.2;margin:.3rem 0 0;font-family:"Yu Gothic","Noto Sans JP",sans-serif}rt{font-size:.55em;color:var(--sub)}
+.word{font-size:1.5rem;font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif;display:inline-block;margin-right:.6rem;white-space:nowrap}.wko{display:inline-block;color:var(--sub)}
+.ja{font-size:1.15rem;line-height:2.2;margin:.3rem 0 0;font-family:"Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}rt{font-size:.55em;color:var(--sub)}
 .kor{margin:.1rem 0 0;color:var(--sub)}.src{font-size:.75rem;margin-left:.4rem}
 ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .eum{font-size:1.2rem;font-weight:700}
@@ -128,7 +135,7 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .kc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);transition:translate .15s}.kc:hover{translate:0 -2px;border-color:var(--accent)}
 .kc.known{background:var(--soft)}
 .kc a{display:flex;flex-direction:column;align-items:center;padding:1.1rem .3rem .8rem;text-decoration:none;color:var(--ink)}
-.kc .ch{font:700 2.6rem/1.2 "Yu Gothic","Noto Sans JP",sans-serif}.kc .kno{font-size:.8rem;color:var(--sub)}.kc .kno b{color:var(--ink)}
+.kc .ch{font:700 2.6rem/1.2 "Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}.kc .kno{font-size:.8rem;color:var(--sub)}.kc .kno b{color:var(--ink)}
 .kc small{font-size:.72rem;color:var(--accent);margin-top:.1rem}.noyomi .kc small{visibility:hidden}
 .star{position:absolute;right:.35rem;top:.3rem;border:0;background:none;padding:.1rem .3rem;font-size:1rem;color:#d8d2c4;line-height:1}.star[aria-pressed=true]{color:#f5a524}
 /* ---------- 한자 상세 ---------- */
@@ -136,7 +143,7 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .topbar>a{color:var(--sub);text-decoration:none;font-size:.9rem}.btn.kn{background:var(--soft);color:var(--accent);border-color:#f6c98a}
 .pn2{display:flex;gap:1rem;border-left:1px solid var(--line);padding-left:1rem}.pn2 a{color:var(--ink);text-decoration:none;font-size:.9rem}
 .khead{display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.4rem;margin:1.2rem 0;box-shadow:var(--sh)}
-.kbig{display:grid;place-items:center;width:6rem;height:6rem;border-radius:16px;background:var(--bg);border:1px solid var(--line);font:700 4rem "Yu Gothic","Noto Sans JP",sans-serif}
+.kbig{display:grid;place-items:center;width:6rem;height:6rem;border-radius:16px;background:var(--bg);border:1px solid var(--line);font:700 4rem "Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
 .kti{flex:1;min-width:14rem}.badges{margin:0;font-size:.82rem;color:var(--sub);display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.badges .tag{margin:0}
 .l5{--lc:#14b8a6}.l4{--lc:#10b981}.l3{--lc:#0ea5e9}.l2{--lc:#6366f1}.l1{--lc:#f59e0b}
 .kmean{margin:.3rem 0 0;color:var(--sub);font-size:1.05rem}.kmean b{font-size:1.9rem;color:var(--ink);margin-right:.3rem;display:inline-block;max-width:100%}

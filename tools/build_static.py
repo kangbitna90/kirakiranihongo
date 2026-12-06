@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261203c'
+V = '20261206d'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -510,6 +510,7 @@ def kanji_page(ch):
 # -*- coding: utf-8 -*-
 
 UPDATED = '2026년 12월 3일'
+ABOUT_UPDATED = '2026년 12월 6일'
 
 ABOUT = '''
 <p class="crumb"><a href="/">홈</a> › <b>소개</b></p>
@@ -545,6 +546,7 @@ ABOUT = '''
 읽기·예문·후리가나는 표본이 아니라 전수로 검수했습니다. 검수에서 확인된 오류는 데이터에 반영해 다시 배포합니다.
 그래도 사람이 만드는 자료인 만큼 틀린 곳이 남아 있을 수 있습니다. 발견하시면 <a href="/contact/">문의</a>로 알려 주세요. 확인해 고치겠습니다.</p>
 <p>연상 그림과 해설, 음성은 이 사이트를 위해 따로 만들었습니다. 한자를 처음 접하는 사람도 부담 없이 시작할 수 있도록 어려운 용어는 되도록 풀어 썼습니다.</p>
+<p>부품·어원 설명에 인용된 희귀 한자는 하나조노 명조(Hanazono Mincho) 글리프 가운데 필요한 159자만 뽑아 보충 글꼴로 싣고 있습니다. 글리프 출처는 <a href="https://glyphwiki.org/wiki/GlyphWiki:License">GlyphWiki</a>(자유 이용·수정·재배포 허용)입니다.</p>
 
 <h2>이렇게 쓰면 좋습니다</h2>
 <ol>
@@ -559,8 +561,8 @@ ABOUT = '''
 <p>빛나는 일본어는 강빛나가 개인으로 만들고 운영합니다. 사이트는 무료이며, 운영 비용을 위해 Google AdSense 광고를 싣습니다.
 광고는 학습 내용과 무관하게 표시될 수 있고, 광고를 눌러야 하는 의무는 없습니다.
 개인정보 처리에 대해서는 <a href="/privacy/">개인정보처리방침</a>을, 이용 조건은 <a href="/terms/">이용약관</a>을 봐 주세요.</p>
-<p class="updated">최종 수정 {{UPDATED}}</p>
-'''.replace('{{UPDATED}}', UPDATED)
+<p class="updated">최종 수정 {{ABOUT_UPDATED}}</p>
+'''.replace('{{ABOUT_UPDATED}}', ABOUT_UPDATED)
 
 CONTACT = '''
 <p class="crumb"><a href="/">홈</a> › <b>문의</b></p>
