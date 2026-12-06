@@ -274,7 +274,7 @@ def kanji_page(ch):
     on, kun = jo(r, 3), jo(r, 4)
     on_g, kun_g = gai(r, 3), gai(r, 4)
     url = f'{SITE}/k/{enc(ch)}/'
-    pic = e.get('pic_ko') or PIC.get(ch, '')
+    pic = PIC.get(ch, '') or e.get('pic_ko', '')  # SPA(app.js)와 같은 data/pics.js 문장을 먼저 쓰고, 없을 때만 data/k의 pic_ko로 대체
     exp = e.get('exp', '')
     chain = e.get('chain', '')
     note = e.get('note', '')
