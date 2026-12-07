@@ -282,8 +282,9 @@ def spk_button(text, key, label):
 import re
 _CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
 _JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
-_JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ',
-         'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+
+_CHO_OF = {'ㄱ': 1, 'ㄲ': 1, 'ㅋ': 1, 'ㅂ': 17, 'ㅃ': 17, 'ㅍ': 17}
+_LONGV = ('ㅗ', 'ㅛ', 'ㅜ', 'ㅠ')
 
 
 def _syl(cho, jung, jong=0):
@@ -297,20 +298,24 @@ def _parts(s):
 
 def _set_jong(s, jong):
     cho, jung, j = _parts(s)
-    if j:
-        return s
-    return _syl(_CHO[cho], _JUNG[jung], jong)
+    return s if j else _syl(_CHO[cho], _JUNG[jung], jong)
 
 
 def _vowel(s):
     return _JUNG[_parts(s)[1]]
 
 
-_CHO_OF = {}  # 초성 인덱스 → 받침 인덱스 for っ
-for _c in 'ㄱㄲㅋ':
-    _CHO_OF[_c] = 1
-for _c in 'ㅂㅃㅍ':
-    _CHO_OF[_c] = 17
+def _is_hangul(c):
+    return '\uac00' <= c <= '\ud7a3'
+
+
+def _is_kanji(c):
+    return '\u4e00' <= c <= '\u9fff' or '\u3400' <= c <= '\u4dbf' or '\uf900' <= c <= '\ufaff'
+
+
+def _is_kata(c):
+    return '\u30a1' <= c <= '\u30ff'
+
 
 _KANA = {}
 for h, k in [('あ', '아'), ('い', '이'), ('う', '우'), ('え', '에'), ('お', '오'),
@@ -331,33 +336,33 @@ for h, k in [('あ', '아'), ('い', '이'), ('う', '우'), ('え', '에'), ('�
              ('ぁ', '아'), ('ぃ', '이'), ('ぅ', '우'), ('ぇ', '에'), ('ぉ', '오')]:
     _KANA[h] = k
 
-_YOON = {'きゃ': '캬', 'きゅ': '큐', 'きょ': '쿄', 'ぎゃ': '갸', 'ぎゅ': '규', 'ぎょ': '교',
-         'しゃ': '샤', 'しゅ': '슈', 'しょ': '쇼', 'じゃ': '자', 'じゅ': '주', 'じょ': '조',
-         'ちゃ': '차', 'ちゅ': '츄', 'ちょ': '초', 'ぢゃ': '자', 'ぢゅ': '주', 'ぢょ': '조',
-         'にゃ': '냐', 'にゅ': '뉴', 'にょ': '뇨', 'ひゃ': '햐', 'ひゅ': '휴', 'ひょ': '효',
-         'びゃ': '뱌', 'びゅ': '뷰', 'びょ': '뵤', 'ぴゃ': '퍄', 'ぴゅ': '퓨', 'ぴょ': '표',
-         'みゃ': '먀', 'みゅ': '뮤', 'みょ': '묘', 'りゃ': '랴', 'りゅ': '류', 'りょ': '료',
-         'うぃ': '위', 'うぇ': '웨', 'うぉ': '워', 'いぇ': '예',
-         'ふぁ': '화', 'ふぃ': '휘', 'ふぇ': '훼', 'ふぉ': '훠', 'ふゅ': '휴',
-         'てぃ': '티', 'てゅ': '튜', 'でぃ': '디', 'でゅ': '듀', 'とぅ': '투', 'どぅ': '두',
-         'つぁ': '차', 'つぃ': '치', 'つぇ': '체', 'つぉ': '초', 'ぐぁ': '과', 'くぁ': '콰'}
-_KANA.update(_YOON)
-
-_KA = str.maketrans({chr(c): chr(c + 0x60) for c in range(0x3041, 0x3097)})
+_KANA.update({'きゃ': '캬', 'きゅ': '큐', 'きょ': '쿄', 'ぎゃ': '갸', 'ぎゅ': '규', 'ぎょ': '교',
+              'しゃ': '샤', 'しゅ': '슈', 'しょ': '쇼', 'じゃ': '자', 'じゅ': '주', 'じょ': '조',
+              'ちゃ': '차', 'ちゅ': '츄', 'ちょ': '초', 'ぢゃ': '자', 'ぢゅ': '주', 'ぢょ': '조',
+              'にゃ': '냐', 'にゅ': '뉴', 'にょ': '뇨', 'ひゃ': '햐', 'ひゅ': '휴', 'ひょ': '효',
+              'びゃ': '뱌', 'びゅ': '뷰', 'びょ': '뵤', 'ぴゃ': '퍄', 'ぴゅ': '퓨', 'ぴょ': '표',
+              'みゃ': '먀', 'みゅ': '뮤', 'みょ': '묘', 'りゃ': '랴', 'りゅ': '류', 'りょ': '료',
+              'うぃ': '위', 'うぇ': '웨', 'うぉ': '워', 'いぇ': '예',
+              'ふぁ': '화', 'ふぃ': '휘', 'ふぇ': '훼', 'ふぉ': '훠', 'ふゅ': '휴',
+              'てぃ': '티', 'てゅ': '튜', 'でぃ': '디', 'でゅ': '듀', 'とぅ': '투', 'どぅ': '두',
+              'つぁ': '차', 'つぃ': '치', 'つぇ': '체', 'つぉ': '초', 'ぐぁ': '과', 'くぁ': '콰'})
 for _h in list(_KANA):
     if all('\u3041' <= c <= '\u3096' for c in _h):
-        _KANA.setdefault(_h.translate(_KA), _KANA[_h])
+        _KANA.setdefault(''.join(chr(ord(c) + 0x60) for c in _h), _KANA[_h])
 _KANA.update({'ヵ': '카', 'ヶ': '카', 'ヮ': '와', 'ヰ': '이', 'ヱ': '에', 'ヲ': '오', 'ヴ': '부'})
 
 _PUNCT = {'。': '.', '、': ', ', '．': '.', '，': ', ', '！': '!', '？': '?', '・': '·',
           '「': '「', '」': '」', '（': '(', '）': ')', '　': ' ', '…': '…', '：': ':', '；': ';',
           '～': '~', '〜': '~', '”': '”', '‘': '‘', '’': '’', '“': '“', ' ': ' ',
-          '：': ':', '％': '%', '＃': '#'}
+          '％': '%', '＃': '#'}
 _FIXED = {'こんにちは': '콘니치와', 'こんばんは': '콘반와', 'こんにちわ': '콘니치와'}
+_PUNCT_ONLY = '。、！？，．…」）'
+_PARTICLES = set('はがをにでとのもへやかねよなぞぜさわ')
+_LEAD_SPLIT = 'はへをがにのも'   # 앞 낱말 뒤에 붙어 뭉친 조사 후보
+_CASE_AFTER = 'のにとが'         # 이 글자 뒤의 は/へ 는 조사
 
 
 def _units(kana):
-    """(종류, 값, 시작위치) 목록. 종류: S 음절 / G っ / N ん / L ー / P 문장부호 / X 못 읽음"""
     out = []
     i, n = 0, len(kana)
     while i < n:
@@ -383,20 +388,22 @@ def _units(kana):
     return out
 
 
-_LONGV = ('ㅗ', 'ㅛ', 'ㅜ', 'ㅠ')  # お단·う단 + う, ー 로 길게 읽는 모음
+def _clean(s):
+    s = re.sub(r'[ \t]+', ' ', s)
+    s = re.sub(r' +([,.;:!?)\]])', r'\1', s)
+    s = re.sub(r'([(\[]) +', r'\1', s)
+    s = re.sub(r'([,.]){2,}', r'\1', s)
+    return s.strip()
 
 
 def kana_to_hangul(kana, surface='', lead=''):
-    """가나 읽기 → 한글 독음 (お단·う단+う, ー 는 앞 모음으로 흡수). lead: 앞 낱말에 이어 붙일 때 그 끝 글자."""
     keep_u = bool(surface) and surface != kana and any(_is_kanji(c) for c in surface) \
         and surface[-1] in ('う', 'ウ') and kana[-1:] in ('う', 'ウ')
     units = _units(kana)
-    # 장음 흡수: お단 뒤의 う
     kept = []
     for u in units:
         if u[0] == 'S' and u[2] > 0 and kana[u[2]] in ('う', 'ウ') and kept and kept[-1][0] == 'S':
-            prev = kept[-1][1]
-            if _vowel(prev) in _LONGV and not (keep_u and u[2] == len(kana) - 1):
+            if _vowel(kept[-1][1]) in _LONGV and not (keep_u and u[2] == len(kana) - 1):
                 continue
         kept.append(u)
     out, warn = list(lead), []
@@ -407,17 +414,16 @@ def kana_to_hangul(kana, surface='', lead=''):
             continue
         elif u[0] == 'G':
             nxt = next((x for x in kept[idx + 1:] if x[0] in ('S', 'P', 'X')), None)
-            jong = 19  # ㅅ
+            jong = 19
             if nxt and nxt[0] == 'S':
                 jong = _CHO_OF.get(_CHO[_parts(nxt[1])[0]], 19)
             if out and _is_hangul(out[-1]):
                 out[-1] = _set_jong(out[-1], jong)
         elif u[0] == 'N':
             nxt = next((x for x in kept[idx + 1:] if x[0] in ('S', 'P', 'X')), None)
-            jong = 4  # ㄴ
-            if nxt and nxt[0] == 'S':
-                if _CHO[_parts(nxt[1])[0]] in ('ㅁ', 'ㅂ', 'ㅃ', 'ㅍ'):
-                    jong = 16  # ㅁ
+            jong = 4
+            if nxt and nxt[0] == 'S' and _CHO[_parts(nxt[1])[0]] in ('ㅁ', 'ㅂ', 'ㅃ', 'ㅍ'):
+                jong = 16
             if out and _is_hangul(out[-1]):
                 out[-1] = _set_jong(out[-1], jong)
             else:
@@ -430,28 +436,43 @@ def kana_to_hangul(kana, surface='', lead=''):
     return _clean(''.join(out)), warn
 
 
-def _clean(s):
-    s = re.sub(r'[ \t]+', ' ', s)
-    s = re.sub(r' +([,.;:!?)\]])', r'\1', s)
-    s = re.sub(r'([(\[]) +', r'\1', s)
-    s = re.sub(r'([,.]){2,}', r'\1', s)
-    return s.strip()
-
-
-_PARTICLES = set('はがをにでとのもへやかねよなぞぜさわ')
-_PUNCT_ONLY = '。、！？，．…」）'
-
-
-def _is_hangul(c):
-    return '\uac00' <= c <= '\ud7a3'
-
-
-def _is_kanji(c):
-    return '\u4e00' <= c <= '\u9fff' or '\u3400' <= c <= '\u4dbf' or '\uf900' <= c <= '\ufaff'
+def _split_kana(t, allow_lead):
+    """가나 덩어리 → [(조각, 조사여부)] 조사 조각은 앞 낱말에 붙여 쓴다."""
+    n = len(t)
+    if n == 1 and t in _LEAD_SPLIT:
+        return [(t, True)]
+    out = []
+    i = 0
+    if allow_lead and n > 1 and t[0] in _LEAD_SPLIT and t[1] not in 'っんーゃゅょ':
+        out.append((t[0], True))
+        i = 1
+    body_end = n
+    while body_end > i and t[body_end - 1] in '。、！？，．…」）':
+        body_end -= 1
+    cur = ''
+    last_particle = out[-1][0] if out else ''
+    while i < n:
+        c = t[i]
+        if c in 'はへ' and cur and (i == body_end - 1 or _is_kata(cur[-1]) or cur[-1] in _CASE_AFTER):
+            out.append((cur, False))
+            out.append((c, True))
+            cur = ''
+            last_particle = c
+            i += 1
+            continue
+        if not cur and c in 'はへ' and last_particle and last_particle in 'にのとが':
+            out.append((c, True))
+            last_particle = c
+            i += 1
+            continue
+        cur += c
+        i += 1
+    if cur:
+        out.append((cur, False))
+    return out
 
 
 def _attach(prev, tok):
-    """앞 낱말에 붙여 쓰는 조각인가 (한자 뒤의 어미, 조사, 문장부호)."""
     if not prev:
         return False
     if all(c in _PUNCT_ONLY for c in tok):
@@ -461,64 +482,25 @@ def _attach(prev, tok):
     return tok[0] in _PARTICLES and len(tok) <= 4
 
 
-_LEAD_SPLIT = 'はへをがにのも'
-
-
-def _norm(segs):
-    """한자 낱말 뒤에 조사가 붙어 뭉친 가나 토막('はその', 'がとても')을 조사와 나머지로 나눈다."""
-    out = []
-    for i, (t, r) in enumerate(segs):
-        if r == '' and len(t) > 1 and t[0] in _LEAD_SPLIT and t[1] not in 'っんーゃゅょ' \
-                and i > 0 and _is_kanji(segs[i - 1][0][-1:] or ' '):
-            out.append((t[0], ''))
-            out.append((t[1:], ''))
-        else:
-            out.append((t, r))
-    return out
-
-
-def _split_particle(kana, ch):
-    """낱말 끝의 조사 は/へ 를 떼어 낸다: 'は、' → ('', ['、']), 'のは' → ('の', [])."""
-    i = 0
-    while i < len(kana) and kana[i] != ch:
-        i += 1
-    if i == len(kana):
-        return None
-    tail = kana[i + 1:]
-    if tail and not all(c in _PUNCT_ONLY for c in tail):
-        return None
-    return kana[:i], tail
-
-
 def ko_yomi(segs):
-    """예문 토큰 [[표기, 읽기], ...] → 한글 독음 문장."""
-    words, prev = [], None
-    for t, r in _norm(segs):
-        kana = r or t
-        special = None
-        if t in _FIXED:
-            special = _FIXED[t]
-        elif t == 'は':
-            special = '와'
-        elif t == 'へ':
-            special = '에'
-        else:
-            sp = None
-            if r == '':
-                sp = _split_particle(kana, 'は')
-                if sp:
-                    special = (kana_to_hangul(sp[0])[0] if sp[0] else '') + '와' \
-                              + ''.join(_PUNCT.get(c, c) for c in sp[1:])
+    words, prev, force_new = [], None, False
+    for t, r in segs:
+        if r != '':
+            words.append(kana_to_hangul(r, t)[0])
+            prev, force_new = t, False
+            continue
+        for piece, is_particle in _split_kana(t, prev is not None and (_is_kanji(prev[-1]) or _is_kata(prev[-1]))):
+            if is_particle:
+                txt = '와' if piece[0] == 'は' else ('에' if piece[0] == 'へ' else kana_to_hangul(piece)[0])
+                if words:
+                    words[-1] += txt
                 else:
-                    sp = _split_particle(kana, 'へ')
-                    if sp:
-                        special = (kana_to_hangul(sp[0])[0] if sp[0] else '') + '에' \
-                                  + ''.join(_PUNCT.get(c, c) for c in sp[1:])
-        if prev is not None and r == '' and _attach(prev, t):
-            words[-1] = (words[-1] + special) if special else kana_to_hangul(kana, t, lead=words[-1])[0]
-        else:
-            words.append(special if special else kana_to_hangul(kana, t)[0])
-        prev = t
+                    words.append(txt)
+            elif words and (((not force_new) and _attach(prev, piece)) or (len(piece) == 1 and piece in _LEAD_SPLIT)):
+                words[-1] = kana_to_hangul(piece, piece, words[-1])[0]
+            else:
+                words.append(kana_to_hangul(piece, piece)[0])
+            prev, force_new = piece, is_particle
     return _clean(' '.join(w for w in words if w))
 
 

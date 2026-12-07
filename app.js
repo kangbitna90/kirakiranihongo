@@ -296,17 +296,16 @@ const kSyl = (cho, jung, jong = 0) => String.fromCharCode(0xAC00 + (KCHO.indexOf
 const kParts = s => { const t = s.charCodeAt(0) - 0xAC00; return [Math.floor(t / 588), Math.floor((t % 588) / 28), t % 28]; };
 const kIsHangul = c => c >= '\uAC00' && c <= '\uD7A3';
 const kIsKanji = c => (c >= '\u4e00' && c <= '\u9fff') || (c >= '\u3400' && c <= '\u4dbf') || (c >= '\uf900' && c <= '\ufaff');
+const kIsKata = c => c >= '\u30a1' && c <= '\u30ff';
 const kSetJong = (s, jong) => { const [c, u, j] = kParts(s); return j ? s : kSyl(KCHO[c], KJUNG[u], jong); };
 const kChoJong = { 'ㄱ': 1, 'ㄲ': 1, 'ㅋ': 1, 'ㅂ': 17, 'ㅃ': 17, 'ㅍ': 17 };
-const KJONG_N = 4, KJONG_M = 16, KJONG_S = 19;
 const K_LONGV = 'ㅗㅛㅜㅠ';   // お단·う단 + う, ー 로 길게 읽는 모음
 
 const KANA = {};
 [['あいうえお', '아이우에오'], ['かきくけこ', '카키쿠케코'], ['がぎぐげご', '가기구게고'],
  ['さしすせそ', '사시스세소'], ['ざじずぜぞ', '자지즈제조'], ['ただつてと', '타다츠테토'],
- ['だぢづでど', '다지즈데도'],
- ['なにぬねの', '나니누네노'], ['はひふへほ', '하히후헤호'], ['ばびぶべぼ', '바비부베보'],
- ['ぱぴぷぺぽ', '파피푸페포'], ['まみむめも', '마미무메모'],
+ ['だぢづでど', '다지즈데도'], ['なにぬねの', '나니누네노'], ['はひふへほ', '하히후헤호'],
+ ['ばびぶべぼ', '바비부베보'], ['ぱぴぷぺぽ', '파피푸페포'], ['まみむめも', '마미무메모'],
  ['やゆよ', '야유요'], ['らりるれろ', '라리루레로'], ['わゐゑを', '와이에오'],
  ['ぁぃぅぇぉ', '아이우에오']].forEach(([h, k]) => { for (let i = 0; i < h.length; i++) KANA[h[i]] = k[i]; });
 Object.assign(KANA, { 'ち': '치', 'ゔ': '부', 'ゎ': '와' });
@@ -335,7 +334,8 @@ const KPUNCT = { '。': '.', '、': ', ', '．': '.', '，': ', ', '！': '!', '
 const KFIXED = { 'こんにちは': '콘니치와', 'こんばんは': '콘반와', 'こんにちわ': '콘니치와' };
 const KPUNCT_ONLY = '。、！？，．…」）';
 const KATTACH = 'はがをにでとのもへやかねよなぞぜさわ';
-const KLEAD = 'はへをがにのも';
+const KLEAD = 'はへをがにのも';       // 앞 낱말 뒤에 붙어 뭉친 조사 후보
+const KCASE_AFTER = 'のにとが';       // 이 글자 뒤의 は/へ 는 조사
 
 function kUnits(kana) {   // [종류, 값, 시작위치] — S 음절 / G っ / N ん / L ー / P 문장부호 / X 못 읽음
   const out = [];
@@ -379,13 +379,13 @@ function kanaToHangul(kana, surface, lead) {
     else if (u[0] === 'L') return;
     else if (u[0] === 'G') {
       const nxt = kept.slice(idx + 1).find(x => x[0] === 'S' || x[0] === 'P' || x[0] === 'X');
-      let jong = KJONG_S;
-      if (nxt && nxt[0] === 'S') jong = kChoJong[KCHO[kParts(nxt[1])[0]]] || KJONG_S;
+      let jong = 19;
+      if (nxt && nxt[0] === 'S') jong = kChoJong[KCHO[kParts(nxt[1])[0]]] || 19;
       if (out.length && kIsHangul(out[out.length - 1])) out[out.length - 1] = kSetJong(out[out.length - 1], jong);
     } else if (u[0] === 'N') {
       const nxt = kept.slice(idx + 1).find(x => x[0] === 'S' || x[0] === 'P' || x[0] === 'X');
-      let jong = KJONG_N;
-      if (nxt && nxt[0] === 'S' && 'ㅁㅂㅃㅍ'.includes(KCHO[kParts(nxt[1])[0]])) jong = KJONG_M;
+      let jong = 4;
+      if (nxt && nxt[0] === 'S' && 'ㅁㅂㅃㅍ'.includes(KCHO[kParts(nxt[1])[0]])) jong = 16;
       if (out.length && kIsHangul(out[out.length - 1])) out[out.length - 1] = kSetJong(out[out.length - 1], jong);
     } else if (u[0] === 'P') out.push(u[1]);
     else out.push(u[1]);
@@ -393,45 +393,70 @@ function kanaToHangul(kana, surface, lead) {
   return kClean(out.join(''));
 }
 
-function kSplitParticle(kana, ch) {   // 낱말 끝의 조사 は/へ: 'は、' → ['', '、']
-  const i = kana.indexOf(ch);
-  if (i < 0) return null;
-  const tail = kana.slice(i + 1);
-  if (tail && ![...tail].every(c => KPUNCT_ONLY.includes(c))) return null;
-  return [kana.slice(0, i), tail];
+function kSplitKana(t, allowLead) {   // 가나 덩어리 → [[조각, 조사여부]] 조사 조각은 앞 낱말에 붙는다
+  const n = t.length;
+  if (n === 1 && KLEAD.includes(t)) return [[t, true]];
+  const out = [];
+  let i = 0;
+  if (allowLead && n > 1 && KLEAD.includes(t[0]) && !'っんーゃゅょ'.includes(t[1])) {
+    out.push([t[0], true]);
+    i = 1;
+  }
+  let bodyEnd = n;
+  while (bodyEnd > i && KPUNCT_ONLY.includes(t[bodyEnd - 1])) bodyEnd -= 1;
+  let cur = '';
+  let lastParticle = out.length ? out[out.length - 1][0] : '';
+  while (i < n) {
+    const c = t[i];
+    if ('はへ'.includes(c) && cur && (i === bodyEnd - 1 || kIsKata(cur.slice(-1)) || KCASE_AFTER.includes(cur.slice(-1)))) {
+      out.push([cur, false]);
+      out.push([c, true]);
+      cur = '';
+      lastParticle = c;
+      i += 1;
+      continue;
+    }
+    if (!cur && 'はへ'.includes(c) && lastParticle && 'にのとが'.includes(lastParticle)) {
+      out.push([c, true]);
+      lastParticle = c;
+      i += 1;
+      continue;
+    }
+    cur += c;
+    i += 1;
+  }
+  if (cur) out.push([cur, false]);
+  return out;
 }
 
-function kNorm(segs) {   // 한자 낱말 뒤에 조사가 붙어 뭉친 가나 토막('はその', 'がとても')을 나눈다
-  const out = [];
-  segs.forEach(([t, r], i) => {
-    if (r === '' && t.length > 1 && KLEAD.includes(t[0]) && !'っんーゃゅょ'.includes(t[1])
-      && i > 0 && kIsKanji((segs[i - 1][0].slice(-1)) || ' ')) {
-      out.push([t[0], '']);
-      out.push([t.slice(1), '']);
-    } else out.push([t, r]);
-  });
-  return out;
+function kAttach(prev, tok) {
+  if (!prev) return false;
+  if ([...tok].every(c => KPUNCT_ONLY.includes(c))) return true;
+  if (kIsKanji(prev.slice(-1))) return true;
+  return KATTACH.includes(tok[0]) && tok.length <= 4;
 }
 
 function koYomi(segs) {
   const words = [];
-  let prev = null;
-  kNorm(segs).forEach(([t, r]) => {
-    const kana = r || t;
-    let special = null;
-    if (t in KFIXED) special = KFIXED[t];
-    else if (t === 'は') special = '와';
-    else if (t === 'へ') special = '에';
-    else if (r === '') {
-      let sp = kSplitParticle(kana, 'は'), ch = '와';
-      if (!sp) { sp = kSplitParticle(kana, 'へ'); ch = '에'; }
-      if (sp) special = (sp[0] ? kanaToHangul(sp[0]) : '') + ch + [...sp[1]].map(c => KPUNCT[c] || c).join('');
+  let prev = null, forceNew = false;
+  segs.forEach(([t, r]) => {
+    if (r !== '') {
+      words.push(kanaToHangul(r, t));
+      prev = t; forceNew = false;
+      return;
     }
-    const attach = prev !== null && r === '' && (kIsKanji(prev.slice(-1))
-      || ([...t].every(c => KPUNCT_ONLY.includes(c))) || (KATTACH.includes(t[0]) && t.length <= 4));
-    if (attach) words[words.length - 1] = special ? words[words.length - 1] + special : kanaToHangul(kana, t, words[words.length - 1]);
-    else words.push(special || kanaToHangul(kana, t));
-    prev = t;
+    const allowLead = prev !== null && (kIsKanji(prev.slice(-1)) || kIsKata(prev.slice(-1)));
+    kSplitKana(t, allowLead).forEach(([piece, isParticle]) => {
+      if (isParticle) {
+        const txt = piece[0] === 'は' ? '와' : (piece[0] === 'へ' ? '에' : kanaToHangul(piece));
+        if (words.length) words[words.length - 1] += txt; else words.push(txt);
+      } else if (words.length && ((!forceNew && kAttach(prev, piece)) || (piece.length === 1 && KLEAD.includes(piece)))) {
+        words[words.length - 1] = kanaToHangul(piece, piece, words[words.length - 1]);
+      } else {
+        words.push(kanaToHangul(piece, piece));
+      }
+      prev = piece; forceNew = isParticle;
+    });
   });
   return kClean(words.filter(Boolean).join(' '));
 }
