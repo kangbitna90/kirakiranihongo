@@ -587,7 +587,7 @@ function vocab(l) {
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
     app.innerHTML = `<div class="vapp l${l}${vFuri() ? '' : ' nofuri'}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
-      <span class="vsum" id="vsum"></span><label class="vrd" title="히라가나(후리가나) 보이기 · 끄면 단어 읽기와 예문 후리가나를 숨깁니다"><input type="checkbox" id="vfuri"${vFuri() ? ' checked' : ''}><span lang="ja">あ</span></label></div>
+      <span class="vsum" id="vsum"></span><label class="sw vsw" title="끄면 단어 읽기와 예문 위 히라가나를 숨깁니다"><input type="checkbox" id="vfuri"${vFuri() ? ' checked' : ''}><i></i>히라가나</label></div>
      ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전</p>` : ''}
      <div class="vbox" id="vbox"></div></div>`;
     // あ 토글: 히라가나(단어 읽기 + 예문 후리가나)를 켜고 끈다. 끄면 한자만 보고 읽기 연습. 앞면은 늘 한자만(퀴즈)
