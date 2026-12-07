@@ -1006,9 +1006,11 @@ def build_robots():
 def build_sitemap():
     import datetime
     today = '2026-12-03'
-    urls = [f'{SITE}/', f'{SITE}/about/', f'{SITE}/contact/', f'{SITE}/privacy/', f'{SITE}/terms/']
-    urls += [f'{SITE}/k/{enc(r[0])}/' for r in K]
-    body = ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls)
+    kanji_today = '2026-12-07'  # 2,136자 개별 페이지 제목·설명에 '일본 한자'를 넣어 실제로 고친 날
+    urls = [(f'{SITE}/', today), (f'{SITE}/about/', today), (f'{SITE}/contact/', today),
+            (f'{SITE}/privacy/', today), (f'{SITE}/terms/', today)]
+    urls += [(f'{SITE}/k/{enc(r[0])}/', kanji_today) for r in K]
+    body = ''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '</urlset>\n')
     with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
