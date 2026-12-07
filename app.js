@@ -624,16 +624,19 @@ const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4)
   <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
 const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''} <a href="#/k/${c}">자세히</a>`;
 
+const vFuri = () => localStorage.getItem('vfuri') !== '0'; // 기본은 히라가나 보이기
+
 function vocab(l) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
-    app.innerHTML = `<div class="vapp l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
-      <span class="vsum" id="vsum"></span><label class="vrd" title="앞면에 읽기(히라가나) 표시"><input type="checkbox" id="vread"${localStorage.getItem('vread') === '1' ? ' checked' : ''}><span lang="ja">あ</span></label></div>
+    app.innerHTML = `<div class="vapp l${l}${vFuri() ? '' : ' nofuri'}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
+      <span class="vsum" id="vsum"></span><label class="vrd" title="히라가나(후리가나) 보이기 · 끄면 단어 읽기와 예문 후리가나를 숨깁니다"><input type="checkbox" id="vfuri"${vFuri() ? ' checked' : ''}><span lang="ja">あ</span></label></div>
      ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
      <div class="vbox" id="vbox"></div></div>`;
-    document.getElementById('vread').onchange = e => { localStorage.setItem('vread', e.target.checked ? '1' : '0'); document.getElementById('vcard')?.classList.toggle('showread', e.target.checked); };
+    // あ 토글: 히라가나(단어 읽기 + 예문 후리가나)를 켜고 끈다. 끄면 한자만 보고 읽기 연습. 앞면은 늘 한자만(퀴즈)
+    document.getElementById('vfuri').onchange = e => { localStorage.setItem('vfuri', e.target.checked ? '1' : '0'); app.querySelector('.vapp').classList.toggle('nofuri', !e.target.checked); };
     const box = document.getElementById('vbox');
     if (!rows.length) { // 잠긴 급수: 안내만
       box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p>${iapButtons()}</div>`;
@@ -662,9 +665,9 @@ function vocab(l) {
       const w = cur, s = st(w), prevWrong = phase === 1 && s[6] === r - 1;
       const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? '<span class="vst new">새 단어</span>' : `<span class="vst">${s[1]}번 봄</span>`;
       box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i></div>
-      <div class="card vcard${localStorage.getItem('vread') === '1' ? ' showread' : ''}" id="vcard">
+      <div class="card vcard" id="vcard">
         <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}</div>
-        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
+        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
         <div class="vbk" id="vbk" hidden>
           <div class="vmean"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></div>
           ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}
