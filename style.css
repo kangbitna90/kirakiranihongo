@@ -350,7 +350,8 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vst.no{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
 .vfront{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
 .vword{font-size:clamp(2.6rem,13vw,4rem);line-height:1.15;font-weight:600}
-.vread{font-size:1rem;color:var(--sub);visibility:hidden}.showread .vread,.vcard.open .vread{visibility:visible}
+.vread{font-size:1rem;color:var(--sub);visibility:hidden}.vcard.open .vread{visibility:visible}
+.nofuri .vcard.open .vread,.nofuri .vex rt{visibility:hidden} /* あ 끄기: 히라가나 숨김(자리는 남겨 화면이 흔들리지 않게) */
 .vtap{margin-top:.6rem;font-size:.8rem;color:var(--sub)}
 .vcard.open .vfront{flex:0 0 auto;padding:.2rem 0 .4rem}.vcard.open .vword{font-size:2.1rem}.vcard.open .vtap{display:none}
 .vbk{display:flex;flex-direction:column;gap:.5rem;min-height:0;border-top:1px dashed var(--line);padding-top:.5rem}
