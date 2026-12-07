@@ -625,7 +625,7 @@ function vocab(l) {
         <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
         <div class="vbk" id="vbk" hidden>
           <div class="vmean"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></div>
-          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}
+          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}
           ${vpics(w)}
         </div></div>
       <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
