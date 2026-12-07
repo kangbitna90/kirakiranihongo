@@ -355,3 +355,4 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
 @media (max-width:520px){.vbtns kbd,.vtap kbd{display:none}}
 .vlock{opacity:.7}
 .vpaid{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;max-width:640px;margin:1.2rem auto 0;background:var(--soft);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}.vpaid span{color:var(--sub);font-size:.9rem}
+.vh1{margin:0;font-size:1.4rem}.vh1 em{font-style:normal;color:var(--lc);margin-left:.3rem}

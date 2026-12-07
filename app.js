@@ -529,12 +529,12 @@ function guide() {
   <h2>알아둘 점</h2><p>JLPT 레벨은 공식 목록이 없어, 가장 널리 쓰이는 Jonathan Waller(tanos.co.uk) 목록을 따랐습니다. 그 목록에 없는 172자는 옛 JLPT 등급으로 정했습니다.</p></div>`;
 }
 // ---------- 단어 회독 (#/vocab) ----------
-// 단어 데이터: data/vocab/n{급수}.js (tools/build_vocab.py 로 만든다). 행 = [표기, 읽기, 뜻, 들어간 상용한자, 예문 조각, 예문 번역]
-// 기록: localStorage 'vocab' = { '표기|읽기': [상태(1 알아요 · 0 몰라요), 회독 수, 마지막으로 본 시각(ms), 급수] }
+// 단어 데이터: data/vocab/n{급수}.js (tools/build_vocab.py 로 만든다). 행 = [표기, 읽기, 뜻, 들어간 상용한자, 예문 조각, 예문 번역, 급수 출처(1 JLPT 목록 · 0 한자로 추정)]
+// 기록: localStorage 'vocab' = { '표기|읽기': [마지막 대답(1 알아요 · 0 몰라요), 본 횟수, 마지막으로 본 시각(ms), 급수, 마지막으로 본 회독, 맞힌 회독, 틀린 회독] }
+// 회독: localStorage 'vround' = { 급수: 지금 몇 회독째 } . 한 회독 = 급수 전체를 한 번 보고, 틀린 단어를 다 맞힐 때까지 다시 보는 것
 const VS = JSON.parse(localStorage.getItem('vocab') || '{}');
 const saveVS = () => localStorage.setItem('vocab', JSON.stringify(VS));
 const VOC = {}, vkey = w => w[0] + '|' + w[1];
-const VSIZE = 20; // 한 번에 도는 카드 수
 // 무료 체험 / 정식 버전: 급수별로 앞에서부터 몇 개를 무료로 열지. 여기 없는 급수는 정식 버전에서만 열린다.
 // 결제 방식이 정해지면 vPro() 만 바꾸면 된다 (지금은 자리표시: localStorage 'vpro' = '1' 이면 정식 버전).
 const VFREE = { 3: 20 };
@@ -553,53 +553,59 @@ function loadVocab(l, done) {
   s.onerror = () => { if (location.hash === at) app.innerHTML = '<h1>단어를 불러오지 못했습니다</h1><p>잠시 뒤 새로고침해 주세요.</p>'; };
   document.body.appendChild(s);
 }
-const vstat = l => { const o = { k: 0, u: 0, n: 0 }; for (const k in VS) if (VS[k][3] === l) { VS[k][0] ? o.k++ : o.u++; o.n += VS[k][1]; } return o; };
+const VR = JSON.parse(localStorage.getItem('vround') || '{}');
+const vRound = l => VR[l] || 1, vSetRound = (l, n) => { VR[l] = n; localStorage.setItem('vround', JSON.stringify(VR)); };
+const vstat = l => { const r = vRound(l), o = { r, ok: 0 }; for (const k in VS) if (VS[k][3] === l && VS[k][5] === r) o.ok++; return o; };
 
 function vocabHome() {
   app.innerHTML = '<p class="note">단어를 불러오는 중…</p>';
   loadVocab(0, cnt => {
     app.innerHTML = `<section class="lvhead"><div class="crumb"><a href="#/">홈</a> › <b>단어 회독</b></div>
-     <h1>JLPT 단어 회독</h1><p>카드를 넘기며 <b>알아요 / 몰라요</b>로 표시하세요. 몰라요 단어는 같은 회차 안에서 다시 나오고, 다음 회차에도 먼저 나옵니다. 기록은 이 브라우저에 저장됩니다.</p></section>
+     <h1>JLPT 단어 회독</h1><p>카드를 넘기며 <b>알아요 / 몰라요</b>로 표시하세요. 한 회독은 급수 전체를 한 번 본 뒤, <b>틀린 단어를 다 맞힐 때까지</b> 다시 보는 것입니다. 다음 회독에서는 지난 회독에서 틀린 단어가 먼저 나옵니다. 중간에 그만둬도 이어서 할 수 있도록 기록은 이 기기에 저장됩니다.</p></section>
     <div class="levels">${[5, 4, 3, 2, 1].map(l => { const n = cnt[l] || 0, s = vstat(l), o = vOpen(l, n); return `<a class="lvc l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><span class="tag">${o === n ? LV[l][0] : o ? `무료 체험 ${o}개` : '🔒 정식 버전'}</span><b>N${l}</b><span>단어 ${n.toLocaleString()}개</span>
-      <i class="bar" title="알아요 ${s.k}개"><i style="width:${Math.max(2, s.k / (n || 1) * 100)}%"></i></i><small>알아요 ${s.k} · 몰라요 ${s.u} · 회독 ${s.n}회</small></a>`; }).join('')}</div>
-    <p class="note vnote">단어 급수는 단어에 들어간 상용한자 중 <b>가장 높은 급수</b>를 따랐습니다(예: 毎朝 = 毎 N5 + 朝 N4 → N4). 공식 JLPT 단어 목록과 다를 수 있습니다.</p>`;
+      <i class="bar" title="이번 회독에서 맞힌 단어 ${s.ok}개"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i><small>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개 맞힘` : '정식 버전에서 회독'}</small></a>`; }).join('')}</div>
+    <p class="note vnote">단어 급수는 널리 쓰이는 Jonathan Waller(tanos.co.uk)의 JLPT 단어 목록을 따랐습니다(공식 목록은 2010년 이후 공개되지 않습니다). 목록에 없는 단어는 들어간 상용한자 중 <b>가장 높은 급수</b>로 정하고 카드에 <b>급수 추정</b>으로 표시합니다.</p>`;
   });
 }
 
-function vocab(l, q) {
-  const mode = ['all', 'new', 'weak'].includes(q.get('f')) ? q.get('f') : 'all';
+function vocab(l) {
   app.innerHTML = '<p class="note">단어를 불러오는 중…</p>';
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
     const lockNote = locked ? `<div class="card vpaid"><b>🔒 N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열립니다.</b><span>${rows.length ? `지금은 무료 체험 ${rows.length}개를 공부할 수 있어요.` : `무료 체험은 N3 단어 ${VFREE[3]}개로 해 보세요.`}</span>${rows.length ? '' : '<a class="btn main" href="#/vocab/n3">N3 무료 체험</a>'}</div>` : '';
-    // 순서: 몰라요(오래 안 본 것부터) → 새 단어(데이터 순서) → 알아요(오래 안 본 것부터)
-    const st = w => VS[vkey(w)], rank = w => { const s = st(w); return !s ? 1 : s[0] ? 2 : 0; };
-    let pool = rows.filter(w => mode === 'all' || (mode === 'new' ? !st(w) : st(w) && !st(w)[0]));
-    pool = pool.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || (st(a[0]) && st(b[0]) ? st(a[0])[2] - st(b[0])[2] : a[1] - b[1])).map(x => x[0]);
-    const queue = pool.slice(0, VSIZE), total = queue.length, res = new Map(), again = new Map();
-    const s = vstat(l), seg = (f, t) => `<a href="#/vocab/n${l}${f === 'all' ? '' : '?f=' + f}"${mode === f ? ' aria-current="page"' : ''}>${t}</a>`;
     const showRead = localStorage.getItem('vread') === '1';
     app.innerHTML = `<section class="lvhead l${l}"><div class="crumb"><a href="#/vocab">단어 회독</a> › <b>N${l} 단어</b><span class="tag">${LV[l][0]}</span>
       <label class="sw" title="켜면 카드 앞면에 읽기(히라가나)를 함께 보여 줍니다"><input type="checkbox" id="vread"${showRead ? ' checked' : ''}><i></i>앞면에 읽기 표시</label></div>
-     <div class="lvtools"><div class="seg">${seg('all', '회독')}${seg('new', '새 단어')}${seg('weak', `몰라요 ${s.u}`)}</div><span class="sp"></span>
-      <span class="vsum">알아요 <b>${s.k}</b> · 몰라요 <b>${s.u}</b> / ${rows.length.toLocaleString()}개${locked ? ` (전체 ${all.length.toLocaleString()}개)` : ''}</span></div></section>
+     <div class="lvtools"><h1 class="vh1">N${l} 단어 <em id="vround"></em></h1><span class="sp"></span><span class="vsum" id="vsum"></span></div></section>
     ${lockNote}<div id="vbox"></div>`;
     document.getElementById('vread').onchange = e => { localStorage.setItem('vread', e.target.checked ? '1' : '0'); document.getElementById('vcard')?.classList.toggle('showread', e.target.checked); };
     const box = document.getElementById('vbox');
-    if (!total) {
-      if (!rows.length) return void (vkeys = null); // 잠긴 급수: 안내 카드만
-      box.innerHTML = `<div class="card vend"><h2>${mode === 'weak' ? '몰라요로 표시한 단어가 없습니다.' : mode === 'new' ? '새 단어를 모두 한 번씩 봤습니다.' : '단어가 없습니다.'}</h2><p><a class="btn main" href="#/vocab/n${l}">전체 회독하기</a></p></div>`;
-      return void (vkeys = null);
-    }
-    let cur, flipped;
+    if (!rows.length) return void (vkeys = null); // 잠긴 급수: 안내 카드만
+
+    // 회독 순서: ① 이번 회독에서 아직 안 본 단어 (지난 회독에서 틀린 단어 먼저) → ② 이번 회독에서 틀린 단어만 다 맞힐 때까지 반복
+    const r = vRound(l), st = w => VS[vkey(w)] || [];
+    let queue, phase, cur, flipped;
+    const plan = () => {
+      const first = rows.filter(w => st(w)[4] !== r);
+      if (first.length) { phase = 1; queue = [...first.filter(w => st(w)[6] === r - 1), ...first.filter(w => st(w)[6] !== r - 1)]; return; }
+      phase = 2; queue = rows.filter(w => st(w)[5] !== r);
+    };
+    const head = () => {
+      const ok = rows.filter(w => st(w)[5] === r).length, seen = rows.filter(w => st(w)[4] === r).length, wrong = seen - ok;
+      document.getElementById('vround').textContent = `${r}회독째`;
+      document.getElementById('vsum').innerHTML = `맞힘 <b>${ok}</b> · 틀림 <b>${wrong}</b> · 남은 단어 <b>${rows.length - seen}</b> / ${rows.length.toLocaleString()}개`;
+      return { ok, seen, wrong };
+    };
     const next = () => {
+      if (!queue.length) plan();
+      const h = head();
+      if (!queue.length) return end();
       cur = queue.shift(); flipped = false;
-      if (!cur) return end();
-      const w = cur, s = st(w), done = res.size;
-      const chip = !s ? '<span class="vst new">새 단어</span>' : `<span class="vst ${s[0] ? 'ok' : 'no'}">${s[0] ? '알아요' : '몰라요'} · ${s[1]}회</span>`;
-      box.innerHTML = `<div class="vprog"><span>${done} / ${total}</span><i class="bar"><i style="width:${Math.max(2, done / total * 100)}%"></i></i></div>
+      const w = cur, s = st(w), prevWrong = phase === 1 && s[6] === r - 1;
+      const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? '<span class="vst new">새 단어</span>' : `<span class="vst">${s[1]}번 봄</span>`;
+      box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `1차 ${h.seen} / ${rows.length}` : `틀린 단어 반복 · 남은 ${h.wrong}개`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i></div>
       <div class="card vcard${localStorage.getItem('vread') === '1' ? ' showread' : ''}" id="vcard">
-        <div class="vtop">${chip}${again.has(vkey(w)) ? '<span class="vst no">다시</span>' : ''}<span class="sp"></span>${[...w[3]].map(c => `<a href="#/k/${c}" lang="ja" title="${esc(K[byChar.get(c)][6][0])}">${c}</a>`).join('')}</div>
+        <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${[...w[3]].map(c => `<a href="#/k/${c}" lang="ja" title="${esc(K[byChar.get(c)][6][0])}">${c}</a>`).join('')}</div>
         <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기 <kbd>Space</kbd></span></button>
         <div class="vback" id="vback" hidden>
           <div class="vmean"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></div>
@@ -619,29 +625,28 @@ function vocab(l, q) {
       say(cur[1]); // 뒤집을 때 단어 발음을 한 번 들려준다
     };
     const answer = ok => {
-      const k = vkey(cur), s = VS[k] || [0, 0, 0, l];
-      VS[k] = [ok, s[1] + 1, Date.now(), l]; saveVS();
-      if (!res.has(k)) res.set(k, [cur, ok]); // 결과는 처음 대답으로 센다 (다시 나온 카드에서 맞혀도 몰라요 목록에 남긴다)
-      if (!ok) { // 몰라요: 이 회차 안에서 4장 뒤에 한 번 더 (최대 2번)
-        const n = again.get(k) || 0;
-        if (n < 2) { again.set(k, n + 1); queue.splice(Math.min(4, queue.length), 0, cur); }
-      }
-      next();
+      if (!cur) return;
+      const k = vkey(cur), s = VS[k] || [];
+      // [마지막 대답, 본 횟수, 시각, 급수, 이번에 본 회독, 맞힌 회독, 틀린 회독]
+      VS[k] = [ok, (s[1] || 0) + 1, Date.now(), l, r, ok ? r : s[5], ok ? s[6] : r]; saveVS();
+      cur = null; next();
     };
     const end = () => {
       vkeys = null;
-      const list = [...res.values()], no = list.filter(x => !x[1]);
-      box.innerHTML = `<div class="card vend"><h2>${total}개 회독 완료!</h2><p>알아요 <b>${list.length - no.length}</b> · 몰라요 <b>${no.length}</b></p>
-        ${no.length ? `<h3>몰라요 단어</h3><ul class="vlist">${no.map(([w]) => `<li><b lang="ja">${esc(w[0])}</b> <span lang="ja">${esc(w[1])}</span> ${escKo(w[2])}</li>`).join('')}</ul>` : ''}
-        <p class="btns"><button class="btn main" id="vagain">다음 ${VSIZE}개</button>${no.length ? `<a class="btn" href="#/vocab/n${l}?f=weak">몰라요만 다시</a>` : ''}<a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
-      document.getElementById('vagain').onclick = () => vocab(l, q);
+      const wrong = rows.filter(w => st(w)[6] === r);
+      vSetRound(l, r + 1);
+      head(); document.getElementById('vround').textContent = `${r}회독 완료`;
+      box.innerHTML = `<div class="card vend"><h2>🎉 N${l} ${r}회독 완료!</h2><p>단어 ${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? ` 이번 회독에서 한 번 이상 틀린 단어 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : ' 한 번도 틀리지 않았어요!'}</p>
+        ${wrong.length ? `<h3>이번 회독에서 틀린 단어</h3><ul class="vlist">${wrong.map(w => `<li><b lang="ja">${esc(w[0])}</b> <span lang="ja">${esc(w[1])}</span> ${escKo(w[2])}</li>`).join('')}</ul>` : ''}
+        <p class="btns"><button class="btn main" id="vagain">${r + 1}회독 시작</button><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
+      document.getElementById('vagain').onclick = () => vocab(l);
     };
     vkeys = e => {
       if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(); }
       else if (e.key === 'ArrowLeft') answer(0);
       else if (e.key === 'ArrowRight') answer(1);
     };
-    next();
+    queue = []; next();
   });
 }
 
@@ -660,7 +665,7 @@ function route() {
   else if (a === 'part' && b) part(b);
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
-  else if (a === 'vocab') lv(b) ? vocab(lv(b), q) : vocabHome();
+  else if (a === 'vocab') lv(b) ? vocab(lv(b)) : vocabHome();
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();
