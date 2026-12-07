@@ -331,3 +331,27 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
 .grid.rel small{font-size:.65rem}
 .static .read{align-content:start}
 .pics3 img.kv{height:auto;object-fit:contain}
+/* 단어 회독 (#/vocab) */
+.vnote{margin-top:1rem;font-size:.85rem;color:var(--sub)}
+.vsum{font-size:.9rem;color:var(--sub)}.vsum b{color:var(--ink)}
+#vbox{max-width:640px;margin:1.4rem auto 0}
+.vprog{display:flex;align-items:center;gap:.8rem;font-size:.85rem;color:var(--sub);--lc:var(--accent)}.vprog .bar{flex:1;width:auto;margin:0}
+.vcard{margin-top:.8rem;padding:1rem 1.2rem 1.3rem}
+.vtop{display:flex;align-items:center;gap:.35rem;font-size:.8rem}.vtop a{font-size:1rem;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:0 .4rem;background:var(--bg)}
+.vst{font-weight:700;border-radius:999px;padding:.05rem .6rem;background:var(--line);color:var(--sub)}.vst.new{background:var(--soft);color:var(--accent)}
+.vst.ok{background:color-mix(in srgb,#10b981 15%,transparent);color:#059669}.vst.no{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
+.vfront{display:flex;flex-direction:column;align-items:center;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:1.6rem 0 .6rem}
+.vword{font-size:clamp(2.6rem,9vw,4rem);line-height:1.2;font-weight:600}
+.vread{font-size:1.05rem;color:var(--sub);visibility:hidden;min-height:1.6em}.showread .vread,.vcard.open .vread{visibility:visible}
+.vtap{margin-top:.8rem;font-size:.8rem;color:var(--sub)}.vcard.open .vtap{display:none}
+.vtap kbd,.vbtns kbd{font-size:.7rem;border:1px solid var(--line);border-radius:4px;padding:0 .3rem;color:var(--sub);font-family:inherit}
+.vback{border-top:1px dashed var(--line);padding-top:1rem}
+.vmean{display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.3rem;margin-bottom:.8rem}
+.vback .ja{position:relative;padding-right:2.4rem;font-size:1.05rem;margin:.3rem 0 0}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.9rem}.vbtns .btn{padding:.85rem;font-size:1rem}
+.vno{color:#dc2626}.vyes{background:#10b981;border-color:#10b981;color:#fff}.vyes kbd{color:#fff;border-color:#fff8}
+.vend{text-align:center}.vend h2{border:0;padding:0;margin-top:.4rem}.vend .btns{justify-content:center;margin-top:1rem}
+.vlist{text-align:left;columns:2 14rem;padding-left:1.2rem;font-size:.9rem}
+@media (max-width:520px){.vbtns kbd,.vtap kbd{display:none}}
+.vlock{opacity:.7}
+.vpaid{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;max-width:640px;margin:1.2rem auto 0;background:var(--soft);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}.vpaid span{color:var(--sub);font-size:.9rem}
