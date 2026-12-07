@@ -557,30 +557,43 @@ const VR = JSON.parse(localStorage.getItem('vround') || '{}');
 const vRound = l => VR[l] || 1, vSetRound = (l, n) => { VR[l] = n; localStorage.setItem('vround', JSON.stringify(VR)); };
 const vstat = l => { const r = vRound(l), o = { r, ok: 0 }; for (const k in VS) if (VS[k][3] === l && VS[k][5] === r) o.ok++; return o; };
 
+// 회독 화면은 휴대폰 한 화면에 다 들어가게 그린다: 사이트 머리말·꼬리말을 숨기고(body.vmode) 화면 높이에 맞춘 틀(.vapp) 안에만 그린다.
+// 긴 예문·연상 문장은 줄 수를 잘라 스크롤이 생기지 않게 한다.
 function vocabHome() {
-  app.innerHTML = '<p class="note">단어를 불러오는 중…</p>';
+  document.body.classList.add('vmode');
+  app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
   loadVocab(0, cnt => {
-    app.innerHTML = `<section class="lvhead"><div class="crumb"><a href="#/">홈</a> › <b>단어 회독</b></div>
-     <h1>JLPT 단어 회독</h1><p>카드를 넘기며 <b>알아요 / 몰라요</b>로 표시하세요. 한 회독은 급수 전체를 한 번 본 뒤, <b>틀린 단어를 다 맞힐 때까지</b> 다시 보는 것입니다. 다음 회독에서는 지난 회독에서 틀린 단어가 먼저 나옵니다. 중간에 그만둬도 이어서 할 수 있도록 기록은 이 기기에 저장됩니다.</p></section>
-    <div class="levels">${[5, 4, 3, 2, 1].map(l => { const n = cnt[l] || 0, s = vstat(l), o = vOpen(l, n); return `<a class="lvc l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><span class="tag">${o === n ? LV[l][0] : o ? `무료 체험 ${o}개` : '🔒 정식 버전'}</span><b>N${l}</b><span>단어 ${n.toLocaleString()}개</span>
-      <i class="bar" title="이번 회독에서 맞힌 단어 ${s.ok}개"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i><small>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개 맞힘` : '정식 버전에서 회독'}</small></a>`; }).join('')}</div>
-    <p class="note vnote">단어 급수는 널리 쓰이는 Jonathan Waller(tanos.co.uk)의 JLPT 단어 목록을 따랐습니다(공식 목록은 2010년 이후 공개되지 않습니다). 목록에 없는 단어는 들어간 상용한자 중 <b>가장 높은 급수</b>로 정하고 카드에 <b>급수 추정</b>으로 표시합니다.</p>`;
+    app.innerHTML = `<div class="vapp"><div class="vbar"><a class="vback" href="#/" aria-label="홈으로">‹</a><b>JLPT 단어 회독</b></div>
+     <p class="vintro">급수 전체를 한 번 보고, <b>틀린 단어는 다 맞힐 때까지</b> 다시 봅니다.</p>
+     <div class="vlevels">${[5, 4, 3, 2, 1].map(l => { const n = cnt[l] || 0, s = vstat(l), o = vOpen(l, n); return `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
+      <span class="vlvm"><span>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i></span>
+      <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`; }).join('')}</div>
+     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록 기준. 목록에 없는 단어는 한자 급수로 추정해 ‘급수 추정’으로 표시합니다.</p></div>`;
   });
 }
 
+// 뒷면 '그림으로 기억하기': 단어에 든 상용한자마다 연상 그림 타일을 한 줄로 놓고, 고른 한자 하나의 연상 문장만 아래에 보여 준다
+// (한자가 여러 개여도 한 화면에 들어가게). 그림은 사이트의 img/{코드포인트}.webp 그대로 → 앱에 같이 넣으면 오프라인 동작
+const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
+  `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</span></button>`).join('')}</div>
+  <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
+const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''} <a href="#/k/${c}">자세히</a>`;
+
 function vocab(l) {
-  app.innerHTML = '<p class="note">단어를 불러오는 중…</p>';
+  document.body.classList.add('vmode');
+  app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
-    const lockNote = locked ? `<div class="card vpaid"><b>🔒 N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열립니다.</b><span>${rows.length ? `지금은 무료 체험 ${rows.length}개를 공부할 수 있어요.` : `무료 체험은 N3 단어 ${VFREE[3]}개로 해 보세요.`}</span>${rows.length ? '' : '<a class="btn main" href="#/vocab/n3">N3 무료 체험</a>'}</div>` : '';
-    const showRead = localStorage.getItem('vread') === '1';
-    app.innerHTML = `<section class="lvhead l${l}"><div class="crumb"><a href="#/vocab">단어 회독</a> › <b>N${l} 단어</b><span class="tag">${LV[l][0]}</span>
-      <label class="sw" title="켜면 카드 앞면에 읽기(히라가나)를 함께 보여 줍니다"><input type="checkbox" id="vread"${showRead ? ' checked' : ''}><i></i>앞면에 읽기 표시</label></div>
-     <div class="lvtools"><h1 class="vh1">N${l} 단어 <em id="vround"></em></h1><span class="sp"></span><span class="vsum" id="vsum"></span></div></section>
-    ${lockNote}<div id="vbox"></div>`;
+    app.innerHTML = `<div class="vapp l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
+      <span class="vsum" id="vsum"></span><label class="vrd" title="앞면에 읽기(히라가나) 표시"><input type="checkbox" id="vread"${localStorage.getItem('vread') === '1' ? ' checked' : ''}><span lang="ja">あ</span></label></div>
+     ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전</p>` : ''}
+     <div class="vbox" id="vbox"></div></div>`;
     document.getElementById('vread').onchange = e => { localStorage.setItem('vread', e.target.checked ? '1' : '0'); document.getElementById('vcard')?.classList.toggle('showread', e.target.checked); };
     const box = document.getElementById('vbox');
-    if (!rows.length) return void (vkeys = null); // 잠긴 급수: 안내 카드만
+    if (!rows.length) { // 잠긴 급수: 안내만
+      box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
+      return void (vkeys = null);
+    }
 
     // 회독 순서: ① 이번 회독에서 아직 안 본 단어 (지난 회독에서 틀린 단어 먼저) → ② 이번 회독에서 틀린 단어만 다 맞힐 때까지 반복
     const r = vRound(l), st = w => VS[vkey(w)] || [];
@@ -592,8 +605,8 @@ function vocab(l) {
     };
     const head = () => {
       const ok = rows.filter(w => st(w)[5] === r).length, seen = rows.filter(w => st(w)[4] === r).length, wrong = seen - ok;
-      document.getElementById('vround').textContent = `${r}회독째`;
-      document.getElementById('vsum').innerHTML = `맞힘 <b>${ok}</b> · 틀림 <b>${wrong}</b> · 남은 단어 <b>${rows.length - seen}</b> / ${rows.length.toLocaleString()}개`;
+      document.getElementById('vround').textContent = `· ${r}회독째`;
+      document.getElementById('vsum').innerHTML = `<span class="ok">✓${ok}</span> <span class="no">✗${wrong}</span>`;
       return { ok, seen, wrong };
     };
     const next = () => {
@@ -603,24 +616,28 @@ function vocab(l) {
       cur = queue.shift(); flipped = false;
       const w = cur, s = st(w), prevWrong = phase === 1 && s[6] === r - 1;
       const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? '<span class="vst new">새 단어</span>' : `<span class="vst">${s[1]}번 봄</span>`;
-      box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `1차 ${h.seen} / ${rows.length}` : `틀린 단어 반복 · 남은 ${h.wrong}개`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i></div>
+      box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i></div>
       <div class="card vcard${localStorage.getItem('vread') === '1' ? ' showread' : ''}" id="vcard">
-        <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${[...w[3]].map(c => `<a href="#/k/${c}" lang="ja" title="${esc(K[byChar.get(c)][6][0])}">${c}</a>`).join('')}</div>
-        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기 <kbd>Space</kbd></span></button>
-        <div class="vback" id="vback" hidden>
+        <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}</div>
+        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
+        <div class="vbk" id="vbk" hidden>
           <div class="vmean"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></div>
-          ${w[4] && w[4].length ? `<p class="ja" lang="ja">${rb(w[4], '')} <button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p>
-          ${localStorage.getItem('hideko') === '1' ? '' : `<p class="exko">${esc(koYomi(w[4]))}</p>`}<p class="kor">${escKo(w[5])}</p>` : ''}
+          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}
+          ${vpics(w)}
         </div></div>
-      <div class="vbtns"><button class="btn vno" id="vno">몰라요 <kbd>←</kbd></button><button class="btn vyes" id="vyes">알아요 <kbd>→</kbd></button></div>`;
+      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
       document.getElementById('vflip').onclick = flip;
       document.getElementById('vno').onclick = () => answer(0);
       document.getElementById('vyes').onclick = () => answer(1);
-      document.getElementById('vcard').onclick = e => { const b = e.target.closest('.spk'); if (b) say(b.dataset.say, b.dataset.key); };
+      document.getElementById('vcard').onclick = e => {
+        const b = e.target.closest('.spk'); if (b) return say(b.dataset.say, b.dataset.key);
+        const t = e.target.closest('.vpk'); if (!t) return;
+        box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c);
+      };
     };
     const flip = () => {
       if (flipped) return; flipped = true;
-      document.getElementById('vback').hidden = false;
+      document.getElementById('vbk').hidden = false;
       document.getElementById('vcard').classList.add('open');
       say(cur[1]); // 뒤집을 때 단어 발음을 한 번 들려준다
     };
@@ -633,11 +650,12 @@ function vocab(l) {
     };
     const end = () => {
       vkeys = null;
-      const wrong = rows.filter(w => st(w)[6] === r);
+      const wrong = rows.filter(w => st(w)[6] === r), MAX = 6;
       vSetRound(l, r + 1);
-      head(); document.getElementById('vround').textContent = `${r}회독 완료`;
-      box.innerHTML = `<div class="card vend"><h2>🎉 N${l} ${r}회독 완료!</h2><p>단어 ${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? ` 이번 회독에서 한 번 이상 틀린 단어 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : ' 한 번도 틀리지 않았어요!'}</p>
-        ${wrong.length ? `<h3>이번 회독에서 틀린 단어</h3><ul class="vlist">${wrong.map(w => `<li><b lang="ja">${esc(w[0])}</b> <span lang="ja">${esc(w[1])}</span> ${escKo(w[2])}</li>`).join('')}</ul>` : ''}
+      head(); document.getElementById('vround').textContent = `· ${r}회독 완료`;
+      box.innerHTML = `<div class="card vend"><h2>🎉 N${l} ${r}회독 완료!</h2><p>${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? `<br>틀렸던 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : '<br>한 번도 틀리지 않았어요!'}</p>
+        ${wrong.length ? `<ul class="vlist">${wrong.slice(0, MAX).map(w => `<li><b lang="ja">${esc(w[0])}</b> ${escKo(w[2])}</li>`).join('')}${wrong.length > MAX ? `<li class="more">외 ${wrong.length - MAX}개</li>` : ''}</ul>` : ''}
+        ${locked ? `<p class="vfree">🔒 N${l} 나머지 ${locked.toLocaleString()}개는 정식 버전에서 이어집니다.</p>` : ''}
         <p class="btns"><button class="btn main" id="vagain">${r + 1}회독 시작</button><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
       document.getElementById('vagain').onclick = () => vocab(l);
     };
@@ -655,7 +673,7 @@ const notFound = () => { app.innerHTML = '<h1>찾을 수 없습니다</h1><p><a 
 // ---------- 라우터 ----------
 function route() {
   const [p, qs] = decodeURIComponent(location.hash.slice(2)).split('?'), [a, b] = p.split('/'), q = new URLSearchParams(qs);
-  document.body.classList.toggle('home', !a); vkeys = null;
+  document.body.classList.toggle('home', !a); document.body.classList.remove('vmode'); vkeys = null;
   document.querySelectorAll('nav a').forEach(x => x.toggleAttribute('aria-current', x.getAttribute('href') === '#/' + a));
   const lv = s => /^n[1-5]$/.test(s || '') ? +s[1] : 0;
   if (!a) home();
