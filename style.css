@@ -285,6 +285,27 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
   .word{font-size:1.35rem}
   dl.read{grid-template-columns:auto 1fr}
   footer{padding:1.2rem .8rem;margin-top:1.4rem;font-size:.75rem}
+
+  /* ---- 5. 실전 단어 & 예문 학습: 스위치·카드 머리글이 화면 오른쪽 밖으로 밀리지 않게 ----
+     아이폰 사파리는 flex 자식의 min-width:auto 를 내용 폭(max-content)으로 잡아서
+     오른쪽 정렬(margin-left:auto)한 스위치 줄과 카드 머리글의 음독 표시(コク)가
+     좁은 화면에서 오른쪽으로 삐져나갔다. 모바일에서는 스위치를 제목 아래 자기 줄에
+     왼쪽 정렬로 내리고, 머리글은 줄바꿈을 허용해 카드 폭 안에 가둔다. */
+  .sh{gap:.3rem .6rem;align-items:flex-start}
+  .sh h2{flex:1 1 auto;min-width:0}
+  .sws{flex:1 1 100%;min-width:0;max-width:100%;margin-left:0;justify-content:flex-start;gap:.35rem .45rem}
+  .sw{min-width:0;max-width:100%;padding:.3rem .6rem;font-size:.8rem}
+  .sw i{flex:0 0 auto}
+  .ch2{flex-wrap:wrap;gap:.3rem .5rem;min-width:0}
+  .ch2>*{min-width:0}
+  .ch2 small{flex:0 1 auto;max-width:100%;margin-left:auto;font-size:.72rem}
+  .excols{grid-template-columns:minmax(0,1fr)}
+  .exs,.exw,.wl,.ja{min-width:0;max-width:100%}
+  .wl{flex-wrap:wrap;row-gap:.15rem}
+  .wl .word{flex:0 1 auto;min-width:0}
+  .ja{padding-right:2.4rem}
+  /* 마지막 안전장치: 그래도 남는 가로 넘침이 있으면 페이지 전체가 옆으로 밀리지 않게 */
+  html,body{overflow-x:clip}
 }
 
 /* ---------- 정적 페이지 (한자 페이지·소개·문의·약관) ---------- */
