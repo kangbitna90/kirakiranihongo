@@ -520,11 +520,13 @@ def kanji_page(ch):
     note = e.get('note', '')
     typ = e.get('type', '')
 
-    title = f'{ch} {means[0]}' + (f' (음 {eum[0]})' if eum else '') + f' · JLPT N{lv} 한자 읽기·예문 | 빛나는 일본어'
+    mean0 = means[0] if means else ''
+    title = (f'{ch} 일본 한자' + (f' · {mean0}' if mean0 else '')
+             + (f' (음 {eum[0]})' if eum else '') + f' · JLPT N{lv} 읽기·예문 | 빛나는 일본어')
     # 설명: 150자 안팎
     read_txt = ' '.join([('음독 ' + '・'.join(on)) if on else '', ('훈독 ' + '・'.join(kun_reads(kun))) if kun else '']).strip()
     eum_txt = ('한국 한자음 ' + '·'.join(eum)) if eum else '한국 한자음 미정'
-    desc = f'{ch}({means[0]}, {eum_txt})는 JLPT N{lv} 상용한자 {i+1}번, 총 {strokes}획입니다. {exp}'
+    desc = f'일본 한자 {ch}({mean0}, {eum_txt})는 JLPT N{lv} 상용한자 {i+1}번, 총 {strokes}획입니다. {exp}'
     if len(desc) > 155:
         desc = desc[:152].rsplit(' ', 1)[0] + '…'
     desc += ' ' + read_txt + ' 연상 그림과 예문으로 익혀 보세요.'
