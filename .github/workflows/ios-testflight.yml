@@ -1,0 +1,66 @@
+# 아이폰 앱을 GitHub 의 클라우드 Mac 에서 빌드해 App Store Connect(TestFlight)로 올린다.
+# Actions 탭 → "iOS TestFlight" → Run workflow 로 직접 실행한다(푸시할 때마다 돌지 않는다).
+# 필요한 저장소 Secrets (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID       Apple 개발자 팀 ID (10자리)
+#   ASC_KEY_ID          App Store Connect API 키 ID
+#   ASC_ISSUER_ID       App Store Connect API 발급자(Issuer) ID
+#   ASC_KEY_P8          API 키 파일(.p8) 내용 전체. 키 권한은 Admin(인증서·프로파일 자동 생성에 필요)
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "앱 버전 (스토어에 보이는 번호)"
+        default: "1.0.0"
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 웹 파일 복사와 Capacitor 동기화
+        working-directory: app
+        run: |
+          npm ci
+          npm run www
+          npx cap sync ios
+      - name: API 키 파일 만들기
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+      - name: 빌드(아카이브)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild archive \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
+            CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${{ inputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+      - name: TestFlight 로 올리기
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist app/ios/ci/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+      - name: 키 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

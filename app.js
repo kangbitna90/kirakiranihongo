@@ -538,8 +538,53 @@ const VOC = {}, vkey = w => w[0] + '|' + w[1];
 // 무료 체험 / 정식 버전: 급수별로 앞에서부터 몇 개를 무료로 열지. 여기 없는 급수는 정식 버전에서만 열린다.
 // 결제 방식이 정해지면 vPro() 만 바꾸면 된다 (지금은 자리표시: localStorage 'vpro' = '1' 이면 정식 버전).
 const VFREE = { 3: 20 };
+// 앱(아이폰·안드로이드)에서는 'vpro' 를 스토어 구매 확인 결과로만 채운다 (아래 '앱 결제').
 const vPro = () => localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
+
+// ---------- 앱 결제 (Capacitor 앱 안에서만) ----------
+// RevenueCat 으로 '전체 잠금 해제'(비소모성 상품 1개)를 판다. 키는 RevenueCat 대시보드의 공개 SDK 키(appl_… / goog_…) — 공개해도 되는 키다.
+// 정식 버전 여부 = RevenueCat 권한(entitlement) IAP.ent 가 살아 있는지. 확인 결과를 'vpro' 에 저장해 두고 오프라인일 때는 그 값을 쓴다.
+const CAP = window.Capacitor, INAPP = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const IAP = { key: { ios: '', android: '' }, ent: 'pro', pkg: null, price: '', busy: false };
+const iapPlugin = () => INAPP && CAP.registerPlugin ? (IAP.p ||= CAP.registerPlugin('Purchases')) : null;
+const iapApply = info => {
+  const on = !!(info && info.entitlements && info.entitlements.active && info.entitlements.active[IAP.ent]);
+  const was = vPro(); localStorage.setItem('vpro', on ? '1' : '0');
+  if (was !== on && location.hash.startsWith('#/vocab')) route();
+  return on;
+};
+async function iapInit() {
+  const P = iapPlugin(), key = IAP.key[CAP.getPlatform()];
+  if (!P || !key) return;
+  try {
+    await P.configure({ apiKey: key });
+    iapApply((await P.getCustomerInfo()).customerInfo);
+    const o = await P.getOfferings(), pk = o && o.current && o.current.availablePackages[0];
+    if (pk) { IAP.pkg = pk; IAP.price = pk.product.priceString; document.querySelectorAll('.vbuy b').forEach(b => b.textContent = IAP.price); }
+  } catch (e) { console.warn('결제 준비 실패', e); }
+}
+const iapMsg = t => { const m = document.getElementById('vbuymsg'); if (m) m.textContent = t; else alert(t); };
+async function iapBuy() {
+  const P = iapPlugin();
+  if (!P || IAP.busy) return;
+  if (!IAP.pkg) return iapMsg('스토어에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.');
+  IAP.busy = true;
+  try { if (!iapApply((await P.purchasePackage({ aPackage: IAP.pkg })).customerInfo)) iapMsg('구매를 확인하지 못했습니다. 잠시 뒤 구매 복원을 눌러 주세요.'); }
+  catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(e.message || '')))) iapMsg('구매하지 못했습니다: ' + ((e && e.message) || e)); }
+  IAP.busy = false;
+}
+async function iapRestore() {
+  const P = iapPlugin();
+  if (!P || IAP.busy) return;
+  IAP.busy = true;
+  try { iapMsg(iapApply((await P.restorePurchases()).customerInfo) ? '정식 버전을 복원했습니다.' : '이 계정으로 구매한 기록이 없습니다.'); }
+  catch (e) { iapMsg('복원하지 못했습니다: ' + ((e && e.message) || e)); }
+  IAP.busy = false;
+}
+// 잠긴 급수 안내 카드와 단어 회독 첫 화면에 넣는 구매·복원 버튼 (앱에서만)
+const iapButtons = () => INAPP ? `<p class="btns vbuy"><button class="btn main" data-iap="buy">정식 버전 열기 <b>${IAP.price}</b></button><button class="btn" data-iap="restore">구매 복원</button></p><p class="note" id="vbuymsg" role="status"></p>` : '';
+addEventListener('click', e => { const b = e.target.closest('[data-iap]'); if (b) b.dataset.iap === 'buy' ? iapBuy() : iapRestore(); });
 let vkeys = null; // 회독 화면에서만 쓰는 키보드 처리 (route 가 화면을 바꿀 때 비운다)
 addEventListener('keydown', e => { if (vkeys && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) vkeys(e); });
 // 0 = 급수별 단어 수, 1~5 = 그 급수 단어. 받는 사이 다른 화면으로 옮겼으면 그리지 않는다
@@ -568,7 +613,7 @@ function vocabHome() {
      <div class="vlevels">${[5, 4, 3, 2, 1].map(l => { const n = cnt[l] || 0, s = vstat(l), o = vOpen(l, n); return `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="vlvm"><span>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`; }).join('')}</div>
-     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록 기준. 목록에 없는 단어는 한자 급수로 추정해 ‘급수 추정’으로 표시합니다.</p></div>`;
+     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록 기준. 목록에 없는 단어는 한자 급수로 추정해 ‘급수 추정’으로 표시합니다.</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
   });
 }
 
@@ -586,12 +631,12 @@ function vocab(l) {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
     app.innerHTML = `<div class="vapp l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
       <span class="vsum" id="vsum"></span><label class="vrd" title="앞면에 읽기(히라가나) 표시"><input type="checkbox" id="vread"${localStorage.getItem('vread') === '1' ? ' checked' : ''}><span lang="ja">あ</span></label></div>
-     ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전</p>` : ''}
+     ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
      <div class="vbox" id="vbox"></div></div>`;
     document.getElementById('vread').onchange = e => { localStorage.setItem('vread', e.target.checked ? '1' : '0'); document.getElementById('vcard')?.classList.toggle('showread', e.target.checked); };
     const box = document.getElementById('vbox');
     if (!rows.length) { // 잠긴 급수: 안내만
-      box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
+      box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p>${iapButtons()}</div>`;
       return void (vkeys = null);
     }
 
@@ -655,7 +700,7 @@ function vocab(l) {
       head(); document.getElementById('vround').textContent = `· ${r}회독 완료`;
       box.innerHTML = `<div class="card vend"><h2>🎉 N${l} ${r}회독 완료!</h2><p>${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? `<br>틀렸던 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : '<br>한 번도 틀리지 않았어요!'}</p>
         ${wrong.length ? `<ul class="vlist">${wrong.slice(0, MAX).map(w => `<li><b lang="ja">${esc(w[0])}</b> ${escKo(w[2])}</li>`).join('')}${wrong.length > MAX ? `<li class="more">외 ${wrong.length - MAX}개</li>` : ''}</ul>` : ''}
-        ${locked ? `<p class="vfree">🔒 N${l} 나머지 ${locked.toLocaleString()}개는 정식 버전에서 이어집니다.</p>` : ''}
+        ${locked ? `<p class="vfree">🔒 N${l} 나머지 ${locked.toLocaleString()}개는 정식 버전에서 이어집니다.</p>${iapButtons()}` : ''}
         <p class="btns"><button class="btn main" id="vagain">${r + 1}회독 시작</button><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
       document.getElementById('vagain').onclick = () => vocab(l);
     };
@@ -691,4 +736,11 @@ function route() {
 }
 document.getElementById('search').onsubmit = e => { e.preventDefault(); location.hash = '#/search/' + encodeURIComponent(document.getElementById('q').value); };
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); } });
+if (INAPP) {
+  // 앱: 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
+  document.body.classList.add('inapp');
+  document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
+  if (!location.hash || location.hash === '#/') location.replace('#/vocab');
+  iapInit();
+}
 addEventListener('hashchange', route); route();

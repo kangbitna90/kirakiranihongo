@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# 앱(Capacitor)에 넣을 웹 파일을 app/www/ 로 복사한다. 웹사이트 파일은 건드리지 않는다.
+# 쓰는 법: (저장소 어디서나) bash tools/build_app.sh
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+www="$root/app/www"
+rm -rf "$www"; mkdir -p "$www"
+cp "$root"/{index.html,app.js,parts.js,style.css} "$www"/
+cp -r "$root"/{data,audio,img,fonts} "$www"/
+for d in about privacy terms contact; do [ -d "$root/$d" ] && cp -r "$root/$d" "$www/"; done
+# 웹 전용(검색엔진·도메인) 파일과 사이트 인증 메타 태그는 앱에 넣지 않는다
+sed -i.bak -e '/google-site-verification\|naver-site-verification\|rel="canonical"\|property="og:\|name="twitter:/d' "$www/index.html" && rm "$www/index.html.bak"
+# 아이폰 노치·홈 막대 영역까지 그리고 env(safe-area-inset-*) 로 피한다
+sed -i.bak 's/width=device-width,initial-scale=1"/width=device-width,initial-scale=1,viewport-fit=cover"/' "$www/index.html" && rm "$www/index.html.bak"
+echo "app/www: $(du -sh "$www" | cut -f1)"

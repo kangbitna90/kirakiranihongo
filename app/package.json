@@ -1,0 +1,18 @@
+{
+  "name": "kirakira-app",
+  "private": true,
+  "description": "빛나는 일본어 단어 회독 앱 (Capacitor). 웹 파일은 ../tools/build_app.sh 가 www/ 로 복사한다.",
+  "scripts": {
+    "www": "bash ../tools/build_app.sh",
+    "sync": "npm run www && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@revenuecat/purchases-capacitor": "^15.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  }
+}
