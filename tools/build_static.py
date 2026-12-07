@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261206d'
+V = '20261207a'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -231,6 +231,17 @@ SCRIPT = '''<script>
     speak(b.getAttribute('data-say'));
   });
 })();
+// 예문 스위치: 히라가나 가리기 · 한글 독음 (기본은 둘 다 켜짐, 끄면 localStorage 에 기억)
+(function(){
+  var boxes = document.querySelectorAll('#ex, .excols');
+  var hf = document.getElementById('hidefuri'), hk = document.getElementById('hideko');
+  if(!boxes.length) return;
+  function apply(box){ for(var i=0;i<boxes.length;i++){ boxes[i].classList.toggle('hidefuri', box.f); boxes[i].classList.toggle('hideko', box.k); } }
+  var st = { f: localStorage.getItem('hidefuri') === '1', k: localStorage.getItem('hideko') === '1' };
+  if(hf){ hf.checked = st.f; hf.onchange = function(){ st.f = hf.checked; localStorage.setItem('hidefuri', st.f ? '1' : '0'); apply(st); }; }
+  if(hk){ hk.checked = !st.k; hk.onchange = function(){ st.k = !hk.checked; localStorage.setItem('hideko', st.k ? '1' : '0'); apply(st); }; }
+  apply(st);
+})();
 </script>
 '''
 
@@ -263,6 +274,253 @@ def spk_button(text, key, label):
     p = audio_path(key) if key is not None else None
     attr = f' data-src="/{p}"' if p else ''
     return f'<button class="spk" type="button" data-say="{esc(text)}"{attr} aria-label="{esc(label)} 듣기">🔊</button>'
+
+
+# ---------- 예문 한글 독음 (가나 읽기 → 한글 발음) ----------
+# app.js 의 koYomi() 와 같은 규칙이다. 예문 토큰 [[표기, 읽기], ...] 을 받아
+# 낱말 사이는 띄우고 조사·어미·문장부호는 앞 낱말에 붙인 한글 독음을 만든다.
+import re
+_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+_JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
+_JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ',
+         'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+
+
+def _syl(cho, jung, jong=0):
+    return chr(0xAC00 + (_CHO.index(cho) * 21 + _JUNG.index(jung)) * 28 + jong)
+
+
+def _parts(s):
+    t = ord(s) - 0xAC00
+    return t // 588, (t % 588) // 28, t % 28
+
+
+def _set_jong(s, jong):
+    cho, jung, j = _parts(s)
+    if j:
+        return s
+    return _syl(_CHO[cho], _JUNG[jung], jong)
+
+
+def _vowel(s):
+    return _JUNG[_parts(s)[1]]
+
+
+_CHO_OF = {}  # 초성 인덱스 → 받침 인덱스 for っ
+for _c in 'ㄱㄲㅋ':
+    _CHO_OF[_c] = 1
+for _c in 'ㅂㅃㅍ':
+    _CHO_OF[_c] = 17
+
+_KANA = {}
+for h, k in [('あ', '아'), ('い', '이'), ('う', '우'), ('え', '에'), ('お', '오'),
+             ('か', '카'), ('き', '키'), ('く', '쿠'), ('け', '케'), ('こ', '코'),
+             ('が', '가'), ('ぎ', '기'), ('ぐ', '구'), ('げ', '게'), ('ご', '고'),
+             ('さ', '사'), ('し', '시'), ('す', '스'), ('せ', '세'), ('そ', '소'),
+             ('ざ', '자'), ('じ', '지'), ('ず', '즈'), ('ぜ', '제'), ('ぞ', '조'),
+             ('た', '타'), ('ち', '치'), ('つ', '츠'), ('て', '테'), ('と', '토'),
+             ('だ', '다'), ('ぢ', '지'), ('づ', '즈'), ('で', '데'), ('ど', '도'),
+             ('な', '나'), ('に', '니'), ('ぬ', '누'), ('ね', '네'), ('の', '노'),
+             ('は', '하'), ('ひ', '히'), ('ふ', '후'), ('へ', '헤'), ('ほ', '호'),
+             ('ば', '바'), ('び', '비'), ('ぶ', '부'), ('べ', '베'), ('ぼ', '보'),
+             ('ぱ', '파'), ('ぴ', '피'), ('ぷ', '푸'), ('ぺ', '페'), ('ぽ', '포'),
+             ('ま', '마'), ('み', '미'), ('む', '무'), ('め', '메'), ('も', '모'),
+             ('や', '야'), ('ゆ', '유'), ('よ', '요'),
+             ('ら', '라'), ('り', '리'), ('る', '루'), ('れ', '레'), ('ろ', '로'),
+             ('わ', '와'), ('ゐ', '이'), ('ゑ', '에'), ('を', '오'), ('ゔ', '부'), ('ゎ', '와'),
+             ('ぁ', '아'), ('ぃ', '이'), ('ぅ', '우'), ('ぇ', '에'), ('ぉ', '오')]:
+    _KANA[h] = k
+
+_YOON = {'きゃ': '캬', 'きゅ': '큐', 'きょ': '쿄', 'ぎゃ': '갸', 'ぎゅ': '규', 'ぎょ': '교',
+         'しゃ': '샤', 'しゅ': '슈', 'しょ': '쇼', 'じゃ': '자', 'じゅ': '주', 'じょ': '조',
+         'ちゃ': '차', 'ちゅ': '츄', 'ちょ': '초', 'ぢゃ': '자', 'ぢゅ': '주', 'ぢょ': '조',
+         'にゃ': '냐', 'にゅ': '뉴', 'にょ': '뇨', 'ひゃ': '햐', 'ひゅ': '휴', 'ひょ': '효',
+         'びゃ': '뱌', 'びゅ': '뷰', 'びょ': '뵤', 'ぴゃ': '퍄', 'ぴゅ': '퓨', 'ぴょ': '표',
+         'みゃ': '먀', 'みゅ': '뮤', 'みょ': '묘', 'りゃ': '랴', 'りゅ': '류', 'りょ': '료',
+         'うぃ': '위', 'うぇ': '웨', 'うぉ': '워', 'いぇ': '예',
+         'ふぁ': '화', 'ふぃ': '휘', 'ふぇ': '훼', 'ふぉ': '훠', 'ふゅ': '휴',
+         'てぃ': '티', 'てゅ': '튜', 'でぃ': '디', 'でゅ': '듀', 'とぅ': '투', 'どぅ': '두',
+         'つぁ': '차', 'つぃ': '치', 'つぇ': '체', 'つぉ': '초', 'ぐぁ': '과', 'くぁ': '콰'}
+_KANA.update(_YOON)
+
+_KA = str.maketrans({chr(c): chr(c + 0x60) for c in range(0x3041, 0x3097)})
+for _h in list(_KANA):
+    if all('\u3041' <= c <= '\u3096' for c in _h):
+        _KANA.setdefault(_h.translate(_KA), _KANA[_h])
+_KANA.update({'ヵ': '카', 'ヶ': '카', 'ヮ': '와', 'ヰ': '이', 'ヱ': '에', 'ヲ': '오', 'ヴ': '부'})
+
+_PUNCT = {'。': '.', '、': ', ', '．': '.', '，': ', ', '！': '!', '？': '?', '・': '·',
+          '「': '「', '」': '」', '（': '(', '）': ')', '　': ' ', '…': '…', '：': ':', '；': ';',
+          '～': '~', '〜': '~', '”': '”', '‘': '‘', '’': '’', '“': '“', ' ': ' ',
+          '：': ':', '％': '%', '＃': '#'}
+_FIXED = {'こんにちは': '콘니치와', 'こんばんは': '콘반와', 'こんにちわ': '콘니치와'}
+
+
+def _units(kana):
+    """(종류, 값, 시작위치) 목록. 종류: S 음절 / G っ / N ん / L ー / P 문장부호 / X 못 읽음"""
+    out = []
+    i, n = 0, len(kana)
+    while i < n:
+        two = kana[i:i + 2]
+        if len(two) == 2 and two in _KANA:
+            out.append(('S', _KANA[two], i))
+            i += 2
+            continue
+        c = kana[i]
+        if c in ('っ', 'ッ'):
+            out.append(('G', None, i))
+        elif c in ('ん', 'ン'):
+            out.append(('N', None, i))
+        elif c in ('ー', 'ｰ', '―'):
+            out.append(('L', None, i))
+        elif c in _KANA:
+            out.append(('S', _KANA[c], i))
+        elif c in _PUNCT:
+            out.append(('P', _PUNCT[c], i))
+        else:
+            out.append(('X', c, i))
+        i += 1
+    return out
+
+
+_LONGV = ('ㅗ', 'ㅛ', 'ㅜ', 'ㅠ')  # お단·う단 + う, ー 로 길게 읽는 모음
+
+
+def kana_to_hangul(kana, surface='', lead=''):
+    """가나 읽기 → 한글 독음 (お단·う단+う, ー 는 앞 모음으로 흡수). lead: 앞 낱말에 이어 붙일 때 그 끝 글자."""
+    keep_u = bool(surface) and surface != kana and any(_is_kanji(c) for c in surface) \
+        and surface[-1] in ('う', 'ウ') and kana[-1:] in ('う', 'ウ')
+    units = _units(kana)
+    # 장음 흡수: お단 뒤의 う
+    kept = []
+    for u in units:
+        if u[0] == 'S' and u[2] > 0 and kana[u[2]] in ('う', 'ウ') and kept and kept[-1][0] == 'S':
+            prev = kept[-1][1]
+            if _vowel(prev) in _LONGV and not (keep_u and u[2] == len(kana) - 1):
+                continue
+        kept.append(u)
+    out, warn = list(lead), []
+    for idx, u in enumerate(kept):
+        if u[0] == 'S':
+            out.append(u[1])
+        elif u[0] == 'L':
+            continue
+        elif u[0] == 'G':
+            nxt = next((x for x in kept[idx + 1:] if x[0] in ('S', 'P', 'X')), None)
+            jong = 19  # ㅅ
+            if nxt and nxt[0] == 'S':
+                jong = _CHO_OF.get(_CHO[_parts(nxt[1])[0]], 19)
+            if out and _is_hangul(out[-1]):
+                out[-1] = _set_jong(out[-1], jong)
+        elif u[0] == 'N':
+            nxt = next((x for x in kept[idx + 1:] if x[0] in ('S', 'P', 'X')), None)
+            jong = 4  # ㄴ
+            if nxt and nxt[0] == 'S':
+                if _CHO[_parts(nxt[1])[0]] in ('ㅁ', 'ㅂ', 'ㅃ', 'ㅍ'):
+                    jong = 16  # ㅁ
+            if out and _is_hangul(out[-1]):
+                out[-1] = _set_jong(out[-1], jong)
+            else:
+                warn.append(kana)
+        elif u[0] == 'P':
+            out.append(u[1])
+        else:
+            warn.append(u[1])
+            out.append(u[1])
+    return _clean(''.join(out)), warn
+
+
+def _clean(s):
+    s = re.sub(r'[ \t]+', ' ', s)
+    s = re.sub(r' +([,.;:!?)\]])', r'\1', s)
+    s = re.sub(r'([(\[]) +', r'\1', s)
+    s = re.sub(r'([,.]){2,}', r'\1', s)
+    return s.strip()
+
+
+_PARTICLES = set('はがをにでとのもへやかねよなぞぜさわ')
+_PUNCT_ONLY = '。、！？，．…」）'
+
+
+def _is_hangul(c):
+    return '\uac00' <= c <= '\ud7a3'
+
+
+def _is_kanji(c):
+    return '\u4e00' <= c <= '\u9fff' or '\u3400' <= c <= '\u4dbf' or '\uf900' <= c <= '\ufaff'
+
+
+def _attach(prev, tok):
+    """앞 낱말에 붙여 쓰는 조각인가 (한자 뒤의 어미, 조사, 문장부호)."""
+    if not prev:
+        return False
+    if all(c in _PUNCT_ONLY for c in tok):
+        return True
+    if _is_kanji(prev[-1]):
+        return True
+    return tok[0] in _PARTICLES and len(tok) <= 4
+
+
+_LEAD_SPLIT = 'はへをがにのも'
+
+
+def _norm(segs):
+    """한자 낱말 뒤에 조사가 붙어 뭉친 가나 토막('はその', 'がとても')을 조사와 나머지로 나눈다."""
+    out = []
+    for i, (t, r) in enumerate(segs):
+        if r == '' and len(t) > 1 and t[0] in _LEAD_SPLIT and t[1] not in 'っんーゃゅょ' \
+                and i > 0 and _is_kanji(segs[i - 1][0][-1:] or ' '):
+            out.append((t[0], ''))
+            out.append((t[1:], ''))
+        else:
+            out.append((t, r))
+    return out
+
+
+def _split_particle(kana, ch):
+    """낱말 끝의 조사 は/へ 를 떼어 낸다: 'は、' → ('', ['、']), 'のは' → ('の', [])."""
+    i = 0
+    while i < len(kana) and kana[i] != ch:
+        i += 1
+    if i == len(kana):
+        return None
+    tail = kana[i + 1:]
+    if tail and not all(c in _PUNCT_ONLY for c in tail):
+        return None
+    return kana[:i], tail
+
+
+def ko_yomi(segs):
+    """예문 토큰 [[표기, 읽기], ...] → 한글 독음 문장."""
+    words, prev = [], None
+    for t, r in _norm(segs):
+        kana = r or t
+        special = None
+        if t in _FIXED:
+            special = _FIXED[t]
+        elif t == 'は':
+            special = '와'
+        elif t == 'へ':
+            special = '에'
+        else:
+            sp = None
+            if r == '':
+                sp = _split_particle(kana, 'は')
+                if sp:
+                    special = (kana_to_hangul(sp[0])[0] if sp[0] else '') + '와' \
+                              + ''.join(_PUNCT.get(c, c) for c in sp[1:])
+                else:
+                    sp = _split_particle(kana, 'へ')
+                    if sp:
+                        special = (kana_to_hangul(sp[0])[0] if sp[0] else '') + '에' \
+                                  + ''.join(_PUNCT.get(c, c) for c in sp[1:])
+        if prev is not None and r == '' and _attach(prev, t):
+            words[-1] = (words[-1] + special) if special else kana_to_hangul(kana, t, lead=words[-1])[0]
+        else:
+            words.append(special if special else kana_to_hangul(kana, t)[0])
+        prev = t
+    return _clean(' '.join(w for w in words if w))
+
 
 def kanji_page(ch):
     i = BY[ch]
@@ -435,7 +693,7 @@ def kanji_page(ch):
             ssay = ''.join(rd or t2 for t2, rd in sent)
             body.append(f'''<div class="exw">
       <div class="wl"><span class="word" lang="ja">{rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
-      <p class="ja" lang="ja">{rb(sent, ch)} {spk_button(ssay, skey, '문장')}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
+      <p class="ja" lang="ja">{rb(sent, ch)} {spk_button(ssay, skey, '문장')}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
         ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b><small lang="ja">{esc(rd)}</small></div>{"".join(body)}</section>')
 
     # 이 글자가 들어간 다른 단어
@@ -494,7 +752,7 @@ def kanji_page(ch):
  {''.join(ety)}
 </div>
 {''.join(learn)}
-<div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><span>단어와 문장을 눌러 발음을 들어 보세요</span></div>
+<div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><div class="sws"><label class="sw"><input type="checkbox" id="hidefuri"><i></i>히라가나 가리기</label><label class="sw"><input type="checkbox" id="hideko"><i></i>한글 독음</label></div></div>
 <div class="excols">{''.join(ex_html)}</div>
 {word_html}
 {''.join(rel)}

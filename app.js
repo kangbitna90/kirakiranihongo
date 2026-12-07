@@ -144,13 +144,14 @@ function kanji(ch) {
     ${gai(r, 3).length + gai(r, 4).length ? `<dt>표 외 읽기 <small>(상용한자표 밖)</small></dt><dd lang="ja">${gai(r, 3).map(x => `<span class="kana on gai">${esc(x)}</span>`).join('')}${gai(r, 4).map(x => `<span class="kana kun gai">${esc(x)}</span>`).join('')}</dd>` : ''}
     <dt>핵심 뜻</dt><dd id="mean">“${esc(r[6][0])}”${r[6].length > 1 ? ' · ' + esc(r[6].slice(1).join(', ')) : ''}</dd></dl></section>
    <section class="card kety"><div class="ch2"><h2>한자 모양 해설</h2><span class="type" id="tb2" hidden></span></div><div id="ety"><p class="note">해설을 준비하고 있습니다.</p></div></section></div>
-  <div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><label class="sw"><input type="checkbox" id="hide"${localStorage.getItem('hidefuri') === '1' ? ' checked' : ''}><i></i>히라가나 가리기 (마우스 올리면 표시)</label></div>
-  <div id="ex" class="excols${localStorage.getItem('hidefuri') === '1' ? ' hidefuri' : ''}"></div>
+  <div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><div class="sws"><label class="sw" title="켜면 후리가나를 가리고, 마우스를 올리면 다시 보입니다"><input type="checkbox" id="hide"${localStorage.getItem('hidefuri') === '1' ? ' checked' : ''}><i></i>히라가나 가리기</label><label class="sw" title="예문 아래에 한글 독음을 보여 줍니다"><input type="checkbox" id="hideko"${localStorage.getItem('hideko') === '1' ? '' : ' checked'}><i></i>한글 독음</label></div></div>
+  <div id="ex" class="excols${localStorage.getItem('hidefuri') === '1' ? ' hidefuri' : ''}${localStorage.getItem('hideko') === '1' ? ' hideko' : ''}"></div>
   ${K.some(x => x[7].includes(ch)) ? `<p class="center"><a class="btn" href="#/part/${ch}"><span lang="ja">${ch}</span>이(가) 그림 조각으로 들어간 한자 보기 →</a></p>` : ''}
   <div id="rel"></div>`;
   document.getElementById('knb').onclick = e => { const k = toggleKnown(ch); e.target.textContent = kb(); e.target.classList.toggle('kn', k); e.target.setAttribute('aria-pressed', k); };
   document.getElementById('say').onclick = () => say([jo(r, 3)[0], kana(jo(r, 4)[0])].filter(Boolean).join('、'));
   document.getElementById('hide').onchange = e => { localStorage.setItem('hidefuri', e.target.checked ? '1' : '0'); document.getElementById('ex').classList.toggle('hidefuri', e.target.checked); };
+  document.getElementById('hideko').onchange = e => { localStorage.setItem('hideko', e.target.checked ? '0' : '1'); document.getElementById('ex').classList.toggle('hideko', !e.target.checked); };
 
   // 같은 부품을 쓰는 한자
   const els = [...new Set(r[7])];
@@ -289,6 +290,152 @@ const rb = (segs, ch) => segs.map(([t, r]) => {
   return `<ruby${t.length <= 6 ? ' class="nb"' : ''}>${h}<rt>${esc(r)}</rt></ruby>`;
 }).join('');
 const kanaOf = segs => segs.map(([t, r]) => r || t).join('');
+/* 예문 한글 독음: 가나 읽기 → 한글 발음 (build_static.py 의 ko_yomi 와 같은 규칙) */
+const KCHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KJUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const kSyl = (cho, jung, jong = 0) => String.fromCharCode(0xAC00 + (KCHO.indexOf(cho) * 21 + KJUNG.indexOf(jung)) * 28 + jong);
+const kParts = s => { const t = s.charCodeAt(0) - 0xAC00; return [Math.floor(t / 588), Math.floor((t % 588) / 28), t % 28]; };
+const kIsHangul = c => c >= '\uAC00' && c <= '\uD7A3';
+const kIsKanji = c => (c >= '\u4e00' && c <= '\u9fff') || (c >= '\u3400' && c <= '\u4dbf') || (c >= '\uf900' && c <= '\ufaff');
+const kSetJong = (s, jong) => { const [c, u, j] = kParts(s); return j ? s : kSyl(KCHO[c], KJUNG[u], jong); };
+const kChoJong = { 'ㄱ': 1, 'ㄲ': 1, 'ㅋ': 1, 'ㅂ': 17, 'ㅃ': 17, 'ㅍ': 17 };
+const KJONG_N = 4, KJONG_M = 16, KJONG_S = 19;
+const K_LONGV = 'ㅗㅛㅜㅠ';   // お단·う단 + う, ー 로 길게 읽는 모음
+
+const KANA = {};
+[['あいうえお', '아이우에오'], ['かきくけこ', '카키쿠케코'], ['がぎぐげご', '가기구게고'],
+ ['さしすせそ', '사시스세소'], ['ざじずぜぞ', '자지즈제조'], ['ただつてと', '타다츠테토'],
+ ['だぢづでど', '다지즈데도'],
+ ['なにぬねの', '나니누네노'], ['はひふへほ', '하히후헤호'], ['ばびぶべぼ', '바비부베보'],
+ ['ぱぴぷぺぽ', '파피푸페포'], ['まみむめも', '마미무메모'],
+ ['やゆよ', '야유요'], ['らりるれろ', '라리루레로'], ['わゐゑを', '와이에오'],
+ ['ぁぃぅぇぉ', '아이우에오']].forEach(([h, k]) => { for (let i = 0; i < h.length; i++) KANA[h[i]] = k[i]; });
+Object.assign(KANA, { 'ち': '치', 'ゔ': '부', 'ゎ': '와' });
+Object.assign(KANA, {
+  'きゃ': '캬', 'きゅ': '큐', 'きょ': '쿄', 'ぎゃ': '갸', 'ぎゅ': '규', 'ぎょ': '교',
+  'しゃ': '샤', 'しゅ': '슈', 'しょ': '쇼', 'じゃ': '자', 'じゅ': '주', 'じょ': '조',
+  'ちゃ': '차', 'ちゅ': '츄', 'ちょ': '초', 'ぢゃ': '자', 'ぢゅ': '주', 'ぢょ': '조',
+  'にゃ': '냐', 'にゅ': '뉴', 'にょ': '뇨', 'ひゃ': '햐', 'ひゅ': '휴', 'ひょ': '효',
+  'びゃ': '뱌', 'びゅ': '뷰', 'びょ': '뵤', 'ぴゃ': '퍄', 'ぴゅ': '퓨', 'ぴょ': '표',
+  'みゃ': '먀', 'みゅ': '뮤', 'みょ': '묘', 'りゃ': '랴', 'りゅ': '류', 'りょ': '료',
+  'うぃ': '위', 'うぇ': '웨', 'うぉ': '워', 'いぇ': '예', 'ふぁ': '화', 'ふぃ': '휘',
+  'ふぇ': '훼', 'ふぉ': '훠', 'ふゅ': '휴', 'てぃ': '티', 'てゅ': '튜', 'でぃ': '디',
+  'でゅ': '듀', 'とぅ': '투', 'どぅ': '두', 'つぁ': '차', 'つぃ': '치', 'つぇ': '체',
+  'つぉ': '초', 'ぐぁ': '과', 'くぁ': '콰' });
+Object.keys(KANA).forEach(h => {
+  if (/^[\u3041-\u3096]+$/.test(h)) {
+    const k = [...h].map(c => String.fromCharCode(c.codePointAt(0) + 0x60)).join('');
+    if (!(k in KANA)) KANA[k] = KANA[h];
+  }
+});
+Object.assign(KANA, { 'ヵ': '카', 'ヶ': '카', 'ヮ': '와', 'ヰ': '이', 'ヱ': '에', 'ヲ': '오', 'ヴ': '부' });
+
+const KPUNCT = { '。': '.', '、': ', ', '．': '.', '，': ', ', '！': '!', '？': '?', '・': '·',
+  '「': '「', '」': '」', '（': '(', '）': ')', '　': ' ', '…': '…', '：': ':', '；': ';',
+  '～': '~', '〜': '~', '”': '”', '‘': '‘', '’': '’', '“': '“', ' ': ' ', '％': '%', '＃': '#' };
+const KFIXED = { 'こんにちは': '콘니치와', 'こんばんは': '콘반와', 'こんにちわ': '콘니치와' };
+const KPUNCT_ONLY = '。、！？，．…」）';
+const KATTACH = 'はがをにでとのもへやかねよなぞぜさわ';
+const KLEAD = 'はへをがにのも';
+
+function kUnits(kana) {   // [종류, 값, 시작위치] — S 음절 / G っ / N ん / L ー / P 문장부호 / X 못 읽음
+  const out = [];
+  let i = 0;
+  while (i < kana.length) {
+    const two = kana.slice(i, i + 2);
+    if (two.length === 2 && two in KANA) { out.push(['S', KANA[two], i]); i += 2; continue; }
+    const c = kana[i];
+    if (c === 'っ' || c === 'ッ') out.push(['G', null, i]);
+    else if (c === 'ん' || c === 'ン') out.push(['N', null, i]);
+    else if (c === 'ー' || c === 'ｰ' || c === '―') out.push(['L', null, i]);
+    else if (c in KANA) out.push(['S', KANA[c], i]);
+    else if (c in KPUNCT) out.push(['P', KPUNCT[c], i]);
+    else out.push(['X', c, i]);
+    i += 1;
+  }
+  return out;
+}
+
+function kClean(s) {
+  return s.replace(/[ \t]+/g, ' ').replace(/ +([,.;:!?)\]])/g, '$1')
+    .replace(/([(\[]) +/g, '$1').replace(/([,.])\1+/g, '$1').trim();
+}
+
+function kanaToHangul(kana, surface, lead) {
+  surface = surface || '';
+  const keepU = !!surface && surface !== kana && [...surface].some(kIsKanji)
+    && 'うウ'.includes(surface.slice(-1)) && 'うウ'.includes(kana.slice(-1));
+  const units = kUnits(kana);
+  const kept = [];
+  units.forEach(u => {
+    if (u[0] === 'S' && u[2] > 0 && 'うウ'.includes(kana[u[2]]) && kept.length && kept[kept.length - 1][0] === 'S') {
+      const prev = kept[kept.length - 1][1];
+      if (K_LONGV.includes(KJUNG[kParts(prev)[1]]) && !(keepU && u[2] === kana.length - 1)) return;
+    }
+    kept.push(u);
+  });
+  const out = [...(lead || '')];
+  kept.forEach((u, idx) => {
+    if (u[0] === 'S') out.push(u[1]);
+    else if (u[0] === 'L') return;
+    else if (u[0] === 'G') {
+      const nxt = kept.slice(idx + 1).find(x => x[0] === 'S' || x[0] === 'P' || x[0] === 'X');
+      let jong = KJONG_S;
+      if (nxt && nxt[0] === 'S') jong = kChoJong[KCHO[kParts(nxt[1])[0]]] || KJONG_S;
+      if (out.length && kIsHangul(out[out.length - 1])) out[out.length - 1] = kSetJong(out[out.length - 1], jong);
+    } else if (u[0] === 'N') {
+      const nxt = kept.slice(idx + 1).find(x => x[0] === 'S' || x[0] === 'P' || x[0] === 'X');
+      let jong = KJONG_N;
+      if (nxt && nxt[0] === 'S' && 'ㅁㅂㅃㅍ'.includes(KCHO[kParts(nxt[1])[0]])) jong = KJONG_M;
+      if (out.length && kIsHangul(out[out.length - 1])) out[out.length - 1] = kSetJong(out[out.length - 1], jong);
+    } else if (u[0] === 'P') out.push(u[1]);
+    else out.push(u[1]);
+  });
+  return kClean(out.join(''));
+}
+
+function kSplitParticle(kana, ch) {   // 낱말 끝의 조사 は/へ: 'は、' → ['', '、']
+  const i = kana.indexOf(ch);
+  if (i < 0) return null;
+  const tail = kana.slice(i + 1);
+  if (tail && ![...tail].every(c => KPUNCT_ONLY.includes(c))) return null;
+  return [kana.slice(0, i), tail];
+}
+
+function kNorm(segs) {   // 한자 낱말 뒤에 조사가 붙어 뭉친 가나 토막('はその', 'がとても')을 나눈다
+  const out = [];
+  segs.forEach(([t, r], i) => {
+    if (r === '' && t.length > 1 && KLEAD.includes(t[0]) && !'っんーゃゅょ'.includes(t[1])
+      && i > 0 && kIsKanji((segs[i - 1][0].slice(-1)) || ' ')) {
+      out.push([t[0], '']);
+      out.push([t.slice(1), '']);
+    } else out.push([t, r]);
+  });
+  return out;
+}
+
+function koYomi(segs) {
+  const words = [];
+  let prev = null;
+  kNorm(segs).forEach(([t, r]) => {
+    const kana = r || t;
+    let special = null;
+    if (t in KFIXED) special = KFIXED[t];
+    else if (t === 'は') special = '와';
+    else if (t === 'へ') special = '에';
+    else if (r === '') {
+      let sp = kSplitParticle(kana, 'は'), ch = '와';
+      if (!sp) { sp = kSplitParticle(kana, 'へ'); ch = '에'; }
+      if (sp) special = (sp[0] ? kanaToHangul(sp[0]) : '') + ch + [...sp[1]].map(c => KPUNCT[c] || c).join('');
+    }
+    const attach = prev !== null && r === '' && (kIsKanji(prev.slice(-1))
+      || ([...t].every(c => KPUNCT_ONLY.includes(c))) || (KATTACH.includes(t[0]) && t.length <= 4));
+    if (attach) words[words.length - 1] = special ? words[words.length - 1] + special : kanaToHangul(kana, t, words[words.length - 1]);
+    else words.push(special || kanaToHangul(kana, t));
+    prev = t;
+  });
+  return kClean(words.filter(Boolean).join(' '));
+}
+
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
@@ -299,7 +446,7 @@ function examples(xs) {
     const list = xs.filter(x => x.t === t);
     return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b><small lang="ja">${esc(rd)}</small></div>${list.map(x => `<div class="exw">
       <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
-      <p class="ja" lang="ja">${rb(x.ja, ch)} ${sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join(''))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
+      <p class="ja" lang="ja">${rb(x.ja, ch)} ${sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join(''))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
   }).join('');
   box.onclick = e => { const b = e.target.closest('.spk'); if (b) say(b.dataset.say, b.dataset.key); };
 }
