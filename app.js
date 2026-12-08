@@ -492,7 +492,7 @@ function examples(xs) {
   const sp = (t, label, key) => `<button class="spk" data-say="${esc(t)}"${key ? ` data-key="${esc(key)}"` : ''} aria-label="${label} 듣기">🔊</button>`;
   box.innerHTML = [['on', '음독', r[3].join('・')], ['kun', '훈독', uniqKana(r[4]).join('・')]].map(([t, name, rd]) => {
     const list = xs.filter(x => x.t === t);
-    return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b><small lang="ja">${esc(rd)}</small></div>${list.map(x => `<div class="exw">
+    return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b></div>${list.map(x => `<div class="exw">
       <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
       <p class="ja" lang="ja">${rbEnd(x.ja, ch, sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join('')))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
   }).join('');

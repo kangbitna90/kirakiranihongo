@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261209h'
+V = '20261209l'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -710,7 +710,7 @@ def kanji_page(ch):
             body.append(f'''<div class="exw">
       <div class="wl"><span class="word" lang="ja">{rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
       <p class="ja" lang="ja">{rb_end(sent, ch, spk_button(ssay, skey, '문장'))}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
-        ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b><small lang="ja">{esc(rd)}</small></div>{"".join(body)}</section>')
+        ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b></div>{"".join(body)}</section>')
 
     # 이 글자가 들어간 다른 단어
     words = []
