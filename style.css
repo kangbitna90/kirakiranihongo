@@ -402,3 +402,12 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 /* 한글 뜻 끄기: 단어 뜻 글자와 예문 번역을 숨긴다(발음 버튼은 남김). 뜻·예문·그림을 다 끄면 뒷면 한자를 앞면만큼 키운다 */
 .nomean .vmean b,.nomean .vex .kor{display:none}
 .nomean.noex.nopic .vcard.open .vword{font-size:min(calc(90cqw / var(--n,2)),26dvh,13rem)}
+/* 뜻 글자를 정확히 가운데에: 발음 버튼은 글자 오른쪽 바깥에 띄운다 */
+.vmean{display:block}.vmw{position:relative;display:inline-block}.vmw .spk{position:absolute;left:calc(100% + .45rem);top:50%;translate:0 -50%;font-size:.85rem}
+.vread,.vword{text-align:center;width:100%}
+/* 예문: 일본어는 아무 데서나 줄을 바꿀 수 있게(keep-all 이면 아이폰이 몇 글자에서 끊었다), 줄 길이는 고르게. 문장 듣기 버튼은 번역 줄 오른쪽으로 옮겨 예문 폭을 넓힌다 */
+.vex .ja{word-break:normal;line-break:strict;text-wrap:balance;padding-right:0}
+.vex>.spk{top:auto;bottom:0}.vex .kor{padding-right:2.6rem}
+.nomean .vex .ja{padding-right:2.6rem}.nomean .vex>.spk{top:.3rem;bottom:auto}
+@media (max-height:640px){.vpk img{height:7dvh}.vbk{gap:.25rem}}
+@media (max-height:640px){.vex .ja{line-height:1.7}.vex .kor{font-size:.82rem}.vps{font-size:.76rem}}

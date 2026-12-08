@@ -628,6 +628,16 @@ const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''}
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
 
+// 예문이 두 줄에 들어가도록 글씨를 조금씩 줄인다(최소 14px). 그래도 넘치면 세 줄, 줄 길이는 text-wrap:balance 로 고르게
+function vfit() {
+  const el = document.querySelector('#vcard .vex .ja'); if (!el || !el.offsetParent) return;
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  const lines = () => Math.round(el.clientHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 2.05));
+  while (lines() > 2 && fs > 14) { fs -= .5; el.style.fontSize = fs + 'px'; }
+}
+addEventListener('resize', () => vfit());
+
 function vocab(l) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
@@ -642,7 +652,7 @@ function vocab(l) {
     document.getElementById('vtg').onclick = e => {
       const b = e.target.closest('.vtb'); if (!b) return;
       const [k, , c] = VT.find(v => v[0] === b.dataset.k), on = !vOn(k);
-      localStorage.setItem(k, on ? '1' : '0'); b.setAttribute('aria-pressed', on); app.querySelector('.vapp').classList.toggle(c, !on);
+      localStorage.setItem(k, on ? '1' : '0'); b.setAttribute('aria-pressed', on); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
     };
     const box = document.getElementById('vbox');
     if (!rows.length) { // 잠긴 급수: 안내만
@@ -676,7 +686,7 @@ function vocab(l) {
         <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}</div>
         <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
         <div class="vbk" id="vbk" hidden>
-          <div class="vmean"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></div>
+          <div class="vmean"><span class="vmw"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></span></div>
           ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}
           ${vpics(w)}
         </div></div>
@@ -694,6 +704,7 @@ function vocab(l) {
       if (flipped) return; flipped = true;
       document.getElementById('vbk').hidden = false;
       document.getElementById('vcard').classList.add('open');
+      vfit();
       say(cur[1]); // 뒤집을 때 단어 발음을 한 번 들려준다
     };
     const answer = ok => {
