@@ -411,3 +411,40 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .nomean .vex .ja{padding-right:2.6rem}.nomean .vex>.spk{top:.3rem;bottom:auto}
 @media (max-height:640px){.vpk img{height:7dvh}.vbk{gap:.25rem}}
 @media (max-height:640px){.vex .ja{line-height:1.7}.vex .kor{font-size:.82rem}.vps{font-size:.76rem}}
+/* 첫 화면: 이어서 공부하기 카드 + 전체 현황 + 급수 5개가 화면을 고르게 채운다 */
+.vhome{gap:.6rem}
+.vcont{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.15rem .8rem;padding:.9rem 1rem;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 65%,#000));box-shadow:var(--sh)}
+.vcont .vct{grid-column:1/-1;font-size:.78rem;font-weight:700;opacity:.85}
+.vcont>b{font-size:1.35rem}.vcont .vcm{font-size:.85rem;opacity:.9;text-align:right}
+.vcont .bar{grid-column:1/-1;width:100%;margin:.35rem 0 .1rem;background:#ffffff40}.vcont .bar i{background:#fff}
+.vcont .vgo{grid-column:1/-1;justify-self:end;font-weight:700;font-size:.92rem;background:#ffffff26;border-radius:999px;padding:.3rem .9rem}
+.vstat{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center}
+.vstat span{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.45rem .2rem;font-size:.72rem;color:var(--sub)}
+.vstat b{font-size:1.15rem;color:var(--ink)}
+.vhome .vlevels{justify-content:space-between;gap:.45rem}
+.vhome .vlv{flex:1 1 0;max-height:5.2rem;padding:.5rem .9rem}
+.vhome .vnote{font-size:.68rem;line-height:1.4}
+@media (max-height:640px){.vcont{padding:.6rem .9rem}.vcont>b{font-size:1.1rem}.vcont .vct{display:none}.vstat span{padding:.25rem .2rem}.vstat b{font-size:1rem}.vhome .vnote{display:none}.vhome .vlv{padding:.35rem .8rem}}
+/* 카드 위: 한 줄 막대 + ⚙ 설정 창(보기 토글 4개와 정식 버전 안내) */
+.vgear{display:grid;place-items:center;border:0;background:none;line-height:1;color:var(--sub);padding:.3rem .2rem .3rem .4rem;cursor:pointer}
+.vsheet{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.vsheet[hidden]{display:none}
+.vsin{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:1.1rem 1.1rem max(1.1rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:.6rem}
+.vsh{font-size:1rem}
+.vrow{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.75rem .2rem;font-size:1rem;background:none}
+.vsclose{margin-top:.4rem;padding:.8rem}
+.vsin .vfree{font-size:.85rem;padding:.5rem .7rem}
+.vfreet{font-size:.7rem;font-weight:700;white-space:nowrap;color:var(--sub)}
+/* 앞면 발음 버튼: 카드 오른쪽 위, 뒤집으면 뜻 옆 버튼이 대신한다 */
+.vcard{position:relative;touch-action:pan-y;transition:transform .16s ease-out,border-color .15s}
+.vfspk{position:absolute;top:.55rem;right:.7rem;font-size:1.05rem;padding:.35rem .6rem}
+.vcard.open .vfspk{display:none}
+.vcard[data-sw=yes]{border-color:#10b981;box-shadow:0 0 0 3px #10b98155}.vcard[data-sw=no]{border-color:#ef4444;box-shadow:0 0 0 3px #ef444455}
+/* 뒷면: 뜻·예문 구역과 연상 그림 구역을 연한 상자로 나눈다 */
+.vbk{border-top:0;padding-top:.2rem;justify-content:space-between;gap:.5rem}
+.vsec{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:.5rem;background:var(--soft);border-radius:14px;padding:.6rem .75rem;min-height:0}
+.vsec:not(:has(.vex)){flex:0 0 auto}
+.vpics{background:color-mix(in srgb,var(--line) 35%,transparent);border-radius:14px;padding:.5rem .5rem .45rem}
+.noex .vbk,.nopic .vbk{padding-top:.4rem}
+.noex.nopic .vsec{background:none;padding:0}
+@media (max-height:640px){.vsec{padding:.35rem .6rem;gap:.25rem}.vpics{padding:.3rem .4rem}.vfspk{top:.4rem;right:.5rem}}
