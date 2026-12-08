@@ -651,16 +651,80 @@ const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''}
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
 
-// 예문이 두 줄에 들어가도록 글씨를 조금씩 줄인다(최소 14px). 그래도 넘치면 세 줄, 줄 길이는 text-wrap:balance 로 고르게
+// ⚙ 아이콘: 앞면 카드 오른쪽 위(발음 버튼 옆)에 두고 보기 설정 창을 연다. 카드를 다시 그릴 때마다 새로 넣으므로 문자열로 둔다
+const VGEAR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+// 일본어 예문을 낱말·구두점 단위로만 줄바꿈한다: 낱말 중간(暑く/て)에서 끊기지 않게
+// Intl.Segmenter 로 낱말을 나누고, 짧은 가나(조사·어미)와 구두점은 앞 낱말에 붙여 덩어리로 만든다
+const VSEG = (() => { try { return new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) { return null; } })();
+const jaChunks = s => {
+  s = String(s || '');
+  if (!VSEG || !/[\u3040-\u30FF\u4E00-\u9FFF]/.test(s)) return [s];
+  const out = [];
+  for (const { segment } of VSEG.segment(s)) {
+    if (!out.length) { out.push(segment); continue; }
+    // 짧은 가나(조사·어미: の·は·て·しました)와 구두점은 앞 낱말에 붙여 한 덩어리로 만든다
+    if (/^[\u3040-\u309F\u30FC]{1,2}$/.test(segment) || /^[、。，．・！？!?」』）]$/.test(segment)) out[out.length - 1] += segment;
+    else out.push(segment);
+  }
+  return out;
+};
+// 덩어리마다 끊지 않는 <span> 으로 감싼다: 줄은 덩어리 사이에서만 바뀌고, 낱말 중간(暑く/て)에서는 바뀌지 않는다
+const jaSoft = s => jaChunks(s).map(c => `<span class="jch">${esc(c)}</span>`).join('');
+// 뒷면 예문([글자, 읽기] 조각들): 같은 덩어리 경계에서 잘라 후리가나(ruby)를 붙인다
+const jaSoften = (segs, ch) => {
+  const txt = segs.map(g => g[0]).join(''), chunks = jaChunks(txt), out = [];
+  let buf = [], len = 0, ci = 0, need = chunks.length ? chunks[0].length : txt.length;
+  const push = () => { if (buf.length) out.push(`<span class="jch">${rb(buf, ch)}</span>`); buf = []; };
+  for (const [t, r] of segs) {
+    let rest = t, r0 = r;
+    while (rest.length) {
+      const room = need - len;
+      if (rest.length <= room) { buf.push([rest, r0]); len += rest.length; rest = ''; }
+      else { buf.push([rest.slice(0, room), r0]); len += room; rest = rest.slice(room); r0 = ''; }
+      if (len >= need) { push(); len = 0; ci++; need = ci < chunks.length ? chunks[ci].length : Infinity; }
+    }
+  }
+  push();
+  return out.join('');
+};
+// 예문이 두 줄에 들어가도록 글씨를 조금씩 줄이고(최소 14px), 낱말 덩어리 단위로 두 줄을 고르게 나눈다
 function vfit() {
-  // 예문(.ja)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다. 줄 길이는 text-wrap:balance 가 고르게 나눈다
-  for (const [sel, min] of [['#vcard .vex .ja', 14], ['#vcard #vps', 12]]) {
+  // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
+  for (const [sel, min] of [['#vcard .vex .ja', 14], ['#vcard .vfex', 13], ['#vcard #vps', 12]]) {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
+    el.querySelectorAll('br.vbr').forEach(b => b.remove());
     el.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
   }
+  vbal('#vcard .vex .ja'); vbal('#vcard .vfex');
+}
+// 예문을 낱말 덩어리 사이에서 두 줄로 고르게 나눈다(브라우저의 text-wrap:balance 는 <span> 덩어리를 고르게 나누지 못한다).
+// 한 줄에 들어가면 그대로 두고, 두 줄로도 넘치면 글씨를 줄인다.
+function vbal(sel) {
+  const el = document.querySelector(sel);
+  if (!el || !el.offsetParent) return;
+  el.querySelectorAll('br.vbr').forEach(b => b.remove());
+  const sp = [...el.querySelectorAll('.jch')];
+  if (sp.length < 2) return;
+  const cs = getComputedStyle(el);
+  const avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+  const w = sp.map(x => x.getBoundingClientRect().width);
+  const total = w.reduce((a, b) => a + b, 0);
+  if (total <= avail + 1) return;
+  let best = 1, bestW = Infinity, acc = 0;
+  for (let k = 1; k < sp.length; k++) {
+    acc += w[k - 1];
+    const m = Math.max(acc, total - acc);
+    if (m < bestW) { bestW = m; best = k; }
+  }
+  if (bestW > avail) {
+    const fs = parseFloat(cs.fontSize);
+    el.style.fontSize = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10) + 'px';
+  }
+  const br = document.createElement('br'); br.className = 'vbr';
+  sp[best].before(br);
 }
 addEventListener('resize', () => vfit());
 
@@ -670,19 +734,17 @@ function vocab(l) {
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
     localStorage.setItem('vlast', l);
-    // 위쪽은 한 줄(급수·회독·맞힘/틀림·⚙)만. 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
+    // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = locked && rows.length ? `<span class="vfreet">🔒 무료 ${rows.length}개</span>` : '';
-    app.innerHTML = `<div class="vapp l${l}${VT.map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
-      <span class="vsum" id="vsum"></span><button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    app.innerHTML = `<div class="vapp l${l}${VT.map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a></div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">카드 뒷면에 보일 것</b>
       <div id="vtg">${VT.map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
       <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
-    const sheet = document.getElementById('vsheet'), gear = document.getElementById('vgear');
-    const openSheet = on => { sheet.hidden = !on; gear.setAttribute('aria-expanded', on); };
-    gear.onclick = () => openSheet(sheet.hidden);
+    const sheet = document.getElementById('vsheet');
+    const openSheet = on => { sheet.hidden = !on; const g = document.getElementById('vgear'); if (g) g.setAttribute('aria-expanded', on); };
     document.getElementById('vsclose').onclick = () => openSheet(false);
     sheet.onclick = e => { if (e.target === sheet) openSheet(false); };
     // あ 토글: 히라가나(단어 읽기 + 예문 후리가나)를 켜고 끈다. 끄면 한자만 보고 읽기 연습. 앞면은 늘 한자만(퀴즈)
@@ -716,8 +778,8 @@ function vocab(l) {
     };
     const head = () => {
       const ok = rows.filter(w => st(w)[5] === r).length, seen = rows.filter(w => st(w)[4] === r).length, wrong = seen - ok;
-      document.getElementById('vround').textContent = `· ${r}회독째`;
-      document.getElementById('vsum').innerHTML = `<span class="ok" title="맞힌 단어">✓${ok}<small>/${rows.length}</small></span> <span class="no" title="몰라요">✗${wrong}</span>`;
+      const rd = document.getElementById('vround'); if (rd) rd.textContent = `· ${r}회독째`;
+      const sm = document.getElementById('vsum'); if (sm) sm.innerHTML = `<span class="ok" title="맞힌 단어">✓${ok}<small>/${rows.length}</small></span> <span class="no" title="몰라요">✗${wrong}</span>`;
       return { ok, seen, wrong };
     };
     const next = () => {
@@ -729,15 +791,17 @@ function vocab(l) {
       const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? '<span class="vst new">새 단어</span>' : `<span class="vst">${s[1]}번 봄</span>`;
       box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
-        <div class="vtop">${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}</div>
-        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span><span class="vtap">눌러서 뜻 보기</span></button>
-        <button class="spk vfspk" data-say="${esc(w[1])}" aria-label="발음 듣기">🔊</button>
+        <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span><button class="spk vfspk" data-say="${esc(w[1])}" aria-label="발음 듣기">🔊</button><button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
+        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span>${w[4] && w[4].length ? `<span class="vfex" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<span class="vtap">눌러서 뜻 보기</span></button>
         <div class="vbk" id="vbk" hidden>
           <div class="vsec"><div class="vmean"><span class="vmw"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></span></div>
-          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${rb(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
+          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}</p><button class="spk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
         </div></div>
       <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
+      head(); // 카드 안 맞힘/틀림(✓0/20 ✗0)을 채운다
+      vfit(); // 앞면 예문을 두 줄에 고르게
+      document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
       swipe(document.getElementById('vcard'));
       document.getElementById('vno').onclick = () => answer(0);

@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261209e'
+V = '20261209g'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
