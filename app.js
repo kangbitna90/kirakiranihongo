@@ -628,7 +628,7 @@ function vocabHome() {
 const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
   `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</span></button>`).join('')}</div>
   <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
-const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''} <a href="#/k/${c}">자세히</a>`;
+const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''}&nbsp;<a href="#/k/${c}">자세히</a>`;
 
 // 카드 뒷면 보기 토글 4개: [저장 키, 이름, 끄면 .vapp 에 붙는 클래스]. 기본은 모두 켜짐. 끈 항목 자리는 남은 항목이 쓴다
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
@@ -636,11 +636,14 @@ const vOn = k => localStorage.getItem(k) !== '0';
 
 // 예문이 두 줄에 들어가도록 글씨를 조금씩 줄인다(최소 14px). 그래도 넘치면 세 줄, 줄 길이는 text-wrap:balance 로 고르게
 function vfit() {
-  const el = document.querySelector('#vcard .vex .ja'); if (!el || !el.offsetParent) return;
-  el.style.fontSize = '';
-  let fs = parseFloat(getComputedStyle(el).fontSize);
-  const lines = () => Math.round(el.clientHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 2.05));
-  while (lines() > 2 && fs > 14) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  // 예문(.ja)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다. 줄 길이는 text-wrap:balance 가 고르게 나눈다
+  for (const [sel, min] of [['#vcard .vex .ja', 14], ['#vcard #vps', 12]]) {
+    const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
+    while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  }
 }
 addEventListener('resize', () => vfit());
 
@@ -715,7 +718,7 @@ function vocab(l) {
       document.getElementById('vcard').onclick = e => {
         const b = e.target.closest('.spk'); if (b) return say(b.dataset.say, b.dataset.key);
         const t = e.target.closest('.vpk'); if (!t) return;
-        box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c);
+        box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c); vfit();
       };
     };
     // 좌우 스와이프: 오른쪽 = 알아요, 왼쪽 = 몰라요. 카드가 손가락을 따라 기울고, 충분히 밀면 날아가며 넘어간다
