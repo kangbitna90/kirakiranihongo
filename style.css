@@ -411,7 +411,8 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 /* 뜻 글자를 정확히 가운데에: 발음 버튼은 글자 오른쪽 바깥에 띄운다 */
 .vmean{display:block}.vmw{position:relative;display:inline-block}.vmw .spk{position:absolute;left:calc(100% + .45rem);top:50%;translate:0 -50%;font-size:.85rem}
 .vread,.vword{text-align:center;width:100%}
-/* 예문: 일본어는 아무 데서나 줄을 바꿀 수 있게(keep-all 이면 아이폰이 몇 글자에서 끊었다), 줄 길이는 고르게. 문장 듣기 버튼은 번역 줄 오른쪽으로 옮겨 예문 폭을 넓힌다 */
+/* 예문: 낱말 덩어리(.jch, js 가 Intl.Segmenter 로 나눈다) 사이에서만 줄이 바뀐다. 낱말 중간(暑く/て)에서 끊기지 않게.
+   문장 듣기 버튼은 예문 오른쪽 여백(2.5rem) 안에 두어 문장 끝 구두점과 겹치지 않게 한다 */
 .vex .ja{line-break:strict;padding-right:2.5rem}
 .vex>.spk{top:.15rem;bottom:auto;right:0}.vex .kor{padding-right:0}
 .nomean .vex .ja{padding-right:2.5rem}
