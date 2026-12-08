@@ -529,7 +529,7 @@ function guide() {
   <h2>알아둘 점</h2><p>JLPT 레벨은 공식 목록이 없어, 가장 널리 쓰이는 Jonathan Waller(tanos.co.uk) 목록을 따랐습니다. 그 목록에 없는 172자는 옛 JLPT 등급으로 정했습니다.</p></div>`;
 }
 // ---------- 단어 회독 (#/vocab) ----------
-// 단어 데이터: data/vocab/n{급수}.js (tools/build_vocab.py 로 만든다). 행 = [표기, 읽기, 뜻, 들어간 상용한자, 예문 조각, 예문 번역, 급수 출처(1 JLPT 목록 · 0 한자로 추정)]
+// 단어 데이터: data/vocab/n{급수}.js (tools/build_vocab.py 로 만든다). 행 = [표기, 읽기, 뜻, 들어간 상용한자, 예문 조각, 예문 번역, 급수 출처(1 JLPT 목록·표준 어휘 · 0 한자로 추정)]
 // 기록: localStorage 'vocab' = { '표기|읽기': [마지막 대답(1 알아요 · 0 몰라요), 본 횟수, 마지막으로 본 시각(ms), 급수, 마지막으로 본 회독, 맞힌 회독, 틀린 회독] }
 // 회독: localStorage 'vround' = { 급수: 지금 몇 회독째 } . 한 회독 = 급수 전체를 한 번 보고, 틀린 단어를 다 맞힐 때까지 다시 보는 것
 const VS = JSON.parse(localStorage.getItem('vocab') || '{}');
@@ -613,7 +613,7 @@ function vocabHome() {
      <div class="vlevels">${[5, 4, 3, 2, 1].map(l => { const n = cnt[l] || 0, s = vstat(l), o = vOpen(l, n); return `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="vlvm"><span>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`; }).join('')}</div>
-     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록 기준. 목록에 없는 단어는 한자 급수로 추정해 ‘급수 추정’으로 표시합니다.</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
+     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준. 목록에 없는 단어는 한자 급수로 추정해 ‘급수 추정’으로 표시합니다.</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
   });
 }
 
