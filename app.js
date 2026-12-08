@@ -751,6 +751,22 @@ function vocab(l) {
       <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
     const sheet = document.getElementById('vsheet');
+    // 공부 중에 '홈'을 누르면 한 번 묻는다: 기록은 답할 때마다 저장되니 그만둬도 괜찮다고 안심시키고, 계속하기를 기본으로
+    app.querySelector('.vhomeb').onclick = e => {
+      if (!document.getElementById('vcard') || document.querySelector('.vpop')) return; // 카드가 없으면(잠긴 급수·완료 화면) 바로 나간다
+      e.preventDefault();
+      const h = head(), d = document.createElement('div'), prevKeys = vkeys;
+      d.className = 'vsheet vpop'; d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="그만하기">
+        <p class="vpt">N${l} ${r}회독 · ${rows.length}개 중 ${h.seen}개 봤어요</p><h2>오늘은 그만하실 건가요?</h2>
+        <p class="vpd">괜찮아요. 지금까지 공부한 기록은 전부 저장됩니다.<br>다음에 이어서 하면 돼요.</p>
+        <button class="btn main" id="vqstay">계속 공부하기</button><button class="btn" id="vqgo">그만하기</button></div>`;
+      app.querySelector('.vapp').append(d);
+      const close = () => { d.remove(); vkeys = prevKeys; };
+      vkeys = k => { if (k.key === 'Escape' || k.key === 'Enter') close(); };
+      document.getElementById('vqstay').onclick = close;
+      d.onclick = k => { if (k.target === d) close(); };
+      document.getElementById('vqgo').onclick = () => { d.remove(); location.hash = '#/vocab'; };
+    };
     const openSheet = on => { sheet.hidden = !on; const g = document.getElementById('vgear'); if (g) g.setAttribute('aria-expanded', on); };
     document.getElementById('vsclose').onclick = () => openSheet(false);
     sheet.onclick = e => { if (e.target === sheet) openSheet(false); };
