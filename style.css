@@ -204,11 +204,6 @@ dl.read dt:last-of-type,dl.read dd:last-of-type{border:0}dl.read small{font-size
 .sws{display:flex;align-items:center;gap:.4rem .5rem;flex-wrap:wrap;margin-left:auto}
 mark{background:#ffe3b8;color:inherit;border-radius:3px;padding:0 .05em}@media (prefers-color-scheme:dark){mark{background:#6b4a1a}}
 .hidefuri rt{visibility:hidden}.hidefuri ruby:hover rt{visibility:visible}
-/* 예시 단어: 한자 밑에 읽기. 히라가나 가리기를 켜면 읽기만 숨긴다(자리는 남김) */
-.word.wst{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15;white-space:nowrap}
-.word .wr{margin-top:.25rem;font-family:"Pretendard","Noto Sans JP",sans-serif;font-size:.8rem;color:var(--sub);letter-spacing:.03em}
-.hidefuri .word .wr{visibility:hidden}
-.wl:has(.wst){align-items:flex-start}.wl:has(.wst) .wko{padding-top:.35rem}
 .center{text-align:center;margin:1.6rem 0}
 .lead .first{display:inline-block;margin-bottom:.25rem;font-size:1.05rem;color:var(--ink)}
 @media (min-width:761px){.hero .lead{white-space:nowrap;font-size:clamp(.78rem,1.45vw,.95rem)}}

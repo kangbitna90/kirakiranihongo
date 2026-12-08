@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261209j'
+V = '20261209k'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -289,14 +289,6 @@ def svg_strokes(ch, parts, total):
         out.append(f'<text class="num" x="{float(x)-6:g}" y="{float(y)+2:g}">{n+1}</text>')
     out.append('</svg>')
     return ''.join(out)
-
-def word_rb(segs, ch):
-    """예시 단어: 한자 표기 밑에 읽기를 작게 (app.js wordRB 와 같은 모양)."""
-    t = ''.join(esc(s) for s, _ in segs)
-    if ch:
-        t = t.replace(esc(ch), f'<mark>{esc(ch)}</mark>')
-    return f'<span class="wk">{t}</span><span class="wr">{esc("".join(r or s for s, r in segs))}</span>'
-
 
 def rb_end(segs, ch, btn):
     """예문 끝에 문장 듣기 버튼을 붙인다 (app.js rbEnd 와 같은 규칙: 마지막 두 글자나 마지막 루비와 버튼을 한 덩어리로)."""
@@ -716,7 +708,7 @@ def kanji_page(ch):
             skey = ''.join(s[0] for s in sent)
             ssay = ''.join(rd or t2 for t2, rd in sent)
             body.append(f'''<div class="exw">
-      <div class="wl"><span class="word wst" lang="ja">{word_rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
+      <div class="wl"><span class="word" lang="ja">{rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
       <p class="ja" lang="ja">{rb_end(sent, ch, spk_button(ssay, skey, '문장'))}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
         ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b></div>{"".join(body)}</section>')
 
