@@ -834,6 +834,7 @@ function route() {
   else if (a === 'part' && b) part(b);
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
+  else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
   else if (a === 'vocab') lv(b) ? vocab(lv(b)) : vocabHome();
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
