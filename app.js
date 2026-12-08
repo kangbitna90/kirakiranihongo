@@ -624,19 +624,26 @@ const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4)
   <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
 const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''} <a href="#/k/${c}">자세히</a>`;
 
-const vFuri = () => localStorage.getItem('vfuri') !== '0'; // 기본은 히라가나 보이기
+// 카드 뒷면 보기 토글 3개: [저장 키, 이름, 끄면 .vapp 에 붙는 클래스]. 기본은 모두 켜짐. 끈 항목 자리는 남은 항목이 쓴다
+const VT = [['vfuri', '히라가나', 'nofuri'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']];
+const vOn = k => localStorage.getItem(k) !== '0';
 
 function vocab(l) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
   loadVocab(l, all => {
     const rows = all.slice(0, vOpen(l, all.length)), locked = all.length - rows.length;
-    app.innerHTML = `<div class="vapp l${l}${vFuri() ? '' : ' nofuri'}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
-      <span class="vsum" id="vsum"></span><label class="sw vsw" title="끄면 단어 읽기와 예문 위 히라가나를 숨깁니다"><input type="checkbox" id="vfuri"${vFuri() ? ' checked' : ''}><i></i>히라가나</label></div>
+    app.innerHTML = `<div class="vapp l${l}${VT.map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} <span id="vround"></span></b><span class="sp"></span>
+      <span class="vsum" id="vsum"></span></div>
+     <div class="vtg" id="vtg">${VT.map(([k, t]) => `<button class="vtb" data-k="${k}" aria-pressed="${vOn(k)}">${t}</button>`).join('')}</div>
      ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
      <div class="vbox" id="vbox"></div></div>`;
     // あ 토글: 히라가나(단어 읽기 + 예문 후리가나)를 켜고 끈다. 끄면 한자만 보고 읽기 연습. 앞면은 늘 한자만(퀴즈)
-    document.getElementById('vfuri').onchange = e => { localStorage.setItem('vfuri', e.target.checked ? '1' : '0'); app.querySelector('.vapp').classList.toggle('nofuri', !e.target.checked); };
+    document.getElementById('vtg').onclick = e => {
+      const b = e.target.closest('.vtb'); if (!b) return;
+      const [k, , c] = VT.find(v => v[0] === b.dataset.k), on = !vOn(k);
+      localStorage.setItem(k, on ? '1' : '0'); b.setAttribute('aria-pressed', on); app.querySelector('.vapp').classList.toggle(c, !on);
+    };
     const box = document.getElementById('vbox');
     if (!rows.length) { // 잠긴 급수: 안내만
       box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p>${iapButtons()}</div>`;
