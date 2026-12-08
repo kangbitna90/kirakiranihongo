@@ -617,7 +617,7 @@ function vocabHome() {
       <b>N${last.l} · ${last.s.r}회독째</b><span class="vcm">${last.s.ok} / ${last.o.toLocaleString()}개 맞힘</span><i class="bar"><i style="width:${Math.max(2, last.s.ok / last.o * 100)}%"></i></i><span class="vgo">계속 →</span></a>` : ''}
      <div class="vstat"><span><b>${okAll.toLocaleString()}</b>맞힌 단어</span><span><b>${openAll.toLocaleString()}</b>공부할 수 있는 단어</span><span><b>${lv.reduce((a, x) => a + x.n, 0).toLocaleString()}</b>전체 단어</span></div>
      <div class="vlevels">${lv.map(({ l, n, o, s }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
-      <span class="vlvm"><span>${o ? `${s.r}회독째 · ${s.ok} / ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i></span>
+      <span class="vlvm"><span>${o ? `${s.r}회독째${s.r > 1 ? ` (${s.r - 1}번 마침)` : ''} · ${s.ok} / ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, s.ok / (o || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
      <p class="vnote">급수 전체를 한 번 보고, 틀린 단어는 다 맞힐 때까지 다시 봅니다. 단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
   });
@@ -661,6 +661,7 @@ function vocab(l) {
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">카드 뒷면에 보일 것</b>
       <div id="vtg">${VT.map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${locked && rows.length ? `<p class="vfree">🔒 무료 체험 ${rows.length}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
+      <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
     const sheet = document.getElementById('vsheet'), gear = document.getElementById('vgear');
     const openSheet = on => { sheet.hidden = !on; gear.setAttribute('aria-expanded', on); };
@@ -674,6 +675,15 @@ function vocab(l) {
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
     };
     const box = document.getElementById('vbox');
+    if (rows.length) {
+      const R = vRound(l), sr = document.getElementById('vsr');
+      sr.innerHTML = `지금 <b>${R}회독째</b>${R > 1 ? ` · ${R - 1}회독 마침` : ''} <button class="vreset" id="vreset">기록 지우고 1회독부터</button>`;
+      document.getElementById('vreset').onclick = () => {
+        if (!confirm(`N${l} 회독 기록을 모두 지우고 1회독부터 다시 할까요?`)) return;
+        for (const k in VS) if (VS[k][3] === l) delete VS[k];
+        saveVS(); vSetRound(l, 1); vocab(l);
+      };
+    }
     if (!rows.length) { // 잠긴 급수: 안내만
       box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p>${iapButtons()}</div>`;
       return void (vkeys = null);
@@ -690,11 +700,11 @@ function vocab(l) {
     const head = () => {
       const ok = rows.filter(w => st(w)[5] === r).length, seen = rows.filter(w => st(w)[4] === r).length, wrong = seen - ok;
       document.getElementById('vround').textContent = `· ${r}회독째`;
-      document.getElementById('vsum').innerHTML = `<span class="ok">✓${ok}</span> <span class="no">✗${wrong}</span>`;
+      document.getElementById('vsum').innerHTML = `<span class="ok" title="맞힌 단어">✓${ok}<small>/${rows.length}</small></span> <span class="no" title="몰라요">✗${wrong}</span>`;
       return { ok, seen, wrong };
     };
     const next = () => {
-      if (!queue.length) plan();
+      if (!queue.length) { const was = phase; plan(); if (phase === 2 && was !== 2 && queue.length) return pop(); }
       const h = head();
       if (!queue.length) return end();
       cur = queue.shift(); flipped = false;
@@ -739,6 +749,24 @@ function vocab(l) {
       };
       card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
     };
+    // 한 바퀴를 다 보면: 맞힘·모름을 보여 주고 '틀린 것만 다시' 또는 '처음부터 다시'를 고르게 한다
+    const pop = () => {
+      const h = head(); cur = null;
+      box.innerHTML = '';
+      const d = document.createElement('div'); d.className = 'vsheet vpop'; d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="${r}회독 한 바퀴 끝">
+        <p class="vpt">N${l} ${r}회독 · 한 바퀴 끝</p><h2>${rows.length}개 중 <b class="ok">${h.ok}개</b> 맞혔어요</h2>
+        <p class="vpd">몰라요 <b class="no">${h.wrong}개</b>는 다 맞힐 때까지 다시 봐야 ${r}회독이 끝나요.${r > 1 ? `<br>지금까지 ${r - 1}회독을 마쳤어요.` : ''}</p>
+        <button class="btn main" id="vpwrong">틀린 ${h.wrong}개만 다시 보기</button><button class="btn" id="vpall">처음부터 다시 공부하기</button></div>`;
+      app.querySelector('.vapp').append(d);
+      vkeys = e => { if (e.key === 'Enter') document.getElementById('vpwrong').click(); };
+      document.getElementById('vpwrong').onclick = () => { d.remove(); vkeys = keys; next(); };
+      document.getElementById('vpall').onclick = () => { d.remove(); vkeys = keys; restart(); };
+    };
+    // 이번 회독을 처음부터: 이번 회독에서 본 기록만 지운다(틀린 단어 표시는 남겨 다음 회독에서 먼저 나오게)
+    const restart = () => {
+      for (const w of rows) { const k = vkey(w), s = VS[k]; if (s && s[4] === r) { s[4] = 0; if (s[5] === r) s[5] = 0; } }
+      saveVS(); queue = []; phase = 0; next();
+    };
     const flip = () => {
       if (flipped) return; flipped = true;
       document.getElementById('vbk').hidden = false;
@@ -764,7 +792,7 @@ function vocab(l) {
         <p class="btns"><button class="btn main" id="vagain">${r + 1}회독 시작</button><a class="btn" href="#/vocab">급수 고르기</a></p></div>`;
       document.getElementById('vagain').onclick = () => vocab(l);
     };
-    vkeys = e => {
+    const keys = vkeys = e => {
       if (!sheet.hidden) { if (e.key === 'Escape') openSheet(false); return; } // 설정 창이 열려 있으면 카드 키를 쉰다
       if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(); }
       else if (e.key === 'ArrowLeft') answer(0);
