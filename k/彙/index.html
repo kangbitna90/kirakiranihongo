@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://kirakiranihongo.com/img/5f59.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF9F5">
-<link rel="stylesheet" href="/style.css?v=20261209b">
+<link rel="stylesheet" href="/style.css?v=20261209e">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "彙 (휘)", "description": "彙는 털이 긴 짐승을 나타내는 위쪽 「彑」 모양과, 소리부 胃(위)가 줄어 변한 아래쪽 「果」 모양으로 이루어진 형성문자입니다. '모으다, 무리'와 '고슴도치'라는 뜻이 있고, 일본어에서는 주로 語彙(어휘)에 쓰입니다.", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "일본 상용한자 2,136자", "url": "https://kirakiranihongo.com/"}, "url": "https://kirakiranihongo.com/k/%E5%BD%99/"}</script>
 </head>
 <body class="static">
@@ -49,7 +49,7 @@
 <div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><div class="sws"><label class="sw"><input type="checkbox" id="hidefuri"><i></i>히라가나 가리기</label><label class="sw"><input type="checkbox" id="hideko"><i></i>한글 독음</label></div></div>
 <div class="excols"><section class="card exs"><div class="ch2"><span class="tag on">음독</span><b>예시 단어와 문장</b><small lang="ja">イ</small></div><div class="exw">
       <div class="wl"><span class="word" lang="ja"><ruby class="nb">語<mark>彙</mark><rt>ごい</rt></ruby></span><span class="wko">어휘</span><button class="spk" type="button" data-say="ごい" data-src="/audio/1s/1sgyup6uaihzd.mp3" aria-label="단어 듣기">🔊</button></div>
-      <p class="ja" lang="ja"><ruby class="nb">彼女<rt>かのじょ</rt></ruby>は<ruby class="nb">英語<rt>えいご</rt></ruby>の<ruby class="nb">語<mark>彙</mark><rt>ごい</rt></ruby>をたくさん<ruby class="nb">知<rt>し</rt></ruby>っている。 <button class="spk" type="button" data-say="かのじょはえいごのごいをたくさんしっている。" data-src="/audio/11/11914z8w33g7x.mp3" aria-label="문장 듣기">🔊</button></p><p class="exko">카노조와 에이고노 고이오 타쿠산 싯테이루.</p><p class="kor">그녀는 영어 어휘를 많이 알고 있다.</p></div></section></div>
+      <p class="ja" lang="ja"><ruby class="nb">彼女<rt>かのじょ</rt></ruby>は<ruby class="nb">英語<rt>えいご</rt></ruby>の<ruby class="nb">語<mark>彙</mark><rt>ごい</rt></ruby>をたくさん<ruby class="nb">知<rt>し</rt></ruby>ってい<span class="jend">る。<button class="spk" type="button" data-say="かのじょはえいごのごいをたくさんしっている。" data-src="/audio/11/11914z8w33g7x.mp3" aria-label="문장 듣기">🔊</button></span></p><p class="exko">카노조와 에이고노 고이오 타쿠산 싯테이루.</p><p class="kor">그녀는 영어 어휘를 많이 알고 있다.</p></div></section></div>
 
 <h2><a href="/#/part/%E5%BD%91">彑</a> 그림 조각이 들어간 한자</h2><div class="grid"><a href="/k/%E4%BA%92/"><span class="ch" lang="ja">互</span><small>555 서로 호</small></a></div>
 <div class="topbar"><a href="/#/n1">← N1 목록으로</a><span class="sp"></span><a href="/">홈</a><span class="pn2"><a href="/k/%E6%AF%80/">‹ 2100 <span lang="ja">毀</span></a><a href="/k/%E6%85%84/">2104 <span lang="ja">慄</span> ›</a></span></div>
@@ -87,6 +87,19 @@
   if(hk){ hk.checked = !st.k; hk.onchange = function(){ st.k = !hk.checked; localStorage.setItem('hideko', st.k ? '1' : '0'); apply(st); }; }
   apply(st);
 })();
+// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
+// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
+function balJa(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
+    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+    if(room<=0) continue;
+    var lo=0, hi=Math.floor(room*0.6);
+    while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
+    p.style.paddingRight=lo?(base+lo)+'px':''; }
+}
+balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
+var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
 </script>
 </body>
 </html>

@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://kirakiranihongo.com/img/58f1.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF9F5">
-<link rel="stylesheet" href="/style.css?v=20261209b">
+<link rel="stylesheet" href="/style.css?v=20261209e">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "壱 (일)", "description": "壱(일)은 본래 글자 壹의 일본 신자체입니다. 壹은 「壺(호)」와 소리부 「吉(길)」이 합쳐진 형성문자로, 설문해자는 '오로지 하나(專壹)'로 풀이합니다. 일본에서는 금액 등을 적을 때 一 대신 씁니다.", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "일본 상용한자 2,136자", "url": "https://kirakiranihongo.com/"}, "url": "https://kirakiranihongo.com/k/%E5%A3%B1/"}</script>
 </head>
 <body class="static">
@@ -49,7 +49,7 @@
 <div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><div class="sws"><label class="sw"><input type="checkbox" id="hidefuri"><i></i>히라가나 가리기</label><label class="sw"><input type="checkbox" id="hideko"><i></i>한글 독음</label></div></div>
 <div class="excols"><section class="card exs"><div class="ch2"><span class="tag on">음독</span><b>예시 단어와 문장</b><small lang="ja">イチ</small></div><div class="exw">
       <div class="wl"><span class="word" lang="ja"><ruby class="nb"><mark>壱</mark><rt>いち</rt></ruby></span><span class="wko">일⁠(一의 갖은자)</span><button class="spk" type="button" data-say="いち" data-src="/audio/33/331mo7vfv5fhu.mp3" aria-label="단어 듣기">🔊</button></div>
-      <p class="ja" lang="ja">のし<ruby class="nb">袋<rt>ぶくろ</rt></ruby>には<ruby class="nb">金額<rt>きんがく</rt></ruby>を<ruby class="nb"><mark>壱</mark><rt>いち</rt></ruby><ruby class="nb">万<rt>まん</rt></ruby><ruby class="nb">円<rt>えん</rt></ruby>のように<ruby class="nb">漢字<rt>かんじ</rt></ruby>で<ruby class="nb">書<rt>か</rt></ruby>きます。 <button class="spk" type="button" data-say="のしぶくろにはきんがくをいちまんえんのようにかんじでかきます。" data-src="/audio/7q/7qy3kenucihl.mp3" aria-label="문장 듣기">🔊</button></p><p class="exko">노시 부쿠로니와 킨가쿠오 이치 만 엔노 요니 칸지데 카키마스.</p><p class="kor">축의금 봉투에는 금액을 &#x27;壱万円(1만 엔)&#x27;처럼 한자로 씁니다.</p></div></section></div>
+      <p class="ja" lang="ja">のし<ruby class="nb">袋<rt>ぶくろ</rt></ruby>には<ruby class="nb">金額<rt>きんがく</rt></ruby>を<ruby class="nb"><mark>壱</mark><rt>いち</rt></ruby><ruby class="nb">万<rt>まん</rt></ruby><ruby class="nb">円<rt>えん</rt></ruby>のように<ruby class="nb">漢字<rt>かんじ</rt></ruby>で<ruby class="nb">書<rt>か</rt></ruby>きま<span class="jend">す。<button class="spk" type="button" data-say="のしぶくろにはきんがくをいちまんえんのようにかんじでかきます。" data-src="/audio/7q/7qy3kenucihl.mp3" aria-label="문장 듣기">🔊</button></span></p><p class="exko">노시 부쿠로니와 킨가쿠오 이치 만 엔노 요니 칸지데 카키마스.</p><p class="kor">축의금 봉투에는 금액을 &#x27;壱万円(1만 엔)&#x27;처럼 한자로 씁니다.</p></div></section></div>
 
 <h2><a href="/#/part/%E5%A3%AB">士</a> 그림 조각이 들어간 한자</h2><div class="grid"><a href="/k/%E5%A3%B2/"><span class="ch" lang="ja">売</span><small>138 팔 매</small></a><a href="/k/%E4%BB%95/"><span class="ch" lang="ja">仕</span><small>190 섬길 사</small></a><a href="/k/%E5%A3%B0/"><span class="ch" lang="ja">声</span><small>401 소리 성</small></a><a href="/k/%E5%90%89/"><span class="ch" lang="ja">吉</span><small>1095 길할 길</small></a><a href="/k/%E5%BF%97/"><span class="ch" lang="ja">志</span><small>1133 뜻 지</small></a><a href="/k/%E5%A3%AE/"><span class="ch" lang="ja">壮</span><small>1639 장할 장</small></a></div>
 <div class="topbar"><a href="/#/n1">← N1 목록으로</a><span class="sp"></span><a href="/">홈</a><span class="pn2"><a href="/k/%E5%86%A5/">‹ 2008 <span lang="ja">冥</span></a><a href="/k/%E7%91%A0/">2012 <span lang="ja">瑠</span> ›</a></span></div>
@@ -87,6 +87,19 @@
   if(hk){ hk.checked = !st.k; hk.onchange = function(){ st.k = !hk.checked; localStorage.setItem('hideko', st.k ? '1' : '0'); apply(st); }; }
   apply(st);
 })();
+// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
+// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
+function balJa(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
+    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+    if(room<=0) continue;
+    var lo=0, hi=Math.floor(room*0.6);
+    while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
+    p.style.paddingRight=lo?(base+lo)+'px':''; }
+}
+balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
+var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
 </script>
 </body>
 </html>
