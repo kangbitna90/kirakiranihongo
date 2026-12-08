@@ -293,6 +293,8 @@ const rbEnd = (segs, ch, btn) => {
   const t = last[0], k = Math.max(0, t.length - 2);
   return `${rb(pre.concat(k ? [[t.slice(0, k), '']] : []), ch)}<span class="jend">${esc(t.slice(k))}${btn}</span>`;
 };
+// 예시 단어: 한자 표기 바로 밑에 읽기를 작게 (후리가나를 위에 얹지 않는다). 히라가나 가리기를 켜면 읽기만 숨긴다
+const wordRB = (segs, ch) => `<span class="wk">${segs.map(([t]) => ch ? esc(t).split(ch).join(`<mark>${ch}</mark>`) : esc(t)).join('')}</span><span class="wr">${esc(segs.map(([t, r]) => r || t).join(''))}</span>`;
 const kanaOf = segs => segs.map(([t, r]) => r || t).join('');
 /* 예문 한글 독음: 가나 읽기 → 한글 발음 (build_static.py 의 ko_yomi 와 같은 규칙) */
 const KCHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KJUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
@@ -492,8 +494,8 @@ function examples(xs) {
   const sp = (t, label, key) => `<button class="spk" data-say="${esc(t)}"${key ? ` data-key="${esc(key)}"` : ''} aria-label="${label} 듣기">🔊</button>`;
   box.innerHTML = [['on', '음독', r[3].join('・')], ['kun', '훈독', uniqKana(r[4]).join('・')]].map(([t, name, rd]) => {
     const list = xs.filter(x => x.t === t);
-    return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b><small lang="ja">${esc(rd)}</small></div>${list.map(x => `<div class="exw">
-      <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
+    return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b></div>${list.map(x => `<div class="exw">
+      <div class="wl"><span class="word wst" lang="ja">${wordRB(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
       <p class="ja" lang="ja">${rbEnd(x.ja, ch, sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join('')))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
   }).join('');
   box.onclick = e => { const b = e.target.closest('.spk'); if (b) say(b.dataset.say, b.dataset.key); };
