@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://kirakiranihongo.com/img/865e.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF9F5">
-<link rel="stylesheet" href="/style.css?v=20261209b">
+<link rel="stylesheet" href="/style.css?v=20261209g">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "虞 (우)", "description": "虞는 의미부 「虍(범)」와 소리부 「呉(오)」가 합쳐진 형성문자입니다. 설문해자는 본뜻을 흰 바탕에 검은 무늬가 있는 범 같은 짐승 '추우(騶虞)'로 풀이합니다. 지금은 '염려, 우려'의 뜻으로 씁니다.", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "일본 상용한자 2,136자", "url": "https://kirakiranihongo.com/"}, "url": "https://kirakiranihongo.com/k/%E8%99%9E/"}</script>
 </head>
 <body class="static">
@@ -49,7 +49,7 @@
 <div class="sh"><h2>실전 단어 &amp; 예문 학습</h2><div class="sws"><label class="sw"><input type="checkbox" id="hidefuri"><i></i>히라가나 가리기</label><label class="sw"><input type="checkbox" id="hideko"><i></i>한글 독음</label></div></div>
 <div class="excols"><section class="card exs"><div class="ch2"><span class="tag kun">훈독</span><b>예시 단어와 문장</b><small lang="ja">おそれ</small></div><div class="exw">
       <div class="wl"><span class="word" lang="ja"><ruby class="nb"><mark>虞</mark><rt>おそれ</rt></ruby></span><span class="wko">우려, 염려</span><button class="spk" type="button" data-say="おそれ" data-src="/audio/3o/3omkj25ndtnmf.mp3" aria-label="단어 듣기">🔊</button></div>
-      <p class="ja" lang="ja"><ruby class="nb">大雨<rt>おおあめ</rt></ruby>により、<ruby class="nb">土砂<rt>どしゃ</rt></ruby><ruby class="nb">災害<rt>さいがい</rt></ruby>が<ruby class="nb">起<rt>お</rt></ruby>きる<ruby class="nb"><mark>虞</mark><rt>おそれ</rt></ruby>があります。 <button class="spk" type="button" data-say="おおあめにより、どしゃさいがいがおきるおそれがあります。" data-src="/audio/s1/s1zz79xhh309.mp3" aria-label="문장 듣기">🔊</button></p><p class="exko">오오아메니 요리, 도샤 사이가이가 오키루 오소레가 아리마스.</p><p class="kor">폭우로 인해 토사 재해가 일어날 우려가 있습니다.</p></div></section></div>
+      <p class="ja" lang="ja"><ruby class="nb">大雨<rt>おおあめ</rt></ruby>により、<ruby class="nb">土砂<rt>どしゃ</rt></ruby><ruby class="nb">災害<rt>さいがい</rt></ruby>が<ruby class="nb">起<rt>お</rt></ruby>きる<ruby class="nb"><mark>虞</mark><rt>おそれ</rt></ruby>がありま<span class="jend">す。<button class="spk" type="button" data-say="おおあめにより、どしゃさいがいがおきるおそれがあります。" data-src="/audio/s1/s1zz79xhh309.mp3" aria-label="문장 듣기">🔊</button></span></p><p class="exko">오오아메니 요리, 도샤 사이가이가 오키루 오소레가 아리마스.</p><p class="kor">폭우로 인해 토사 재해가 일어날 우려가 있습니다.</p></div></section></div>
 
 <h2><a href="/#/part/%E8%99%8D">虍</a> 그림 조각이 들어간 한자</h2><div class="grid"><a href="/k/%E8%86%9A/"><span class="ch" lang="ja">膚</span><small>965 살갗 부</small></a><a href="/k/%E6%85%AE/"><span class="ch" lang="ja">慮</span><small>1174 생각할 려</small></a><a href="/k/%E8%99%9A/"><span class="ch" lang="ja">虚</span><small>1502 빌 허</small></a><a href="/k/%E8%99%90/"><span class="ch" lang="ja">虐</span><small>1508 모질 학</small></a><a href="/k/%E8%99%8E/"><span class="ch" lang="ja">虎</span><small>1636 범 호</small></a><a href="/k/%E8%99%9C/"><span class="ch" lang="ja">虜</span><small>1655 사로잡을 로</small></a></div><h2><a href="/#/part/%E5%91%89">呉</a> 그림 조각이 들어간 한자</h2><div class="grid"><a href="/k/%E8%AA%A4/"><span class="ch" lang="ja">誤</span><small>586 그르칠 오</small></a><a href="/k/%E5%A8%AF/"><span class="ch" lang="ja">娯</span><small>1762 즐길 오</small></a></div>
 <div class="topbar"><a href="/#/n1">← N1 목록으로</a><span class="sp"></span><a href="/">홈</a><span class="pn2"><a href="/k/%E5%96%A9/">‹ 2084 <span lang="ja">喩</span></a><a href="/k/%E7%AA%9F/">2088 <span lang="ja">窟</span> ›</a></span></div>
@@ -87,6 +87,19 @@
   if(hk){ hk.checked = !st.k; hk.onchange = function(){ st.k = !hk.checked; localStorage.setItem('hideko', st.k ? '1' : '0'); apply(st); }; }
   apply(st);
 })();
+// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
+// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
+function balJa(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
+    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+    if(room<=0) continue;
+    var lo=0, hi=Math.floor(room*0.6);
+    while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
+    p.style.paddingRight=lo?(base+lo)+'px':''; }
+}
+balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
+var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
 </script>
 </body>
 </html>

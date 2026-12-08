@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261209b'
+V = '20261209g'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -242,6 +242,19 @@ SCRIPT = '''<script>
   if(hk){ hk.checked = !st.k; hk.onchange = function(){ st.k = !hk.checked; localStorage.setItem('hideko', st.k ? '1' : '0'); apply(st); }; }
   apply(st);
 })();
+// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
+// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
+function balJa(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
+    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+    if(room<=0) continue;
+    var lo=0, hi=Math.floor(room*0.6);
+    while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
+    p.style.paddingRight=lo?(base+lo)+'px':''; }
+}
+balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
+var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
 </script>
 '''
 
@@ -269,6 +282,18 @@ def svg_strokes(ch, parts, total):
         out.append(f'<text class="num" x="{float(x)-6:g}" y="{float(y)+2:g}">{n+1}</text>')
     out.append('</svg>')
     return ''.join(out)
+
+def rb_end(segs, ch, btn):
+    """예문 끝에 문장 듣기 버튼을 붙인다 (app.js rbEnd 와 같은 규칙: 마지막 두 글자나 마지막 루비와 버튼을 한 덩어리로)."""
+    if not segs:
+        return btn
+    *pre, last = segs
+    t, r = last
+    if r:
+        return f'{rb(pre, ch)}<span class="jend">{rb([last], ch)}{btn}</span>'
+    k = max(0, len(t) - 2)
+    return f'{rb(pre + ([[t[:k], ""]] if k else []), ch)}<span class="jend">{esc(t[k:])}{btn}</span>'
+
 
 def spk_button(text, key, label):
     p = audio_path(key) if key is not None else None
@@ -677,7 +702,7 @@ def kanji_page(ch):
             ssay = ''.join(rd or t2 for t2, rd in sent)
             body.append(f'''<div class="exw">
       <div class="wl"><span class="word" lang="ja">{rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
-      <p class="ja" lang="ja">{rb(sent, ch)} {spk_button(ssay, skey, '문장')}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
+      <p class="ja" lang="ja">{rb_end(sent, ch, spk_button(ssay, skey, '문장'))}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
         ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b><small lang="ja">{esc(rd)}</small></div>{"".join(body)}</section>')
 
     # 이 글자가 들어간 다른 단어

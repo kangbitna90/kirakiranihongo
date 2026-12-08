@@ -285,6 +285,14 @@ const rb = (segs, ch) => segs.map(([t, r]) => {
   const h = ch ? esc(t).split(ch).join(`<mark>${ch}</mark>`) : esc(t);
   return `<ruby${t.length <= 6 ? ' class="nb"' : ''}>${h}<rt>${esc(r)}</rt></ruby>`;
 }).join('');
+// 예문 끝에 문장 듣기 버튼을 붙인다. 마지막 두 글자(또는 마지막 루비)와 버튼을 한 덩어리로 묶어 버튼만 다음 줄로 떨어지지 않게 한다
+const rbEnd = (segs, ch, btn) => {
+  if (!segs.length) return btn;
+  const last = segs[segs.length - 1], pre = segs.slice(0, -1);
+  if (last[1]) return `${rb(pre, ch)}<span class="jend">${rb([last], ch)}${btn}</span>`;
+  const t = last[0], k = Math.max(0, t.length - 2);
+  return `${rb(pre.concat(k ? [[t.slice(0, k), '']] : []), ch)}<span class="jend">${esc(t.slice(k))}${btn}</span>`;
+};
 const kanaOf = segs => segs.map(([t, r]) => r || t).join('');
 /* 예문 한글 독음: 가나 읽기 → 한글 발음 (build_static.py 의 ko_yomi 와 같은 규칙) */
 const KCHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KJUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
@@ -457,6 +465,18 @@ function koYomi(segs) {
   return kClean(words.filter(Boolean).join(' '));
 }
 
+// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
+// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
+const balJa = function(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
+    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+    if(room<=0) continue;
+    var lo=0, hi=Math.floor(room*0.6);
+    while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
+    p.style.paddingRight=lo?(base+lo)+'px':''; }
+}
+let balT; addEventListener('resize', () => { clearTimeout(balT); balT = setTimeout(() => balJa(document.getElementById('ex')), 150); });
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
@@ -467,9 +487,10 @@ function examples(xs) {
     const list = xs.filter(x => x.t === t);
     return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b><small lang="ja">${esc(rd)}</small></div>${list.map(x => `<div class="exw">
       <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
-      <p class="ja" lang="ja">${rb(x.ja, ch)} ${sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join(''))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
+      <p class="ja" lang="ja">${rbEnd(x.ja, ch, sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join('')))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
   }).join('');
   box.onclick = e => { const b = e.target.closest('.spk'); if (b) say(b.dataset.say, b.dataset.key); };
+  balJa(box); document.fonts && document.fonts.ready.then(() => balJa(box));
 }
 
 function partsIndex() {
@@ -877,6 +898,7 @@ function route() {
   else if (a === 'part' && b) part(b);
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
+  else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
   else if (a === 'vocab') lv(b) ? vocab(lv(b)) : vocabHome();
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();

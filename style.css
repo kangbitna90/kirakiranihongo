@@ -193,9 +193,9 @@ dl.read dt:last-of-type,dl.read dd:last-of-type{border:0}dl.read small{font-size
 .exs .tag{font-size:.75rem;font-weight:700;border-radius:6px;padding:.05rem .5rem}.tag.on{background:#fff3d6;color:#b25b00}.tag.kun{background:#eef1ff;color:#3c4bc4}
 .wl{display:flex;align-items:center;gap:.6rem}.wl .spk{margin-left:auto}
 .spk{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:.2rem .45rem;font-size:.85rem}
-/* 예문 스피커: 문장 안에 끼어 붙지 않게 오른쪽 끝 열(단어 스피커와 같은 줄)에 고정한다. */
-.ja{position:relative;padding-right:2.6rem}
-.ja .spk{position:absolute;right:0;top:.25rem;font-size:.85rem;line-height:1.6}
+/* 예문 스피커: 문장 끝에 작게 붙인다(마지막 두 글자와 묶여 버튼만 따로 줄을 바꾸지 않는다). */
+.ja{position:relative}
+.ja .spk{display:inline-block;vertical-align:.1em;margin-left:.4rem;font-size:.85rem;line-height:1.3;padding:.1rem .4rem}.jend{white-space:nowrap}
 /* 예문 한글 독음: 후리가나·번역 사이의 보조 줄. 스위치를 끄면 숨긴다. */
 .exko{margin:.15rem 0 0;color:color-mix(in srgb,var(--accent) 45%,var(--sub));font-size:.9rem;line-height:1.55;letter-spacing:.01em}
 .exko+.kor{margin-top:.55rem}
