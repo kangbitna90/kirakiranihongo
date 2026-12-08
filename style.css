@@ -482,3 +482,17 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vsr{margin:.2rem 0 0;font-size:.85rem;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .vreset{border:1px solid var(--line);background:none;color:#dc2626;border-radius:999px;padding:.3rem .75rem;font:inherit;font-size:.8rem;cursor:pointer}
 .vpin b{background:none}
+/* 앱 회독 화면 글꼴: 아이폰은 Pretendard·맑은 고딕이 없고, 희귀 한자 글꼴(unicode-range)만 남으면 숫자·영문이 명조(Times)로 떨어졌다.
+   시스템 고딕을 앞에 두고, 일본어는 히라기노 고딕으로 통일한다 */
+.vapp{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif}
+.vapp [lang=ja],.vapp .ja{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
+/* 예문 크기: 앞면·뒷면 같은 크기, 번역은 그보다 한 단계 작게. 줄 나누기는 vbal(JS)만 쓴다 —
+   아이폰 WebKit 은 후리가나 문장에 text-wrap:balance 를 주면 줄을 하나 더 만든다 */
+.vfex,.vex .ja,.nopic .vex .ja{font-size:clamp(1.05rem,calc((190cqw - 6rem) / var(--m,20)),1.3rem);text-wrap:wrap}
+.vex .ja,.nomean .vex .ja{padding-right:0}
+.vex .kor{font-size:1rem}
+/* 문장 듣기: 문장 끝에 붙는 작은 버튼 */
+.vex .ja .vjspk{position:static;display:inline-block;vertical-align:.15em;margin-left:.35em;font-size:.7rem;line-height:1;padding:.25rem .35rem;translate:none}
+@media (max-height:720px){.vfex,.vex .ja{font-size:clamp(1rem,calc((190cqw - 6rem) / var(--m,20)),1.2rem)}.vex .kor{font-size:.92rem}}
+@media (max-height:640px){.vex .kor{font-size:.85rem}}
+@media (max-height:600px){.vpk img{height:6dvh;max-width:6dvh}.vsec{gap:.15rem}.vbk{gap:.3rem}}
