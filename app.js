@@ -53,7 +53,6 @@ const today = () => shuffle(K.map((_, i) => i)).slice(0, 12).map(tcard).join('')
 const box = (c, href) => `<a class="kbox" href="#/k/${c}" lang="ja">${c}</a>`;
 
 function home() {
-  const n = [0, 0, 0, 0, 0, 0], s = [0, 0, 0, 0, 0, 0]; K.forEach(r => { n[r[1]]++; if (seen.has(r[0])) s[r[1]]++; });
   const m = c => esc(K[byChar.get(c)][6][0]);
   app.innerHTML = `<section class="hero">
    <div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>
@@ -67,9 +66,6 @@ function home() {
     <div class="eqn"><span>해 (太陽)</span><span></span><span>달 (月)</span><span></span><span>明 · ${m('明')}</span></div>
     <p class="say">“낮의 <b>해(日)</b>와 밤의 <b>달(月)</b>이 함께 모여 세상을 환하게 <b>비춘다(明)</b>”</p></aside>
   </section>
-  <div class="sh"><h2>JLPT 급수별 상용한자</h2><span>총 ${K.length.toLocaleString()}자 수록</span></div>
-  <div class="levels">${[5, 4, 3, 2, 1].map(l => `<a class="lvc l${l}" href="#/n${l}"><span class="tag">${LV[l][0]}</span><b>N${l}</b><span>${n[l].toLocaleString()}자</span>
-    <i class="bar" title="본 한자 ${s[l]}자"><i style="width:${Math.max(2, s[l] / n[l] * 100)}%"></i></i><small>${LV[l][1]}</small></a>`).join('')}</div>
   <section class="start"><div class="sh"><div><h2>처음이라면 이렇게 공부해 보세요</h2><p>한자는 사물을 본뜬 그림 조각의 조합입니다. 각 한자 페이지에서 그림 조각별 색 구분과 연상 그림, 획순 애니메이션을 볼 수 있습니다.</p></div>
     <div class="btns"><a class="btn" href="#/guide">공부 가이드 읽기</a><a class="btn main" href="#/n5?o=p">N5 그림 조각 먼저 시작하기 →</a></div></div>
    <div class="steps">${[['그림 조각별 색 구분', '복잡해 보이는 한자도 그림 조각별로 색상을 나누어 구조를 한눈에 파악합니다.'],
