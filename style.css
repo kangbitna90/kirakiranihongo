@@ -164,8 +164,8 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .khead,.kcols,.sh,.excols,.topbar,.chain,.exp,.note,.story,.kmean,.hint,.kor,.wko,.say,.step p,.lvtop p,.eytxt,footer{word-break:keep-all;overflow-wrap:break-word}
 /* 일본어 표기(음·훈독, 예문, 그림 조각)는 원래 줄바꿈 규칙 그대로 */
 .ja,.word,.formula,.ch,.kana,[lang="ja"]{word-break:normal;line-break:strict}
-/* 일본어 예문은 줄 길이를 고르게 나눠 마지막 줄에 한두 글자만 남는 것을 막는다 (긴 문장은 브라우저가 알아서 보통 줄바꿈으로 돌린다) */
-.ja{text-wrap:balance}
+/* 한자 페이지 예문은 브라우저의 balance/pretty 를 끄고 app.js·정적 페이지의 balJa 로 줄 길이를 맞춘다 (아이폰 WebKit 은 후리가나 문장에서 줄을 하나 더 만든다) */
+.ja{text-wrap:balance}.exs .ja,.excols .ja{text-wrap:wrap}
 /* 넓은 화면에서는 해설 문단이 2~6줄이라 줄 길이를 고르게 나누면 마지막 줄에 한 단어만 남지 않는다.
    좁은 화면(모바일)은 문단이 길어 balance가 풀리므로 위 body의 text-wrap:pretty가 고아 줄을 막는다. */
 @media (min-width:821px){.exp{text-wrap:balance}}

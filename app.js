@@ -465,18 +465,25 @@ function koYomi(segs) {
   return kClean(words.filter(Boolean).join(' '));
 }
 
-// 예문 줄 고르게: 마지막 줄에 "る？"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다
-// (아이폰 사파리는 ruby 가 든 문장에 text-wrap:balance 가 듣지 않는다)
-const balJa = function(root){
-  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
-  for(var i=0;i<ps.length;i++){ var p=ps[i]; p.style.paddingRight='';
-    var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
-    if(room<=0) continue;
-    var lo=0, hi=Math.floor(room*0.6);
+// 예문 줄 고르게: 마지막 줄에 "た。"처럼 몇 글자만 남지 않도록, 줄 수는 그대로 두고 오른쪽 여백을 늘려 줄 길이를 맞춘다.
+// CSS text-wrap(balance·pretty)은 쓰지 않는다: 아이폰(사파리·네이버 앱 등 WebKit)은 후리가나가 든 문장에서 오히려 줄을 하나 더 만든다.
+// 글꼴·글자 크기·화면 폭이 나중에 바뀌어도 다시 맞추도록 문장마다 크기를 지켜본다.
+function balOne(p){
+  p.style.paddingRight='';
+  var base=parseFloat(getComputedStyle(p).paddingRight)||0, h=p.offsetHeight, room=p.clientWidth-base;
+  if(room>0){ var lo=0, hi=Math.floor(room*0.6);
     while(hi-lo>2){ var mid=(lo+hi)>>1; p.style.paddingRight=(base+mid)+'px'; if(p.offsetHeight>h) hi=mid; else lo=mid; }
     p.style.paddingRight=lo?(base+lo)+'px':''; }
+  p._bw=p.offsetWidth; p._bh=p.offsetHeight;
 }
-let balT; addEventListener('resize', () => { clearTimeout(balT); balT = setTimeout(() => balJa(document.getElementById('ex')), 150); });
+var balRO=window.ResizeObserver?new ResizeObserver(function(es){ for(var i=0;i<es.length;i++){ var p=es[i].target; if(p.offsetWidth!==p._bw||p.offsetHeight!==p._bh) balOne(p); } }):null;
+function balJa(root){
+  var ps=(root||document).querySelectorAll('.exs .ja, .excols .ja');
+  for(var i=0;i<ps.length;i++){ balOne(ps[i]); if(balRO) balRO.observe(ps[i]); }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ balJa(); });
+addEventListener('load', function(){ balJa(); });
+var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(function(){ balJa(); },150); });
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
