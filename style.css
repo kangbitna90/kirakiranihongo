@@ -359,11 +359,11 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vst.no{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
 .vfront{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
 .vcard{container-type:inline-size}
-/* 단어 크기: 카드 폭을 글자 수(--n)로 나눈 만큼 크게, 화면 높이의 16%까지 */
-.vword{font-size:min(calc(88cqw / var(--n,2)),16dvh,9rem);line-height:1.15;font-weight:600;white-space:nowrap}
+/* 단어 크기: 카드 폭을 글자 수(--n)로 나눈 만큼 크게, 화면 높이의 28%까지 */
+.vword{font-size:min(calc(90cqw / var(--n,2)),28dvh,14rem);line-height:1.15;font-weight:600;white-space:nowrap}
 .vread{font-size:clamp(1rem,2.6dvh,1.4rem);color:var(--sub);visibility:hidden}.vcard.open .vread{visibility:visible}
 .nofuri .vcard.open .vread,.nofuri .vex rt{visibility:hidden} /* あ 끄기: 히라가나 숨김(자리는 남겨 화면이 흔들리지 않게) */
-.vtap{margin-top:.6rem;font-size:.8rem;color:var(--sub)}
+.vtap{margin-top:.6rem;font-size:.95rem;color:var(--sub)}
 .vcard.open .vfront{flex:0 0 auto;padding:.2rem 0 .4rem}.vcard.open .vword{font-size:min(calc(80cqw / var(--n,2)),7dvh,3.6rem)}.vcard.open .vtop{display:none} /* 뒷면은 공간이 모자라 상태 표시를 접는다 */.vcard.open .vtap{display:none}
 .vbk[hidden]{display:none}
 .vbk{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.5rem;min-height:0;border-top:1px dashed var(--line);padding-top:.5rem}
