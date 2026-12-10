@@ -652,7 +652,7 @@ function vocabHome() {
 const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
   `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</span></button>`).join('')}</div>
   <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
-const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''}&nbsp;<a href="#/k/${c}">자세히</a>`;
+const vstory = c => window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''; // 회독 카드에서는 사이트 한자 페이지로 넘어가지 않는다('자세히' 없음, 사용자 결정 2026-12-10)
 
 // 카드 뒷면 보기 토글 4개: [저장 키, 이름, 끄면 .vapp 에 붙는 클래스]. 기본은 모두 켜짐. 끈 항목 자리는 남은 항목이 쓴다
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
