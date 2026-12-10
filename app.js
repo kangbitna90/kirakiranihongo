@@ -710,6 +710,23 @@ function vfit() {
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
   }
   vbal('#vcard .vex .ja'); vbal('#vcard .vfex');
+  vfitPics();
+}
+// 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
+function vfitPics() {
+  const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
+  if (!pk || !card.classList.contains('open') || !pk.offsetParent) return;
+  const n = pk.children.length, cs = getComputedStyle(card);
+  const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const bottom = () => card.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
+  const last = card.querySelector('.vbk').lastElementChild;
+  let size = Math.min(170, Math.floor((inner - 24 - (n - 1) * 8) / n - 10));
+  const over = () => last.getBoundingClientRect().bottom > bottom() + .5;
+  card.style.setProperty('--pk', size + 'px');
+  while (over() && size > 36) { size -= 4; card.style.setProperty('--pk', size + 'px'); }
+  // 그림을 다 줄여도 넘치면 연상 문장 글씨를 줄인다
+  const ps = card.querySelector('#vps');
+  if (ps) { ps.style.fontSize = ''; let fs = parseFloat(getComputedStyle(ps).fontSize); while (over() && fs > 11) { fs -= .5; ps.style.fontSize = fs + 'px'; } }
 }
 // 예문을 낱말 덩어리 사이에서 두 줄로 고르게 나눈다(브라우저의 text-wrap:balance 는 <span> 덩어리를 고르게 나누지 못한다).
 // 한 줄에 들어가면 그대로 두고, 두 줄로도 넘치면 글씨를 줄인다.

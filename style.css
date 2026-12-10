@@ -509,3 +509,10 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vsnd{border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:1rem;padding:.15rem .45rem;line-height:1.4;cursor:pointer}
 .vsnd.off{opacity:.55}
 .noex.nopic .vbk{display:none}.noex.nopic .vcard.open .vfront{flex:1}
+/* 2026-12-10: 연상 그림 크기는 vfitPics() 가 카드에 꽉 차게 정한다(--pk). 연상 문장은 늘 상자 안에 */
+#vcard .vpk{flex:0 0 auto;max-width:none;padding:.25rem}
+#vcard .vpk img{width:var(--pk,5rem);height:var(--pk,5rem);max-width:none;max-height:none}
+#vcard .vpk span{max-width:var(--pk,5rem)}
+#vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
+#vcard .vpics,#vcard .vsec{flex-shrink:0}
+#vcard.open .vbk{justify-content:space-evenly;overflow:hidden}
