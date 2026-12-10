@@ -634,3 +634,11 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vcvmid{justify-content:space-evenly;gap:clamp(.8rem,2.4dvh,1.6rem)}
 .vcvf li{white-space:nowrap}
 @media (min-height:800px){.vcvp figure{padding:.6rem .6rem .65rem}.vcvp figcaption b{font-size:1.5rem}.vcvf li{padding:.75rem .25rem;font-size:.82rem}.vcvf b{font-size:.98rem}}
+/* 장 목록: 무료 체험도 정식과 같은 장 목록. 잠긴 장은 같은 모양에 자물쇠만, '이어서'는 오른쪽 위 */
+button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
+.vch.lock small{color:var(--sub)}.vch.lock b{color:var(--sub)}
+.vch.on::after{top:.45rem;bottom:auto;background:color-mix(in srgb,var(--lc) 14%,transparent);border-radius:999px;padding:0 .45rem;line-height:1.5}
+.vfree.flash{animation:vflash .9s}
+@keyframes vflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent)}}
+.vch>*{flex-shrink:0}.vch{gap:.1rem;padding:.5rem .7rem}
+.vchg{grid-auto-rows:minmax(0,84px)}
