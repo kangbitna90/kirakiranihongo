@@ -819,7 +819,7 @@ function vocab(l) {
       box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
         <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
-        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip" aria-pressed="false">눌러서 뜻 보기</button></div>
+        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
         <div class="vbk" id="vbk" hidden>
           <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
@@ -832,7 +832,7 @@ function vocab(l) {
       }
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
-      document.getElementById('vflip').onclick = () => { if (!swiped) flip(!flipped); };
+      document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
       document.getElementById('vsayw').onclick = () => { if (!swiped) vSay(cur[1]); };
       document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
@@ -883,14 +883,13 @@ function vocab(l) {
       for (const w of rows) { const k = vkey(w), s = VS[k]; if (s && s[4] === r) { s[4] = 0; if (s[5] === r) s[5] = 0; } }
       saveVS(); queue = []; phase = 0; next();
     };
-    // 뜻 보기 / 뜻 숨기기 (아래 가운데 버튼, Space·Enter). 펼칠 때 단어 발음을 한 번 들려준다(소리가 켜져 있을 때)
-    const flip = (on = true) => {
-      if (!cur || flipped === on) return; flipped = on;
-      document.getElementById('vbk').hidden = !on;
-      document.getElementById('vcard').classList.toggle('open', on);
-      const f = document.getElementById('vflip'); f.textContent = on ? '뜻 숨기기' : '눌러서 뜻 보기'; f.setAttribute('aria-pressed', on);
+    // 눌러서 뜻 보기 (카드 안 버튼, Space·Enter): 펼치면 버튼은 사라진다. 펼칠 때 단어 발음을 한 번 들려준다(소리가 켜져 있을 때)
+    const flip = () => {
+      if (!cur || flipped) return; flipped = true;
+      document.getElementById('vbk').hidden = false;
+      document.getElementById('vcard').classList.add('open');
       vfit();
-      if (on) vSay(cur[1]);
+      vSay(cur[1]);
     };
     const answer = ok => {
       if (!cur) return;
@@ -912,7 +911,7 @@ function vocab(l) {
     };
     const keys = vkeys = e => {
       if (!sheet.hidden) { if (e.key === 'Escape') openSheet(false); return; } // 설정 창이 열려 있으면 카드 키를 쉰다
-      if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(!flipped); }
+      if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(); }
       else if (e.key === 'ArrowLeft') answer(0);
       else if (e.key === 'ArrowRight') answer(1);
     };

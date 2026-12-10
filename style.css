@@ -504,7 +504,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vcard:not(.open) .vfront .vmean,.nomean .vfront .vmean{display:none}
 .vsec:not(:has(.vex)),.noex .vsec{display:none}
 .vflip{margin-top:.8rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.45rem 1.2rem;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;white-space:nowrap}
-.vflip[aria-pressed=true]{background:var(--soft);border-color:var(--lc);margin-top:.5rem;padding:.25rem 1rem;font-size:.85rem}
+.vcard.open .vflip{display:none}
 .vfex,.vex .ja{cursor:pointer}.vfex:active,.vex .ja:active{opacity:.6}
 .vsnd{border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:1rem;padding:.15rem .45rem;line-height:1.4;cursor:pointer}
 .vsnd.off{opacity:.55}
