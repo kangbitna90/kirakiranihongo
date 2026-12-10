@@ -636,7 +636,7 @@ function vocabHome() {
     const open = lv.filter(x => x.o), okAll = open.reduce((a, x) => a + x.s.ok, 0), openAll = open.reduce((a, x) => a + x.o, 0);
     // 이어서 공부하기: 마지막으로 공부한 급수, 없으면 열려 있는 첫 급수
     const last = lv.find(x => x.l === +localStorage.getItem('vlast') && x.o) || open[0];
-    app.innerHTML = `<div class="vapp vhome"><div class="vbar"><a class="vback" href="#/" aria-label="홈으로">‹</a><b>JLPT 단어 회독</b></div>
+    app.innerHTML = `<div class="vapp vhome"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
      ${last ? `<a class="vcont l${last.l}" href="#/vocab/n${last.l}"><span class="vct">${localStorage.getItem('vlast') ? '이어서 공부하기' : '여기서 시작하기'}</span>
       <b>N${last.l} · ${last.s.r}회독째</b><span class="vcm">${last.s.ok} / ${last.o.toLocaleString()}개 맞힘</span><i class="bar"><i style="width:${Math.max(2, last.s.ok / last.o * 100)}%"></i></i><span class="vgo">계속 →</span></a>` : ''}
      <div class="vstat"><span><b>${okAll.toLocaleString()}</b>맞힌 단어</span><span><b>${openAll.toLocaleString()}</b>공부할 수 있는 단어</span><span><b>${lv.reduce((a, x) => a + x.n, 0).toLocaleString()}</b>전체 단어</span></div>
@@ -645,6 +645,59 @@ function vocabHome() {
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
      <p class="vnote">급수 전체를 한 번 보고, 틀린 단어는 다 맞힐 때까지 다시 봅니다. 단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
   });
+}
+
+// ---------- 앱 대문 (#/vocab/start) ----------
+// 앱을 켜면 처음 보이는 화면: 이름, 연상 그림 세 장, 단어 수, '시작하기'와 '공부법 보기'
+const vpic = c => `<img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">`;
+function vocabCover() {
+  document.body.classList.add('vmode');
+  const pics = ['日', '山', '木'].filter(c => byChar.has(c));
+  app.innerHTML = `<div class="vapp vcover">
+    <div class="vcvh"><span class="vcvs" aria-hidden="true">✨</span><h1>빛나는 일본어</h1><p lang="ja">キラキラ日本語</p></div>
+    <div class="vcvp">${pics.map((c, n) => `<figure style="--r:${[-6, 0, 6][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>
+    <p class="vcvl"><b>JLPT 단어 <span id="vcvn">9,000</span>개</b>연상 그림과 원어민 음성으로<br>한 바퀴씩 회독해요</p>
+    <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
+  loadVocab(0, cnt => { const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString(); });
+}
+
+// ---------- 공부법 (#/vocab/guide) ----------
+// 한 화면에 한 장씩 넘겨 본다(스크롤 없음): 이전·다음 버튼, 좌우 스와이프, ←·→ 키
+const VG = [
+  ['회독이 뭐예요?', `<div class="vgflow"><span>급수 단어<br><b>한 바퀴</b></span><i>→</i><span>틀린 단어만<br><b>다시</b></span><i>→</i><span>다 맞히면<br><b>1회독 끝</b></span></div>`,
+    ['한 급수의 단어를 처음부터 끝까지 한 번씩 봐요.', '<b>몰라요</b>를 누른 단어는 다 맞힐 때까지 다시 나와요.', '다음 회독에서는 지난번에 틀린 단어가 먼저 나와요.']],
+  ['카드 보는 법', `<div class="vgcard"><span class="vgw" lang="ja">日本</span><span class="vgf">눌러서 뜻 보기</span><div class="vgab"><span class="no">몰라요</span><span class="yes">알아요</span></div></div>`,
+    ['한자를 보고 읽기와 뜻을 먼저 떠올려요.', '<b>눌러서 뜻 보기</b>로 맞았는지 확인해요.', '알았으면 <b>알아요</b>, 헷갈리면 <b>몰라요</b>. 카드를 오른쪽으로 밀면 알아요, 왼쪽은 몰라요예요.']],
+  ['소리 듣기', `<div class="vgcard"><span class="vgw" lang="ja">日本</span><span class="vgs" lang="ja">日本の夏はとても暑くて、雨も多いです。</span><span class="vgspk">🔊 켜짐 · 🔇 꺼짐</span></div>`,
+    ['<b>한자</b>를 누르면 단어 발음이 나와요.', '<b>예문</b>을 누르면 문장을 읽어 줘요.', '카드 위 <b>🔊</b>를 누르면 소리를 끄고 켤 수 있어요.']],
+  ['그림으로 기억하기', () => `<div class="vgpics">${['日', '本'].filter(c => byChar.has(c)).map(c => `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>`,
+    ['뜻을 펼치면 단어에 든 한자의 연상 그림이 나와요.', '그림을 누르면 그 한자의 연상 문장을 볼 수 있어요.', '그림과 함께 떠올리면 한자가 오래 기억에 남아요.']],
+  ['내게 맞게 설정하기', () => `<div class="vgsw">${VT.map(([, t]) => `<span>${t}<i></i></span>`).join('')}</div>`,
+    ['카드 위 <b>⚙</b>에서 히라가나·한글 뜻·예문·연상 그림을 켜고 꺼요.', '읽기를 연습하려면 히라가나를 꺼 보세요.', '처음부터 다시 하고 싶으면 ⚙에서 1회독부터 다시 할 수 있어요.']]
+];
+function vocabGuide() {
+  document.body.classList.add('vmode');
+  let i = 0;
+  app.innerHTML = `<div class="vapp vguide"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>공부법</b><span class="sp"></span><a class="vhomeb" href="#/vocab">건너뛰기</a></div>
+    <div class="vgbody" id="vgbody"></div>
+    <div class="vgdots" id="vgdots">${VG.map((_, n) => `<i data-n="${n}"></i>`).join('')}</div>
+    <div class="vbtns"><button class="btn" id="vgprev">이전</button><button class="btn main" id="vgnext">다음</button></div></div>`;
+  const body = document.getElementById('vgbody'), prev = document.getElementById('vgprev'), nextB = document.getElementById('vgnext');
+  const show = n => {
+    i = Math.max(0, Math.min(VG.length - 1, n));
+    const [t, pic, lines] = VG[i];
+    body.innerHTML = `<p class="vgn">${i + 1} / ${VG.length}</p><h2>${t}</h2><div class="vgpic">${typeof pic === 'function' ? pic() : pic}</div><ol>${lines.map(x => `<li>${x}</li>`).join('')}</ol>`;
+    document.querySelectorAll('#vgdots i').forEach((d, n) => d.classList.toggle('on', n === i));
+    prev.disabled = !i; nextB.textContent = i === VG.length - 1 ? '공부 시작하기' : '다음';
+  };
+  prev.onclick = () => show(i - 1);
+  nextB.onclick = () => i === VG.length - 1 ? (location.hash = '#/vocab') : show(i + 1);
+  document.getElementById('vgdots').onclick = e => { const d = e.target.closest('i'); if (d) show(+d.dataset.n); };
+  let x0 = null;
+  body.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  body.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) show(i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  vkeys = e => { if (e.key === 'ArrowRight') nextB.click(); else if (e.key === 'ArrowLeft') show(i - 1); };
+  show(0);
 }
 
 // 뒷면 '그림으로 기억하기': 단어에 든 상용한자마다 연상 그림 타일을 한 줄로 놓고, 고른 한자 하나의 연상 문장만 아래에 보여 준다
@@ -952,7 +1005,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
-  else if (a === 'vocab') lv(b) ? vocab(lv(b)) : vocabHome();
+  else if (a === 'vocab') b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : lv(b) ? vocab(lv(b)) : vocabHome();
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();
@@ -964,7 +1017,7 @@ if (INAPP) {
   // 앱: 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
   document.body.classList.add('inapp');
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
-  if (!location.hash || location.hash === '#/') location.replace('#/vocab');
+  if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
   iapInit();
 }
 addEventListener('hashchange', route); route();

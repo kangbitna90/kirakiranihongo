@@ -516,3 +516,43 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 #vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
 #vcard .vpics,#vcard .vsec{flex-shrink:0}
 #vcard.open .vbk{justify-content:space-evenly;overflow:hidden}
+/* 2026-12-10: 앱 대문(#/vocab/start)과 공부법(#/vocab/guide). 둘 다 휴대폰 한 화면, 스크롤 없음 */
+.vcover{justify-content:space-between;align-items:center;text-align:center;padding-top:max(1.2rem,env(safe-area-inset-top));background:radial-gradient(120% 60% at 50% 0%,var(--soft),transparent 70%)}
+.vcvh{display:flex;flex-direction:column;align-items:center;gap:.1rem;margin-top:clamp(.5rem,5dvh,3rem)}
+.vcvs{font-size:clamp(2rem,6dvh,3rem);line-height:1}
+.vcvh h1{margin:.2rem 0 0;font-size:clamp(1.9rem,5.4dvh,2.6rem);line-height:1.1;letter-spacing:-.02em}
+.vcvh p{margin:0;color:var(--accent);font-weight:700;font-size:clamp(.9rem,2.3dvh,1.1rem)}
+.vcvp{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(.4rem,3vw,1rem);width:100%}
+.vcvp figure{margin:0;flex:0 1 28%;max-width:min(28vw,22dvh);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.4rem .4rem .3rem;box-shadow:0 8px 20px -12px #0004;rotate:var(--r)}
+.vcvp figure:nth-child(2){translate:0 -.6rem}
+.vcvp img,.vgpics img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.vcvp figcaption,.vgpics figcaption{font-size:.75rem;color:var(--sub);margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcvp figcaption b,.vgpics figcaption b{color:var(--ink);font-size:.95rem}
+.vcvl{margin:0;font-size:clamp(.95rem,2.4dvh,1.1rem);color:var(--sub);line-height:1.5}
+.vcvl b{display:block;color:var(--ink);font-size:clamp(1.15rem,3dvh,1.4rem);margin-bottom:.15rem}
+.vcvb{display:grid;gap:.5rem;width:100%;padding-bottom:.3rem}
+.vcvb .btn,.vguide .vbtns .btn{padding:.9rem;font-size:1.05rem;text-align:center;text-decoration:none}
+.btn.main{font-weight:700}
+.vguide .vgbody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(.5rem,2dvh,1.1rem);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(.8rem,3dvh,1.5rem) 1.1rem;touch-action:pan-y}
+.vgn{margin:0;font-size:.8rem;font-weight:700;color:var(--accent)}
+.vgbody h2{margin:0;font-size:clamp(1.35rem,3.6dvh,1.75rem);line-height:1.2}
+.vgpic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;max-height:16rem}
+.vgbody ol{margin:0;padding-left:1.25rem;display:grid;gap:.45rem;font-size:clamp(.92rem,2.3dvh,1.05rem);line-height:1.5}
+.vgbody ol li::marker{color:var(--accent);font-weight:700}
+.vgdots{display:flex;justify-content:center;gap:.45rem}
+.vgdots i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line);cursor:pointer}.vgdots i.on{background:var(--accent);width:1.4rem;border-radius:999px}
+.vguide .vbtns .btn:disabled{opacity:.4}
+.vgflow{display:flex;align-items:center;gap:.35rem;font-size:.85rem;text-align:center}
+.vgflow span{background:var(--soft);border-radius:12px;padding:.6rem .5rem;line-height:1.35;color:var(--sub)}.vgflow b{color:var(--ink);font-size:1rem}
+.vgflow i{font-style:normal;color:var(--accent);font-weight:700}
+.vgcard{width:min(15rem,100%);display:flex;flex-direction:column;align-items:center;gap:.45rem;border:1.5px solid var(--line);border-radius:14px;padding:.8rem;background:var(--bg)}
+.vgw{font-size:clamp(2.2rem,8dvh,3.4rem);font-weight:600;line-height:1.1}
+.vgf{border:1.5px solid var(--line);border-radius:999px;padding:.2rem .8rem;font-size:.8rem;font-weight:700;background:var(--card)}
+.vgab{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;width:100%}.vgab span{border-radius:9px;padding:.35rem;font-size:.8rem;font-weight:700;text-align:center;border:1px solid var(--line)}
+.vgab .no{color:#dc2626;background:var(--card)}.vgab .yes{background:#10b981;border-color:#10b981;color:#fff}
+.vgs{font-size:.85rem;color:var(--sub);text-align:center}.vgspk{font-size:.8rem;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:.15rem .5rem;background:var(--card)}
+.vgpics{display:flex;gap:.6rem;justify-content:center;width:100%}.vgpics figure{margin:0;flex:0 1 40%;max-width:min(40%,20dvh);border:2px solid var(--line);border-radius:12px;padding:.3rem;background:var(--bg)}.vgpics figure:first-child{border-color:var(--accent)}
+.vgsw{display:grid;gap:.4rem;width:min(15rem,100%)}
+.vgsw span{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .7rem;font-size:.88rem;font-weight:700}
+.vgsw i{width:2.2rem;height:1.25rem;border-radius:999px;background:#10b981;position:relative}.vgsw i::after{content:"";position:absolute;right:.15rem;top:.15rem;width:.95rem;height:.95rem;border-radius:50%;background:#fff}
+@media (max-height:620px){.vgw{font-size:1.8rem}.vgcard{padding:.5rem;gap:.3rem}.vgpics figure{max-width:15dvh}.vgflow{font-size:.75rem}.vgflow span{padding:.4rem}.vgsw{gap:.25rem}.vgsw span{padding:.2rem .6rem;font-size:.8rem}.vgbody ol{gap:.25rem}.vcvp figure{max-width:18dvh}}
