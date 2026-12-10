@@ -596,3 +596,9 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vguide .vgbody{justify-content:flex-start}.vgpic{max-height:none}
 .vcvp{container-type:size}.vcvp figure{max-width:min(28vw,calc(100cqh - 2.4rem))}
 .vgpic{overflow:hidden}
+/* 2026-12-10c: 공부법 — 제목·그림·설명을 한 덩어리로 가운데에, 설명은 여유 있게 */
+.vguide .vgbody{justify-content:flex-start;gap:clamp(.9rem,3dvh,1.8rem);padding:clamp(1rem,3dvh,1.6rem) 1.2rem}
+.vguide .vgbody>:first-child{margin-top:auto}.vguide .vgbody>:last-child{margin-bottom:auto}
+.vgbody .vgn{margin-bottom:calc(-1 * clamp(.5rem,2dvh,1.2rem))}
+.vgpic{flex:0 0 auto}
+.vgbody ol{gap:clamp(.6rem,1.8dvh,1rem);font-size:clamp(.98rem,2.4dvh,1.1rem);line-height:1.65;padding-left:1.4rem}

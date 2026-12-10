@@ -734,8 +734,8 @@ function vocabCover() {
 const VG = [
   ['장으로 나눠 회독해요', `<div class="vgch"><span><b>1장</b>1~50</span><span><b>2장</b>1~100</span><span><b>3장</b>1~150</span><span class="dots">…</span><span><b>7장</b>301~350</span><span class="rv"><b>13장</b>1~600 전체 복습</span></div>`,
     ['장마다 단어가 <b>50개씩 늘어나고</b>, 앞 단어까지 다시 봐요.', '300개마다 새 묶음을 시작하고, 묶음이 끝나면 <b>처음부터 전체 복습</b> 장이 나와요.', '한 장을 <b>2회독, 3회독…</b> 원하는 만큼 하고 다음 장으로 넘어가요.']],
-  ['한 장의 1회독', `<div class="vgflow"><span>장 단어<br><b>한 바퀴</b></span><i>→</i><span>몰라요만<br><b>다시</b></span><i>→</i><span>다 맞히면<br><b>1회독 끝</b></span></div>`,
-    ['장의 단어를 처음부터 끝까지 한 번씩 봐요.', '<b>몰라요</b>를 누른 단어는 다 맞힐 때까지 다시 나와요.', '그 장을 다시 회독하면 지난번에 틀린 단어가 먼저 나와요.']],
+  ['한 장의 1회독', `<div class="vgflow"><span>1~50번을<br><b>한 번씩</b></span><i>→</i><span>몰라요만<br><b>다시</b></span><i>→</i><span>다 맞히면<br><b>1회독 끝</b></span></div>`,
+    ['예) 1장이면 1~50번 단어를 처음부터 끝까지 한 번씩 봐요.', '<b>몰라요</b>를 누른 단어는 다 맞힐 때까지 다시 나와요.', '같은 장을 다시 회독하면 지난번에 틀린 단어가 먼저 나와요.']],
   ['카드 보는 법', `<div class="vgcard"><span class="vgw" lang="ja">日本</span><span class="vgf">눌러서 뜻 보기</span><div class="vgab"><span class="no">몰라요</span><span class="yes">알아요</span></div></div>`,
     ['한자를 보고 읽기와 뜻을 먼저 떠올려요.', '<b>눌러서 뜻 보기</b>로 맞았는지 확인해요.', '알았으면 <b>알아요</b>, 헷갈리면 <b>몰라요</b>. 카드를 오른쪽으로 밀면 알아요, 왼쪽은 몰라요예요.']],
   ['소리 듣기', `<div class="vgcard"><span class="vgw" lang="ja">日本</span><span class="vgs" lang="ja">日本の夏はとても暑くて、雨も多いです。</span><span class="vgspk">🔊 켜짐 · 🔇 꺼짐</span></div>`,
