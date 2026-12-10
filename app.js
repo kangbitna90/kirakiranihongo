@@ -721,9 +721,9 @@ function vocabCover() {
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
   app.innerHTML = `<div class="vapp vcover">
     <div class="vcvh"><span class="vcvs" aria-hidden="true">✨</span><h1>빛나는 일본어</h1><p lang="ja">キラキラ日本語</p></div>
-    <div class="vcvl"><b>JLPT 단어 <span id="vcvn">9,000</span>개,<br>회독으로 내 것으로</b><span>장마다 조금씩 늘려 가며 앞 단어까지 다시 보는 누적 회독</span></div>
-    <ul class="vcvf"><li><b>누적 회독</b>50개씩 늘려 반복</li><li><b>연상 그림</b>한자를 그림으로</li><li><b>원어민 발음</b>누르면 바로</li></ul>
+    <div class="vcvl"><b>한자는 <em>그림</em>으로 외워요</b><span>JLPT 단어 <span id="vcvn">9,000</span>개, 한자마다 연상 그림이 함께 나와요</span></div>
     <div class="vcvp">${pics.map((c, n) => `<figure style="--r:${[-6, 0, 6][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>
+    <ul class="vcvf"><li><b>연상 그림</b>한자를 그림으로</li><li><b>누적 회독</b>50개씩 늘려 반복</li><li><b>원어민 발음</b>누르면 바로</li></ul>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'));
   loadVocab(0, cnt => { const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString(); });
@@ -732,8 +732,8 @@ function vocabCover() {
 // ---------- 공부법 (#/vocab/guide) ----------
 // 한 화면에 한 장씩 넘겨 본다(스크롤 없음): 이전·다음 버튼, 좌우 스와이프, ←·→ 키
 const VG = [
-  ['장으로 나눠 회독해요', `<div class="vgch"><span><b>1장</b>1~50</span><span><b>2장</b>1~100</span><span><b>3장</b>1~150</span><span class="dots">…</span><span><b>7장</b>301~350</span><span class="rv"><b>13장</b>1~600 전체 복습</span></div>`,
-    ['장마다 단어가 <b>50개씩 늘어나고</b>, 앞 단어까지 다시 봐요.', '300개마다 새 묶음을 시작하고, 묶음이 끝나면 <b>처음부터 전체 복습</b> 장이 나와요.', '한 장을 <b>2회독, 3회독…</b> 원하는 만큼 하고 다음 장으로 넘어가요.']],
+  ['50개씩 늘려 가며 반복해요', `<div class="vgch"><span><b>1장</b>1~50</span><span><b>2장</b>1~100</span><span><b>3장</b>1~150</span><span class="dots">…</span><span><b>7장</b>301~350</span><span class="rv"><b>13장</b>1~600 전체 복습</span></div>`,
+    ['1장은 1~50번, 2장은 1~100번처럼 <b>50개씩 늘어나고</b>, 앞 단어까지 다시 봐요.', '300개마다 새 묶음을 시작하고, 묶음이 끝나면 <b>처음부터 전체 복습</b> 장이 나와요.', '한 장을 <b>2회독, 3회독…</b> 원하는 만큼 하고 다음 장으로 넘어가요.']],
   ['한 장의 1회독', `<div class="vgflow"><span>1~50번을<br><b>한 번씩</b></span><i>→</i><span>몰라요만<br><b>다시</b></span><i>→</i><span>다 맞히면<br><b>1회독 끝</b></span></div>`,
     ['예) 1장이면 1~50번 단어를 처음부터 끝까지 한 번씩 봐요.', '<b>몰라요</b>를 누른 단어는 다 맞힐 때까지 다시 나와요.', '같은 장을 다시 회독하면 지난번에 틀린 단어가 먼저 나와요.']],
   ['카드 보는 법', `<div class="vgcard"><span class="vgw" lang="ja">日本</span><span class="vgf">눌러서 뜻 보기</span><div class="vgab"><span class="no">몰라요</span><span class="yes">알아요</span></div></div>`,

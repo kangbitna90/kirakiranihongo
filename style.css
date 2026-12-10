@@ -602,3 +602,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vgbody .vgn{margin-bottom:calc(-1 * clamp(.5rem,2dvh,1.2rem))}
 .vgpic{flex:0 0 auto}
 .vgbody ol{gap:clamp(.6rem,1.8dvh,1rem);font-size:clamp(.98rem,2.4dvh,1.1rem);line-height:1.65;padding-left:1.4rem}
+/* 2026-12-10d: 대문 — 그림으로 외운다는 점을 강조 */
+.vcvl b em{font-style:normal;color:var(--accent)}
+.vcvp figure{flex-basis:30%;max-width:min(30vw,calc(100cqh - 2.4rem))}
+.vcvf li:first-child{border-color:var(--accent);background:var(--soft)}
