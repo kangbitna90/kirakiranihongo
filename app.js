@@ -819,12 +819,12 @@ function vocab(l) {
       box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
         <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
-        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<span class="vtap">글자를 누르면 소리가 나요</span></div>
+        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip" aria-pressed="false">눌러서 뜻 보기</button></div>
         <div class="vbk" id="vbk" hidden>
           <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
         </div></div>
-      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vflip" id="vflip" aria-pressed="false">뜻 보기</button><button class="btn vyes" id="vyes">알아요</button></div>`;
+      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
       head(); // 카드 안 맞힘/틀림(✓0/20 ✗0)을 채운다
       { // 문장 듣기 버튼은 문장 마지막 낱말 덩어리에 붙인다: 버튼만 다음 줄로 떨어지지 않고, 줄 나누기(vbal)도 버튼 폭까지 셈한다
         const ja = box.querySelector('.vex .ja'), b = ja && ja.querySelector('.vjspk'), c = ja && ja.querySelectorAll('.jch');
@@ -832,7 +832,7 @@ function vocab(l) {
       }
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
-      document.getElementById('vflip').onclick = () => flip(!flipped);
+      document.getElementById('vflip').onclick = () => { if (!swiped) flip(!flipped); };
       document.getElementById('vsayw').onclick = () => { if (!swiped) vSay(cur[1]); };
       document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
@@ -842,7 +842,7 @@ function vocab(l) {
       document.getElementById('vno').onclick = () => answer(0);
       document.getElementById('vyes').onclick = () => answer(1);
       document.getElementById('vcard').onclick = e => {
-        const b = e.target.closest('.spk'); if (b) return vSay(b.dataset.say, b.dataset.key);
+        const b = e.target.closest('.spk,.vfex,.vex .ja'); if (b) { if (swiped) return; const s = b.dataset.say ? b : b.querySelector('.spk'); return s && vSay(s.dataset.say, s.dataset.key); } // 예문(앞면·뒷면)을 눌러도 문장 소리
         const t = e.target.closest('.vpk'); if (!t) return;
         box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c); vfit();
       };
@@ -888,7 +888,7 @@ function vocab(l) {
       if (!cur || flipped === on) return; flipped = on;
       document.getElementById('vbk').hidden = !on;
       document.getElementById('vcard').classList.toggle('open', on);
-      const f = document.getElementById('vflip'); f.textContent = on ? '뜻 숨기기' : '뜻 보기'; f.setAttribute('aria-pressed', on);
+      const f = document.getElementById('vflip'); f.textContent = on ? '뜻 숨기기' : '눌러서 뜻 보기'; f.setAttribute('aria-pressed', on);
       vfit();
       if (on) vSay(cur[1]);
     };
