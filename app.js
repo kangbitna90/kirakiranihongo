@@ -721,7 +721,7 @@ function vocabCover() {
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
   app.innerHTML = `<div class="vapp vcover">
     <div class="vcvh"><span class="vcvs" aria-hidden="true">✨</span><h1>빛나는 일본어</h1><p lang="ja">キラキラ日本語</p></div>
-    <div class="vcvl"><b>한자는 <em>그림</em>으로 외워요</b><span>JLPT 단어 <span id="vcvn">9,000</span>개, 한자마다 연상 그림이 함께 나와요</span></div>
+    <div class="vcvl"><b>한자는 <em>그림</em>으로 외워요</b><span>JLPT 단어 <span id="vcvn">9,000</span>개,<br>한자마다 연상 그림이 함께 나와요</span></div>
     <div class="vcvp">${pics.map((c, n) => `<figure style="--r:${[-6, 0, 6][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>
     <ul class="vcvf"><li><b>연상 그림</b>한자를 그림으로</li><li><b>누적 회독</b>50개씩 늘려 반복</li><li><b>원어민 발음</b>누르면 바로</li></ul>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
