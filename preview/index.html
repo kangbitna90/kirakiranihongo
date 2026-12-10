@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>단어 회독 앱 미리보기 · 빛나는 일본어</title>
+<!-- 컴퓨터 브라우저에서 아이폰 앱 화면을 그대로 눌러 보는 미리보기. 앱 화면 자체는 /preview-app.html (사이트 파일을 그대로 쓰고, 앱인 것처럼 표시만 바꾼다) -->
+<style>
+:root{--bg:#f3efe7;--ink:#2b2622;--sub:#6f665d;--line:#ddd4c6;--card:#fff;--accent:#e0632b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);padding:16px;overflow:hidden}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;flex:none}
+.phone{position:relative;border-radius:54px;background:#1b1917;padding:14px;box-shadow:0 30px 60px -20px rgba(40,30,20,.45),inset 0 0 0 2px #3a3632;transform-origin:center}
+.phone iframe{display:block;border:0;border-radius:42px;background:#FBF9F5}
+.side{width:300px;max-height:100%;overflow:auto}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 18px}
+h2{font-size:14px;margin:18px 0 8px}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid #f6b08c;outline-offset:2px}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:13px;color:var(--sub);margin:8px 0 0}
+@media(max-width:760px){.side{display:none}body{padding:0}.phone{border-radius:0;padding:0;box-shadow:none}.phone iframe{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone" id="phone"><iframe id="f" src="/preview-app.html#/vocab" title="단어 회독 앱 화면"></iframe></div></div>
+<div class="side">
+  <h1>단어 회독 앱 미리보기</h1>
+  <p class="lead">아이폰 앱과 같은 화면을 컴퓨터에서 눌러 볼 수 있어요. 결제 버튼만 실제로 동작하지 않아요.</p>
+  <h2>휴대폰 크기</h2>
+  <div class="sizes" id="sizes"></div>
+  <h2>조작</h2>
+  <ul>
+    <li>클릭 = 손가락으로 누르기</li>
+    <li>카드를 끌어서 놓기 = 스와이프 (오른쪽 알아요, 왼쪽 몰라요)</li>
+    <li>키보드: <kbd>Space</kbd> 뒤집기, <kbd>→</kbd> 알아요, <kbd>←</kbd> 몰라요</li>
+  </ul>
+  <h2>보기 모드</h2>
+  <div class="row">
+    <button id="free" aria-pressed="true">무료 체험</button>
+    <button id="pro" aria-pressed="false">정식 버전(잠금 해제)</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="reset">공부 기록 지우기</button></div>
+  <p class="note" id="msg">기록은 이 컴퓨터 브라우저에만 저장돼요.</p>
+</div>
+<script>
+{
+  const S = [['아이폰 SE', 375, 667], ['아이폰 15', 393, 852], ['아이폰 Pro Max', 430, 932]];
+  const f = document.getElementById('f'), ph = document.getElementById('phone'), sz = document.getElementById('sizes'), msg = document.getElementById('msg');
+  let cur = +(localStorage.getItem('pvsize') ?? 1);
+  if (!S[cur]) cur = 1;
+  sz.innerHTML = S.map(([n, w, h], i) => `<button data-i="${i}" aria-pressed="${i === cur}">${n}<br><small>${w}×${h}</small></button>`).join('');
+  const fit = () => {
+    const small = innerWidth <= 760, [, w, h] = S[cur];
+    if (small) { f.style.width = innerWidth + 'px'; f.style.height = innerHeight + 'px'; ph.style.transform = ''; return; }
+    f.style.width = w + 'px'; f.style.height = h + 'px';
+    const k = Math.min(1, (innerHeight - 32) / (h + 28));
+    ph.style.transform = k < 1 ? `scale(${k})` : '';
+    ph.style.margin = k < 1 ? `${-(h + 28) * (1 - k) / 2}px ${-(w + 28) * (1 - k) / 2}px` : '';
+  };
+  sz.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; localStorage.setItem('pvsize', cur); sz.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); f.focus(); };
+  addEventListener('resize', fit); fit();
+  const reload = () => { f.contentWindow.location.reload(); f.focus(); };
+  const mode = () => { const p = localStorage.getItem('vpro') === '1'; document.getElementById('pro').setAttribute('aria-pressed', p); document.getElementById('free').setAttribute('aria-pressed', !p); };
+  document.getElementById('pro').onclick = () => { localStorage.setItem('vpro', '1'); mode(); reload(); msg.textContent = '정식 버전처럼 모든 급수가 열렸어요.'; };
+  document.getElementById('free').onclick = () => { localStorage.setItem('vpro', '0'); mode(); reload(); msg.textContent = '무료 체험(N3 20개) 상태예요.'; };
+  document.getElementById('reset').onclick = () => { ['vocab', 'vround', 'vlast'].forEach(k => localStorage.removeItem(k)); f.contentWindow.location.hash = '#/vocab'; reload(); msg.textContent = '공부 기록을 지웠어요.'; };
+  mode();
+  f.addEventListener('load', () => f.focus());
+}
+</script>
+</body>
+</html>

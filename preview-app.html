@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>단어 회독 앱 미리보기 (화면 안)</title>
+<meta name="theme-color" content="#FBF9F5">
+<link rel="stylesheet" href="style.css?v=20261209n">
+</head>
+<body>
+<header>
+  <a class="logo" href="#/"><span class="spark" aria-hidden="true">✨</span><span><b>빛나는 일본어</b><small lang="ja">キラキラ日本語</small></span></a>
+  <nav>
+    <a href="#/n5">N5</a><a href="#/n4">N4</a><a href="#/n3">N3</a><a href="#/n2">N2</a><a href="#/n1">N1</a><i class="sep"></i>
+    <a href="#/parts">그림 조각</a><a href="#/test">테스트</a><a href="#/random" class="rnd">랜덤</a><a href="#/guide">가이드</a>
+  </nav>
+  <form id="search" role="search">
+    <label class="sr" for="q">한자 검색</label>
+    <input id="q" type="search" placeholder="빠른 검색" autocomplete="off"><kbd>/</kbd>
+  </form>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer>
+  <p class="flogo"><b>빛나는 일본어</b> (키라키라니홍고) · <span lang="ja">キラキラ日本語</span></p>
+  <p class="fnav"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/sitemap.xml">사이트맵</a></p>
+  데이터: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a> (EDRDG, CC BY-SA 4.0) ·
+  <a href="https://kanjivg.tagaini.net/">KanjiVG</a> (Ulrich Apel, CC BY-SA 3.0) ·
+  <a href="https://github.com/libhangul/libhangul">libhangul hanja.txt</a> (Choe Hwanjin, BSD) ·
+  <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a> (EDRDG, CC BY-SA 4.0) ·
+  예문 일부 <a href="https://tatoeba.org/">Tatoeba</a> (CC BY 2.0 FR) ·
+  JLPT 단어 급수 <a href="https://www.tanos.co.uk/jlpt/">Jonathan Waller</a> (CC BY), <a href="https://github.com/jamsinclair/open-anki-jlpt-decks">open-anki-jlpt-decks</a> (MIT)
+</footer>
+<!-- 컴퓨터 미리보기: 앱 안에서처럼 보이게 한다 (결제 기능은 없음). 사이트 index.html 이 바뀌면 이 파일도 같이 맞춘다 -->
+<script>window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',Plugins:{}};</script>
+<script src="data/index.js?v=20261206c"></script>
+<script src="data/pics.js?v=20261209q"></script>
+<script src="parts.js?v=20261206c"></script>
+<script src="app.js?v=20261209q"></script>
+</body>
+</html>
