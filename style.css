@@ -605,5 +605,6 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 /* 2026-12-10d: 대문 — 그림으로 외운다는 점을 강조 */
 .vcvl b em{font-style:normal;color:var(--accent)}
 .vcvp figure{flex-basis:30%;max-width:min(30vw,calc(100cqh - 2.4rem))}
-.vcvf li:first-child{border-color:var(--accent);background:var(--soft)}
+
 .vcvl>span{word-break:keep-all;white-space:nowrap;font-size:clamp(.85rem,min(2.2dvh,4.3vw),1.05rem)}
+.vcvl>span strong{color:var(--ink);font-size:1.18em;font-weight:800}
