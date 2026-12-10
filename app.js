@@ -657,6 +657,10 @@ const vstory = c => `${window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''}
 // 카드 뒷면 보기 토글 4개: [저장 키, 이름, 끄면 .vapp 에 붙는 클래스]. 기본은 모두 켜짐. 끈 항목 자리는 남은 항목이 쓴다
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
+// 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
+const vSnd = () => localStorage.getItem('vsnd') !== '0';
+const vSay = (t, k) => { if (vSnd()) say(t, k); };
+const vSndBtn = () => `<button class="vsnd${vSnd() ? '' : ' off'}" id="vsnd" aria-pressed="${vSnd()}" aria-label="소리 ${vSnd() ? '끄기' : '켜기'}">${vSnd() ? '🔊' : '🔇'}</button>`;
 
 // ⚙ 아이콘: 앞면 카드 오른쪽 위(발음 버튼 옆)에 두고 보기 설정 창을 연다. 카드를 다시 그릴 때마다 새로 넣으므로 문자열로 둔다
 const VGEAR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
@@ -814,14 +818,13 @@ function vocab(l) {
       const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? '<span class="vst new">새 단어</span>' : `<span class="vst">${s[1]}번 봄</span>`;
       box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
-        <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span><button class="spk vfspk" data-say="${esc(w[1])}" aria-label="발음 듣기">🔊</button><button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
-        <button class="vfront" id="vflip" aria-label="뜻 보기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span>${w[4] && w[4].length ? `<span class="vfex" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<span class="vtap">눌러서 뜻 보기</span></button>
+        <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
+        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<span class="vtap">글자를 누르면 소리가 나요</span></div>
         <div class="vbk" id="vbk" hidden>
-          <div class="vsec"><div class="vmean"><span class="vmw"><b>${escKo(w[2])}</b><button class="spk" data-say="${esc(w[1])}" aria-label="단어 듣기">🔊</button></span></div>
-          ${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
+          <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
         </div></div>
-      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
+      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vflip" id="vflip" aria-pressed="false">뜻 보기</button><button class="btn vyes" id="vyes">알아요</button></div>`;
       head(); // 카드 안 맞힘/틀림(✓0/20 ✗0)을 채운다
       { // 문장 듣기 버튼은 문장 마지막 낱말 덩어리에 붙인다: 버튼만 다음 줄로 떨어지지 않고, 줄 나누기(vbal)도 버튼 폭까지 셈한다
         const ja = box.querySelector('.vex .ja'), b = ja && ja.querySelector('.vjspk'), c = ja && ja.querySelectorAll('.jch');
@@ -829,12 +832,17 @@ function vocab(l) {
       }
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
-      document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
+      document.getElementById('vflip').onclick = () => flip(!flipped);
+      document.getElementById('vsayw').onclick = () => { if (!swiped) vSay(cur[1]); };
+      document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
+        const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
+        t.classList.toggle('off', !on); t.textContent = on ? '🔊' : '🔇'; t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', `소리 ${on ? '끄기' : '켜기'}`);
+      };
       swipe(document.getElementById('vcard'));
       document.getElementById('vno').onclick = () => answer(0);
       document.getElementById('vyes').onclick = () => answer(1);
       document.getElementById('vcard').onclick = e => {
-        const b = e.target.closest('.spk'); if (b) return say(b.dataset.say, b.dataset.key);
+        const b = e.target.closest('.spk'); if (b) return vSay(b.dataset.say, b.dataset.key);
         const t = e.target.closest('.vpk'); if (!t) return;
         box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c); vfit();
       };
@@ -843,7 +851,7 @@ function vocab(l) {
     let swiped = false;
     const swipe = card => {
       let x0 = null, y0 = 0, dx = 0;
-      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
+      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a,.vsnd,.vgear') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
       card.addEventListener('pointermove', e => {
         if (x0 === null) return; dx = e.clientX - x0;
         if (!swiped && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; card.setPointerCapture?.(e.pointerId); }
@@ -875,12 +883,14 @@ function vocab(l) {
       for (const w of rows) { const k = vkey(w), s = VS[k]; if (s && s[4] === r) { s[4] = 0; if (s[5] === r) s[5] = 0; } }
       saveVS(); queue = []; phase = 0; next();
     };
-    const flip = () => {
-      if (flipped) return; flipped = true;
-      document.getElementById('vbk').hidden = false;
-      document.getElementById('vcard').classList.add('open');
+    // 뜻 보기 / 뜻 숨기기 (아래 가운데 버튼, Space·Enter). 펼칠 때 단어 발음을 한 번 들려준다(소리가 켜져 있을 때)
+    const flip = (on = true) => {
+      if (!cur || flipped === on) return; flipped = on;
+      document.getElementById('vbk').hidden = !on;
+      document.getElementById('vcard').classList.toggle('open', on);
+      const f = document.getElementById('vflip'); f.textContent = on ? '뜻 숨기기' : '뜻 보기'; f.setAttribute('aria-pressed', on);
       vfit();
-      say(cur[1]); // 뒤집을 때 단어 발음을 한 번 들려준다
+      if (on) vSay(cur[1]);
     };
     const answer = ok => {
       if (!cur) return;
@@ -902,7 +912,7 @@ function vocab(l) {
     };
     const keys = vkeys = e => {
       if (!sheet.hidden) { if (e.key === 'Escape') openSheet(false); return; } // 설정 창이 열려 있으면 카드 키를 쉰다
-      if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(); }
+      if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a,button:not(#vflip)')) return; e.preventDefault(); flip(!flipped); }
       else if (e.key === 'ArrowLeft') answer(0);
       else if (e.key === 'ArrowRight') answer(1);
     };
