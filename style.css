@@ -608,3 +608,29 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 
 .vcvl>span{word-break:keep-all;white-space:nowrap;font-size:clamp(.85rem,min(2.2dvh,4.3vw),1.05rem)}
 .vcvl>span strong{color:var(--ink);font-size:1.18em;font-weight:800}
+/* 2026-12-11: 대문 다시 — 위: 단어 수 배지, 가운데: 앱 이름·핵심 문장·그림·특징(한 덩어리), 아래: 버튼 */
+.vcover{justify-content:flex-start;gap:0;padding-bottom:max(.6rem,env(safe-area-inset-bottom))}
+.vcvbadge{margin:clamp(.4rem,2dvh,1.2rem) 0 0;align-self:center;background:var(--accent);color:#fff;border-radius:999px;padding:.4rem 1.1rem;font-size:clamp(.95rem,2.4dvh,1.1rem);font-weight:700;letter-spacing:-.01em;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+.vcvbadge b{font-size:1.2em;font-weight:800}
+.vcvmid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1rem,3.2dvh,2rem);padding:clamp(.6rem,2dvh,1.2rem) 0}
+.vcvh{margin:0;gap:.35rem}
+.vcvname{margin:0;color:var(--accent);font-weight:700;font-size:clamp(.95rem,2.3dvh,1.1rem);letter-spacing:.02em}
+.vcvh h1{margin:0;font-size:clamp(1.7rem,4.6dvh,2.3rem);line-height:1.2;letter-spacing:-.02em;word-break:keep-all}
+.vcvh h1 em{font-style:normal;color:var(--accent)}
+.vcvp{flex:0 1 auto;container-type:normal;overflow:visible;gap:.55rem;width:100%;min-height:0}
+.vcvp figure{flex:1 1 0;max-width:none;padding:.45rem .45rem .5rem;border-radius:18px;display:flex;flex-direction:column;align-items:center}
+.vcvp figure:nth-child(2){translate:0 -.5rem}
+.vcvp img{width:100%;max-height:22dvh}
+.vcvp figcaption{display:flex;align-items:baseline;justify-content:center;gap:.3rem;margin-top:.35rem;font-size:.8rem;width:100%}
+.vcvp figcaption b{font-size:1.3rem;line-height:1;font-family:"Noto Serif JP","KiraRareHan",serif}
+.vcvf{gap:.45rem}
+.vcvf li{padding:.55rem .25rem;font-size:.74rem;gap:.1rem;border-radius:14px}
+.vcvf li:first-child{border-color:var(--line);background:var(--card)}
+.vcvb{margin-top:0}
+.vcover.t1 .vcvf{display:none}.vcover.t2 .vcvname{display:none}
+/* 회독 화면 색을 대문(주황)과 맞춤: 파랑·보라 대신 따뜻한 색 */
+.vmode .l5{--lc:#EAB308}.vmode .l4{--lc:#F59E0B}.vmode .l3{--lc:#D97706}.vmode .l2{--lc:#C2410C}.vmode .l1{--lc:#9A3412}
+.vcont{background:linear-gradient(135deg,var(--accent),#B45309)}
+.vcvmid{justify-content:space-evenly;gap:clamp(.8rem,2.4dvh,1.6rem)}
+.vcvf li{white-space:nowrap}
+@media (min-height:800px){.vcvp figure{padding:.6rem .6rem .65rem}.vcvp figcaption b{font-size:1.5rem}.vcvf li{padding:.75rem .25rem;font-size:.82rem}.vcvf b{font-size:.98rem}}

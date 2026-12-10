@@ -720,10 +720,12 @@ function vocabCover() {
   document.body.classList.add('vmode');
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
   app.innerHTML = `<div class="vapp vcover">
-    <div class="vcvh"><span class="vcvs" aria-hidden="true">✨</span><h1>빛나는 일본어</h1><p lang="ja">キラキラ日本語</p></div>
-    <div class="vcvl"><b>한자는 <em>그림</em>으로 외워요</b><span><strong>JLPT 단어 <span id="vcvn">9,000</span>개</strong>,<br>한자마다 연상 그림이 함께 나와요</span></div>
-    <div class="vcvp">${pics.map((c, n) => `<figure style="--r:${[-6, 0, 6][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>
-    <ul class="vcvf"><li><b>연상 그림</b>한자를 그림으로</li><li><b>누적 회독</b>50개씩 늘려 반복</li><li><b>원어민 발음</b>누르면 바로</li></ul>
+    <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
+    <div class="vcvmid">
+      <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 빛나는 일본어</p><h1>한자는 <em>그림</em>으로 외워요</h1></div>
+      <div class="vcvp">${pics.map((c, n) => { const r = K[byChar.get(c)][6][0] || ''; return `<figure style="--r:${[-4, 0, 4][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
+      <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
+    </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'));
   loadVocab(0, cnt => { const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString(); });
