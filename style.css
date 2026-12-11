@@ -674,3 +674,10 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vc1.lock{color:var(--sub);border-top-color:var(--line)}.vc1.lock .vc1n{color:var(--sub)}.vc1.lock .vc1s span{flex:none;max-width:none;padding:.6rem 1.2rem;flex-direction:row;gap:.4rem;align-items:center}.vc1.lock .vc1s b{font-size:1rem}
 .vchp{font-size:1rem}.vchp b{color:var(--accent)}.vchn{width:3rem;height:3rem;font-size:1.5rem}
 @media (max-height:620px){.vc1{gap:.4rem;padding:.8rem}.vc1s span{padding:.4rem .2rem}.vc1s b{font-size:1.1rem}}
+/* 2026-12-11: '알아요'를 초록 대신 앱 주황색으로(전체 색과 맞춤) */
+.vyes{background:var(--accent);border-color:var(--accent);color:#fff}
+.vcard[data-sw=yes]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.vsum .ok,.vpin .ok,.vch.done small{color:#B45309}
+.vgab .yes{background:var(--accent);border-color:var(--accent)}
+.vgsw i,.vgset i{background:var(--accent)}
+.vmode .ok{border-color:transparent!important;background:var(--soft)}
