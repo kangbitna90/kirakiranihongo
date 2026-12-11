@@ -642,3 +642,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 @keyframes vflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent)}}
 .vch>*{flex-shrink:0}.vch{gap:.1rem;padding:.5rem .7rem}
 .vchg{grid-auto-rows:minmax(0,84px)}
+/* 2026-12-11: '여기서 시작하기' 카드 — 진한 주황 바탕 대신 밝은 바탕 + 진한 글씨로 잘 읽히게 */
+.vcont{background:var(--card);color:var(--ink);border:2px solid var(--accent);box-shadow:0 8px 20px -14px color-mix(in srgb,var(--accent) 60%,transparent)}
+.vcont .vct{color:var(--accent);opacity:1}
+.vcont .vcm{color:var(--sub);opacity:1}
+.vcont .bar{background:var(--soft)}.vcont .bar i{background:var(--accent)}
+.vcont .vgo{background:var(--accent);color:#fff}
