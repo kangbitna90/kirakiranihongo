@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261209n'
+V = '20261212a'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -607,7 +607,7 @@ def kanji_page(ch):
             ety.append(f'<li><b lang="ja">{esc(p["c"])}</b> <span class="role">{esc(p.get("role",""))}</span>{nm}</li>')
         ety.append('</ul>')
     ety.append('<div class="etytxt">')
-    ety.append(f'<p class="exp">{flow(exp)}</p>')
+    ety.append('<p class="exp">' + ' '.join(f'<span class="sen">{flow(s)}</span>' for s in re.split(r'(?<=[.!?])\s+', str(exp).strip())) + '</p>')  # 한 문장씩 줄을 바꾼다
     if chain:
         ety.append(f'<p class="chain">{flow(chain)}</p>')
     if note:
