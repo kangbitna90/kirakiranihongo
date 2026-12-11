@@ -658,3 +658,19 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vch em{position:static;grid-column:3;grid-row:2;font-size:.7rem;padding:.05rem .55rem;justify-self:end}
 .vch.on::after{position:static;grid-column:3;grid-row:3;justify-self:end;font-size:.7rem;padding:.05rem .55rem}
 .vch.lock span{color:var(--sub);font-weight:500}
+/* 2026-12-11b: 장 고르기 — 한 화면에 장 하나만 크게 */
+.vchg{display:flex;grid-template-columns:none;grid-auto-rows:auto}
+.vc1{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,2dvh,1.1rem);background:var(--card);border:1px solid var(--line);border-top:6px solid var(--lc);border-radius:22px;padding:1.2rem 1.1rem;text-decoration:none;color:var(--ink);text-align:center;font:inherit;width:100%;box-shadow:0 10px 26px -18px #0005;cursor:pointer}
+.vc1.on{border-color:var(--lc);border-width:2px;border-top-width:6px}
+.vc1on{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.78rem;font-weight:700;color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);border-radius:999px;padding:.1rem .7rem}
+.vc1t{margin:0;font-size:.95rem;font-weight:700;color:var(--lc)}.vc1t em{font-style:normal;color:#fff;background:var(--lc);border-radius:999px;padding:.05rem .6rem;font-size:.85rem}
+.vc1n{font-size:clamp(3.2rem,11dvh,5rem);line-height:1;letter-spacing:-.03em}
+.vc1r{margin:0;font-size:clamp(1.1rem,2.8dvh,1.35rem);font-weight:700}.vc1r span{color:var(--sub);font-weight:500;font-size:.85em}
+.vc1s{display:flex;gap:.5rem;justify-content:center;width:100%;margin-top:.4rem}
+.vc1s span{flex:1;max-width:8rem;display:flex;flex-direction:column;gap:.1rem;background:var(--bg);border-radius:14px;padding:.6rem .3rem;font-size:.8rem;color:var(--sub)}
+.vc1s b{font-size:1.35rem;color:var(--ink)}
+.vc1 .bar{width:min(100%,20rem);height:8px}
+.vc1go{margin-top:.4rem;width:min(100%,20rem);padding:.9rem;font-size:1.05rem;text-align:center}
+.vc1.lock{color:var(--sub);border-top-color:var(--line)}.vc1.lock .vc1n{color:var(--sub)}.vc1.lock .vc1s span{flex:none;max-width:none;padding:.6rem 1.2rem;flex-direction:row;gap:.4rem;align-items:center}.vc1.lock .vc1s b{font-size:1rem}
+.vchp{font-size:1rem}.vchp b{color:var(--accent)}.vchn{width:3rem;height:3rem;font-size:1.5rem}
+@media (max-height:620px){.vc1{gap:.4rem;padding:.8rem}.vc1s span{padding:.4rem .2rem}.vc1s b{font-size:1.1rem}}

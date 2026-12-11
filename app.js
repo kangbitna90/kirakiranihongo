@@ -685,31 +685,33 @@ function vocabChapters(l) {
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>N${l} 장 고르기</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
       <div class="vchg" id="vchg"></div>
-      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 쪽">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 쪽">›</button></div>` : ''}
+      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
     const g = document.getElementById('vchg');
+    // 한 화면에 장 하나만 크게 보여 주고, ‹ › 나 옆으로 밀어서 다음 장으로 넘긴다(사용자 요청 2026-12-11)
     const tile = i => {
-      const e = vplay(ch, i, o);
-      if (!e) return `<button class="vch lock" type="button"><b>${i + 1}장</b>${vreview(ch, i) ? '<em>전체 복습</em>' : ''}<span>${vrange(ch[i])}</span><small>🔒 정식 버전</small><i class="bar"><i style="width:0"></i></i></button>`;
+      const e = vplay(ch, i, o), rv = vreview(ch, i), cnt = ch[i][1] - ch[i][0];
+      const head = `<p class="vc1t">N${l}${rv ? ' · <em>전체 복습</em>' : ''}</p><b class="vc1n">${i + 1}장</b><p class="vc1r">${vrange(ch[i])} <span>· 단어 ${cnt.toLocaleString()}개</span></p>`;
+      if (!e) return `<button class="vc1 lock" type="button">${head}<div class="vc1s"><span><b>🔒</b>정식 버전에서 열려요</span></div><span class="btn vc1go">잠금 해제 보기</span></button>`;
       const c = vchPeek(l, i), n = e - ch[i][0], p = c.s.length / n, part = e < ch[i][1];
-      return `<a class="vch${i === cur ? ' on' : ''}${c.d ? ' done' : ''}" href="#/vocab/n${l}/${i + 1}"><b>${i + 1}장</b>${vreview(ch, i) ? '<em>전체 복습</em>' : ''}<span>${vrange(ch[i])}</span>
-        <small>${part ? `무료 ${n}개 · ` : ''}${c.d ? `${c.d}회독 마침` : '아직 안 함'}${c.s.length ? ` · ${c.d + 1}회독 ${Math.round(p * 100)}%` : ''}</small><i class="bar"><i style="width:${Math.max(c.s.length ? 4 : 0, p * 100)}%"></i></i></a>`;
+      return `<a class="vc1${i === cur ? ' on' : ''}" href="#/vocab/n${l}/${i + 1}">${i === cur ? '<i class="vc1on">이어서</i>' : ''}${head}
+        <div class="vc1s"><span><b>${c.d}</b>마친 회독</span><span><b>${Math.round(p * 100)}%</b>${c.d + 1}회독 진행</span>${part ? `<span><b>${n}</b>무료 단어</span>` : ''}</div>
+        <i class="bar"><i style="width:${Math.max(c.s.length ? 3 : 0, p * 100)}%"></i></i>
+        <span class="btn main vc1go">${c.s.length ? `${c.d + 1}회독 이어서 하기` : `${c.d + 1}회독 시작하기`}</span></a>`;
     };
-    let pg = 0, per = 6;
+    let pg = 0;
     const show = n => {
-      const pages = Math.ceil(ch.length / per); pg = Math.max(0, Math.min(pages - 1, n));
-      g.innerHTML = ch.slice(pg * per, pg * per + per).map((_, k) => tile(pg * per + k)).join('');
-      const pi = document.getElementById('vchpi'); if (pi) pi.textContent = `${pg + 1} / ${pages}쪽 · ${ch.length}장`;
-      const a = document.getElementById('vchprev'), b = document.getElementById('vchnext'); if (a) { a.disabled = !pg; b.disabled = pg >= pages - 1; }
+      pg = Math.max(0, Math.min(ch.length - 1, n));
+      g.innerHTML = tile(pg);
+      const pi = document.getElementById('vchpi'); if (pi) pi.innerHTML = `<b>${pg + 1}장</b> / ${ch.length}장`;
+      const a = document.getElementById('vchprev'), b = document.getElementById('vchnext'); if (a) { a.disabled = !pg; b.disabled = pg >= ch.length - 1; }
     };
-    // 화면 높이에 맞춰 한 쪽에 몇 장을 놓을지 정한다(두 줄씩)
-    const fit = () => { const h = g.clientHeight; per = Math.max(3, Math.min(12, Math.floor((h + 8) / 76))); show(cur >= 0 ? Math.floor(cur / per) : pg); };
-    fit();
+    show(cur >= 0 ? cur : 0);
     const a = document.getElementById('vchprev'); if (a) { a.onclick = () => show(pg - 1); document.getElementById('vchnext').onclick = () => show(pg + 1); }
     let x0 = null, sw = false; // 옆으로 밀면 쪽 넘기기(밀고 난 뒤의 click 은 장을 열지 않는다)
     g.addEventListener('pointerdown', e => { x0 = e.clientX; sw = false; });
     g.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) { sw = true; show(pg + (e.clientX < x0 ? 1 : -1)); } x0 = null; });
-    g.addEventListener('click', e => { if (sw) { e.preventDefault(); sw = false; return; } if (e.target.closest('.vch.lock')) { const f = app.querySelector('.vchs .vfree'); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } } }, true);
+    g.addEventListener('click', e => { if (sw) { e.preventDefault(); sw = false; return; } if (e.target.closest('.vc1.lock')) { const f = app.querySelector('.vchs .vfree'); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } } }, true);
     vkeys = e => { if (e.key === 'ArrowRight') show(pg + 1); else if (e.key === 'ArrowLeft') show(pg - 1); };
   });
 }
