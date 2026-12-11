@@ -496,3 +496,181 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 @media (max-height:720px){.vfex,.vex .ja{font-size:clamp(1rem,calc((190cqw - 6rem) / var(--m,20)),1.2rem)}.vex .kor{font-size:.92rem}}
 @media (max-height:640px){.vex .kor{font-size:.85rem}}
 @media (max-height:600px){.vpk img{height:6dvh;max-width:6dvh}.vsec{gap:.15rem}.vbk{gap:.3rem}}
+/* 2026-12-10: 글자를 누르면 소리, 뜻 보기는 아래 가운데 버튼(토글), 🔊 는 소리 켜기/끄기. 한글 뜻은 단어 바로 밑에 */
+.vfront{cursor:default}
+.vsayw{display:flex;flex-direction:column;align-items:center;width:100%;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vsayw:active .vword{opacity:.6}
+.vfront .vmean{display:block;margin-top:.1rem;font-weight:700;line-height:1.3}
+.vcard:not(.open) .vfront .vmean,.nomean .vfront .vmean{display:none}
+.vsec:not(:has(.vex)),.noex .vsec{display:none}
+.vflip{margin-top:.8rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.45rem 1.2rem;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.vcard.open .vflip{display:none}
+.vfex,.vex .ja{cursor:pointer}.vfex:active,.vex .ja:active{opacity:.6}
+.vsnd{border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:1rem;padding:.15rem .45rem;line-height:1.4;cursor:pointer}
+.vsnd.off{opacity:.55}
+.noex.nopic .vbk{display:none}.noex.nopic .vcard.open .vfront{flex:1}
+/* 2026-12-10: 연상 그림 크기는 vfitPics() 가 카드에 꽉 차게 정한다(--pk). 연상 문장은 늘 상자 안에 */
+#vcard .vpk{flex:0 0 auto;max-width:none;padding:.25rem}
+#vcard .vpk img{width:var(--pk,5rem);height:var(--pk,5rem);max-width:none;max-height:none}
+#vcard .vpk span{max-width:var(--pk,5rem)}
+#vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
+#vcard .vpics,#vcard .vsec{flex-shrink:0}
+#vcard.open .vbk{justify-content:space-evenly;overflow:hidden}
+/* 2026-12-10: 앱 대문(#/vocab/start)과 공부법(#/vocab/guide). 둘 다 휴대폰 한 화면, 스크롤 없음 */
+.vcover{justify-content:space-between;align-items:center;text-align:center;padding-top:max(1.2rem,env(safe-area-inset-top));background:radial-gradient(120% 60% at 50% 0%,var(--soft),transparent 70%)}
+.vcvh{display:flex;flex-direction:column;align-items:center;gap:.1rem;margin-top:clamp(.5rem,5dvh,3rem)}
+.vcvs{font-size:clamp(2rem,6dvh,3rem);line-height:1}
+.vcvh h1{margin:.2rem 0 0;font-size:clamp(1.9rem,5.4dvh,2.6rem);line-height:1.1;letter-spacing:-.02em}
+.vcvh p{margin:0;color:var(--accent);font-weight:700;font-size:clamp(.9rem,2.3dvh,1.1rem)}
+.vcvp{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(.4rem,3vw,1rem);width:100%}
+.vcvp figure{margin:0;flex:0 1 28%;max-width:min(28vw,22dvh);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.4rem .4rem .3rem;box-shadow:0 8px 20px -12px #0004;rotate:var(--r)}
+.vcvp figure:nth-child(2){translate:0 -.6rem}
+.vcvp img,.vgpics img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.vcvp figcaption,.vgpics figcaption{font-size:.75rem;color:var(--sub);margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcvp figcaption b,.vgpics figcaption b{color:var(--ink);font-size:.95rem}
+.vcvl{margin:0;font-size:clamp(.95rem,2.4dvh,1.1rem);color:var(--sub);line-height:1.5}
+.vcvl b{display:block;color:var(--ink);font-size:clamp(1.15rem,3dvh,1.4rem);margin-bottom:.15rem}
+.vcvb{display:grid;gap:.5rem;width:100%;padding-bottom:.3rem}
+.vcvb .btn,.vguide .vbtns .btn{padding:.9rem;font-size:1.05rem;text-align:center;text-decoration:none}
+.btn.main{font-weight:700}
+.vguide .vgbody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(.5rem,2dvh,1.1rem);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(.8rem,3dvh,1.5rem) 1.1rem;touch-action:pan-y}
+.vgn{margin:0;font-size:.8rem;font-weight:700;color:var(--accent)}
+.vgbody h2{margin:0;font-size:clamp(1.35rem,3.6dvh,1.75rem);line-height:1.2}
+.vgpic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;max-height:16rem}
+.vgbody ol{margin:0;padding-left:1.25rem;display:grid;gap:.45rem;font-size:clamp(.92rem,2.3dvh,1.05rem);line-height:1.5}
+.vgbody ol li::marker{color:var(--accent);font-weight:700}
+.vgdots{display:flex;justify-content:center;gap:.45rem}
+.vgdots i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line);cursor:pointer}.vgdots i.on{background:var(--accent);width:1.4rem;border-radius:999px}
+.vguide .vbtns .btn:disabled{opacity:.4}
+.vgflow{display:flex;align-items:center;gap:.35rem;font-size:.85rem;text-align:center}
+.vgflow span{background:var(--soft);border-radius:12px;padding:.6rem .5rem;line-height:1.35;color:var(--sub)}.vgflow b{color:var(--ink);font-size:1rem}
+.vgflow i{font-style:normal;color:var(--accent);font-weight:700}
+.vgcard{width:min(15rem,100%);display:flex;flex-direction:column;align-items:center;gap:.45rem;border:1.5px solid var(--line);border-radius:14px;padding:.8rem;background:var(--bg)}
+.vgw{font-size:clamp(2.2rem,8dvh,3.4rem);font-weight:600;line-height:1.1}
+.vgf{border:1.5px solid var(--line);border-radius:999px;padding:.2rem .8rem;font-size:.8rem;font-weight:700;background:var(--card)}
+.vgab{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;width:100%}.vgab span{border-radius:9px;padding:.35rem;font-size:.8rem;font-weight:700;text-align:center;border:1px solid var(--line)}
+.vgab .no{color:#dc2626;background:var(--card)}.vgab .yes{background:#10b981;border-color:#10b981;color:#fff}
+.vgs{font-size:.85rem;color:var(--sub);text-align:center}.vgspk{font-size:.8rem;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:.15rem .5rem;background:var(--card)}
+.vgpics{display:flex;gap:.6rem;justify-content:center;width:100%}.vgpics figure{margin:0;flex:0 1 40%;max-width:min(40%,20dvh);border:2px solid var(--line);border-radius:12px;padding:.3rem;background:var(--bg)}.vgpics figure:first-child{border-color:var(--accent)}
+.vgsw{display:grid;gap:.4rem;width:min(15rem,100%)}
+.vgsw span{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .7rem;font-size:.88rem;font-weight:700}
+.vgsw i{width:2.2rem;height:1.25rem;border-radius:999px;background:#10b981;position:relative}.vgsw i::after{content:"";position:absolute;right:.15rem;top:.15rem;width:.95rem;height:.95rem;border-radius:50%;background:#fff}
+@media (max-height:620px){.vgw{font-size:1.8rem}.vgcard{padding:.5rem;gap:.3rem}.vgpics figure{max-width:15dvh}.vgflow{font-size:.75rem}.vgflow span{padding:.4rem}.vgsw{gap:.25rem}.vgsw span{padding:.2rem .6rem;font-size:.8rem}.vgbody ol{gap:.25rem}.vcvp figure{max-width:18dvh}}
+/* 2026-12-10b: 대문 다시(중요 문장을 위로), 공부법 새 그림, 장 목록 */
+.vcover{justify-content:flex-start;gap:clamp(.6rem,2.2dvh,1.2rem)}
+.vcvh{margin-top:clamp(.3rem,3dvh,2rem)}
+.vcvl{display:flex;flex-direction:column;gap:.35rem;color:var(--sub);font-size:clamp(.9rem,2.2dvh,1.05rem);line-height:1.45}
+.vcvl b{margin:0;font-size:clamp(1.35rem,3.8dvh,1.9rem);line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+.vcvf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%}
+.vcvf li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.45rem .2rem;font-size:.72rem;color:var(--sub);display:flex;flex-direction:column;line-height:1.3}
+.vcvf b{font-size:.88rem;color:var(--accent)}
+.vcvp{flex:1}
+.vcvb{margin-top:auto}
+.vgch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;width:100%}
+.vgch span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:10px;padding:.35rem .2rem;font-size:.75rem;color:var(--sub);line-height:1.3}
+.vgch b{color:var(--ink);font-size:.9rem}.vgch .dots{background:none;justify-content:center;font-size:1.2rem}
+.vgch .rv{background:var(--accent);color:#fff}.vgch .rv b{color:#fff}
+.vgset{display:grid;gap:.3rem;width:min(16rem,100%);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.6rem}
+.vgsh{margin:0 0 .15rem;display:flex;align-items:center;gap:.35rem;font-weight:700;font-size:.85rem}.vggear{display:inline-flex;color:var(--accent)}.vggear svg{width:18px;height:18px}
+.vgset span{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.32rem .7rem;font-size:.85rem;font-weight:700}
+.vgset i{width:2.1rem;height:1.2rem;border-radius:999px;background:#10b981;position:relative}.vgset i::after{content:"";position:absolute;right:.15rem;top:.15rem;width:.9rem;height:.9rem;border-radius:50%;background:#fff}
+.vgset i.off{background:var(--line)}.vgset i.off::after{right:auto;left:.15rem}
+.vchs{gap:.6rem}
+.vchg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,76px);align-content:start;gap:8px;touch-action:pan-y}
+.vch{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.05rem;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:14px;padding:.45rem .7rem;text-decoration:none;color:var(--ink);min-width:0}
+.vch b{font-size:1.05rem}.vch span{font-size:.8rem;color:var(--sub)}.vch small{font-size:.68rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vch em{position:absolute;top:.4rem;right:.5rem;font-style:normal;font-size:.62rem;font-weight:700;color:#fff;background:var(--lc);border-radius:999px;padding:0 .45rem}
+.vch .bar{width:100%;margin-top:.25rem}
+.vch.done small{color:#059669;font-weight:700}
+.vch.on{box-shadow:0 0 0 2px var(--lc)}.vch.on::after{content:"이어서";position:absolute;right:.5rem;bottom:.45rem;font-size:.62rem;font-weight:700;color:var(--lc)}
+.vchp{display:flex;align-items:center;justify-content:center;gap:1rem;font-size:.85rem;color:var(--sub)}
+.vchn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.3rem;cursor:pointer}.vchn:disabled{opacity:.35}
+.vchs .vfree{margin:0;font-size:.78rem}
+.vendb{display:grid;gap:.45rem}
+.vcover{overflow:hidden}.vcover.t1 .vcvf{display:none}.vcover.t2 .vcvl>span{display:none}
+.vcvp{min-height:0;overflow:hidden}.vcvp figure{max-width:min(28vw,18dvh)}
+.vhome{overflow:hidden}.vhome.t1 .vnote{display:none}.vhome.t2 .vstat{display:none}
+.vguide .vgbody{overflow:hidden}.vgbody.t1 .vgpic{display:none}
+.vgset{gap:.22rem;padding:.45rem}.vgset span{padding:.22rem .6rem;font-size:.8rem}
+.vlvm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vguide .vgbody{justify-content:flex-start}.vgpic{max-height:none}
+.vcvp{container-type:size}.vcvp figure{max-width:min(28vw,calc(100cqh - 2.4rem))}
+.vgpic{overflow:hidden}
+/* 2026-12-10c: 공부법 — 제목·그림·설명을 한 덩어리로 가운데에, 설명은 여유 있게 */
+.vguide .vgbody{justify-content:flex-start;gap:clamp(.9rem,3dvh,1.8rem);padding:clamp(1rem,3dvh,1.6rem) 1.2rem}
+.vguide .vgbody>:first-child{margin-top:auto}.vguide .vgbody>:last-child{margin-bottom:auto}
+.vgbody .vgn{margin-bottom:calc(-1 * clamp(.5rem,2dvh,1.2rem))}
+.vgpic{flex:0 0 auto}
+.vgbody ol{gap:clamp(.6rem,1.8dvh,1rem);font-size:clamp(.98rem,2.4dvh,1.1rem);line-height:1.65;padding-left:1.4rem}
+/* 2026-12-10d: 대문 — 그림으로 외운다는 점을 강조 */
+.vcvl b em{font-style:normal;color:var(--accent)}
+.vcvp figure{flex-basis:30%;max-width:min(30vw,calc(100cqh - 2.4rem))}
+
+.vcvl>span{word-break:keep-all;white-space:nowrap;font-size:clamp(.85rem,min(2.2dvh,4.3vw),1.05rem)}
+.vcvl>span strong{color:var(--ink);font-size:1.18em;font-weight:800}
+/* 2026-12-11: 대문 다시 — 위: 단어 수 배지, 가운데: 앱 이름·핵심 문장·그림·특징(한 덩어리), 아래: 버튼 */
+.vcover{justify-content:flex-start;gap:0;padding-bottom:max(.6rem,env(safe-area-inset-bottom))}
+.vcvbadge{margin:clamp(.4rem,2dvh,1.2rem) 0 0;align-self:center;background:var(--accent);color:#fff;border-radius:999px;padding:.4rem 1.1rem;font-size:clamp(.95rem,2.4dvh,1.1rem);font-weight:700;letter-spacing:-.01em;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+.vcvbadge b{font-size:1.2em;font-weight:800}
+.vcvmid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1rem,3.2dvh,2rem);padding:clamp(.6rem,2dvh,1.2rem) 0}
+.vcvh{margin:0;gap:.35rem}
+.vcvname{margin:0;color:var(--accent);font-weight:700;font-size:clamp(.95rem,2.3dvh,1.1rem);letter-spacing:.02em}
+.vcvh h1{margin:0;font-size:clamp(1.7rem,4.6dvh,2.3rem);line-height:1.2;letter-spacing:-.02em;word-break:keep-all}
+.vcvh h1 em{font-style:normal;color:var(--accent)}
+.vcvp{flex:0 1 auto;container-type:normal;overflow:visible;gap:.55rem;width:100%;min-height:0}
+.vcvp figure{flex:1 1 0;max-width:none;padding:.45rem .45rem .5rem;border-radius:18px;display:flex;flex-direction:column;align-items:center}
+.vcvp figure:nth-child(2){translate:0 -.5rem}
+.vcvp img{width:100%;max-height:22dvh}
+.vcvp figcaption{display:flex;align-items:baseline;justify-content:center;gap:.3rem;margin-top:.35rem;font-size:.8rem;width:100%}
+.vcvp figcaption b{font-size:1.3rem;line-height:1;font-family:"Noto Serif JP","KiraRareHan",serif}
+.vcvf{gap:.45rem}
+.vcvf li{padding:.55rem .25rem;font-size:.74rem;gap:.1rem;border-radius:14px}
+.vcvf li:first-child{border-color:var(--line);background:var(--card)}
+.vcvb{margin-top:0}
+.vcover.t1 .vcvf{display:none}.vcover.t2 .vcvname{display:none}
+/* 회독 화면 색을 대문(주황)과 맞춤: 파랑·보라 대신 따뜻한 색 */
+.vmode .l5{--lc:#EAB308}.vmode .l4{--lc:#F59E0B}.vmode .l3{--lc:#D97706}.vmode .l2{--lc:#C2410C}.vmode .l1{--lc:#9A3412}
+.vcont{background:linear-gradient(135deg,var(--accent),#B45309)}
+.vcvmid{justify-content:space-evenly;gap:clamp(.8rem,2.4dvh,1.6rem)}
+.vcvf li{white-space:nowrap}
+@media (min-height:800px){.vcvp figure{padding:.6rem .6rem .65rem}.vcvp figcaption b{font-size:1.5rem}.vcvf li{padding:.75rem .25rem;font-size:.82rem}.vcvf b{font-size:.98rem}}
+/* 장 목록: 무료 체험도 정식과 같은 장 목록. 잠긴 장은 같은 모양에 자물쇠만, '이어서'는 오른쪽 위 */
+button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
+.vch.lock small{color:var(--sub)}.vch.lock b{color:var(--sub)}
+.vch.on::after{top:.45rem;bottom:auto;background:color-mix(in srgb,var(--lc) 14%,transparent);border-radius:999px;padding:0 .45rem;line-height:1.5}
+.vfree.flash{animation:vflash .9s}
+@keyframes vflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent)}}
+.vch>*{flex-shrink:0}.vch{gap:.1rem;padding:.5rem .7rem}
+.vchg{grid-auto-rows:minmax(0,84px)}
+/* 2026-12-11: '여기서 시작하기' 카드 — 진한 주황 바탕 대신 밝은 바탕 + 진한 글씨로 잘 읽히게 */
+.vcont{background:var(--card);color:var(--ink);border:2px solid var(--accent);box-shadow:0 8px 20px -14px color-mix(in srgb,var(--accent) 60%,transparent)}
+.vcont .vct{color:var(--accent);opacity:1}
+.vcont .vcm{color:var(--sub);opacity:1}
+.vcont .bar{background:var(--soft)}.vcont .bar i{background:var(--accent)}
+.vcont .vgo{background:var(--accent);color:#fff}
+/* 2026-12-11: 장 목록을 한 줄에 한 장씩(크게) */
+.vchg{grid-template-columns:minmax(0,1fr);grid-auto-rows:68px;gap:8px}
+.vch{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;grid-template-rows:1fr auto auto 1fr;column-gap:.7rem;row-gap:.1rem;align-items:center;padding:.4rem .9rem}
+.vch b{grid-column:1;grid-row:1/-1;font-size:1.3rem}
+.vch span{grid-column:2;grid-row:2;font-size:.98rem;color:var(--ink);font-weight:600}
+.vch small{grid-column:2;grid-row:3;font-size:.78rem}
+.vch .bar{grid-column:2/4;grid-row:4;align-self:start;margin-top:.25rem}
+.vch em{position:static;grid-column:3;grid-row:2;font-size:.7rem;padding:.05rem .55rem;justify-self:end}
+.vch.on::after{position:static;grid-column:3;grid-row:3;justify-self:end;font-size:.7rem;padding:.05rem .55rem}
+.vch.lock span{color:var(--sub);font-weight:500}
+/* 2026-12-11b: 장 고르기 — 한 화면에 장 하나만 크게 */
+.vchg{display:flex;grid-template-columns:none;grid-auto-rows:auto}
+.vc1{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,2dvh,1.1rem);background:var(--card);border:1px solid var(--line);border-top:6px solid var(--lc);border-radius:22px;padding:1.2rem 1.1rem;text-decoration:none;color:var(--ink);text-align:center;font:inherit;width:100%;box-shadow:0 10px 26px -18px #0005;cursor:pointer}
+.vc1.on{border-color:var(--lc);border-width:2px;border-top-width:6px}
+.vc1on{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.78rem;font-weight:700;color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);border-radius:999px;padding:.1rem .7rem}
+.vc1t{margin:0;font-size:.95rem;font-weight:700;color:var(--lc)}.vc1t em{font-style:normal;color:#fff;background:var(--lc);border-radius:999px;padding:.05rem .6rem;font-size:.85rem}
+.vc1n{font-size:clamp(3.2rem,11dvh,5rem);line-height:1;letter-spacing:-.03em}
+.vc1r{margin:0;font-size:clamp(1.1rem,2.8dvh,1.35rem);font-weight:700}.vc1r span{color:var(--sub);font-weight:500;font-size:.85em}
+.vc1s{display:flex;gap:.5rem;justify-content:center;width:100%;margin-top:.4rem}
+.vc1s span{flex:1;max-width:8rem;display:flex;flex-direction:column;gap:.1rem;background:var(--bg);border-radius:14px;padding:.6rem .3rem;font-size:.8rem;color:var(--sub)}
+.vc1s b{font-size:1.35rem;color:var(--ink)}
+.vc1 .bar{width:min(100%,20rem);height:8px}
+.vc1go{margin-top:.4rem;width:min(100%,20rem);padding:.9rem;font-size:1.05rem;text-align:center}
+.vc1.lock{color:var(--sub);border-top-color:var(--line)}.vc1.lock .vc1n{color:var(--sub)}.vc1.lock .vc1s span{flex:none;max-width:none;padding:.6rem 1.2rem;flex-direction:row;gap:.4rem;align-items:center}.vc1.lock .vc1s b{font-size:1rem}
+.vchp{font-size:1rem}.vchp b{color:var(--accent)}.vchn{width:3rem;height:3rem;font-size:1.5rem}
+@media (max-height:620px){.vc1{gap:.4rem;padding:.8rem}.vc1s span{padding:.4rem .2rem}.vc1s b{font-size:1.1rem}}
