@@ -648,3 +648,13 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcont .vcm{color:var(--sub);opacity:1}
 .vcont .bar{background:var(--soft)}.vcont .bar i{background:var(--accent)}
 .vcont .vgo{background:var(--accent);color:#fff}
+/* 2026-12-11: 장 목록을 한 줄에 한 장씩(크게) */
+.vchg{grid-template-columns:minmax(0,1fr);grid-auto-rows:68px;gap:8px}
+.vch{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;grid-template-rows:1fr auto auto 1fr;column-gap:.7rem;row-gap:.1rem;align-items:center;padding:.4rem .9rem}
+.vch b{grid-column:1;grid-row:1/-1;font-size:1.3rem}
+.vch span{grid-column:2;grid-row:2;font-size:.98rem;color:var(--ink);font-weight:600}
+.vch small{grid-column:2;grid-row:3;font-size:.78rem}
+.vch .bar{grid-column:2/4;grid-row:4;align-self:start;margin-top:.25rem}
+.vch em{position:static;grid-column:3;grid-row:2;font-size:.7rem;padding:.05rem .55rem;justify-self:end}
+.vch.on::after{position:static;grid-column:3;grid-row:3;justify-self:end;font-size:.7rem;padding:.05rem .55rem}
+.vch.lock span{color:var(--sub);font-weight:500}

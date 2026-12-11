@@ -703,7 +703,7 @@ function vocabChapters(l) {
       const a = document.getElementById('vchprev'), b = document.getElementById('vchnext'); if (a) { a.disabled = !pg; b.disabled = pg >= pages - 1; }
     };
     // 화면 높이에 맞춰 한 쪽에 몇 장을 놓을지 정한다(두 줄씩)
-    const fit = () => { const h = g.clientHeight; per = Math.max(4, Math.min(20, 2 * Math.floor((h + 8) / 92))); show(cur >= 0 ? Math.floor(cur / per) : pg); };
+    const fit = () => { const h = g.clientHeight; per = Math.max(3, Math.min(12, Math.floor((h + 8) / 76))); show(cur >= 0 ? Math.floor(cur / per) : pg); };
     fit();
     const a = document.getElementById('vchprev'); if (a) { a.onclick = () => show(pg - 1); document.getElementById('vchnext').onclick = () => show(pg + 1); }
     let x0 = null, sw = false; // 옆으로 밀면 쪽 넘기기(밀고 난 뒤의 click 은 장을 열지 않는다)
