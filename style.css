@@ -674,3 +674,37 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vc1.lock{color:var(--sub);border-top-color:var(--line)}.vc1.lock .vc1n{color:var(--sub)}.vc1.lock .vc1s span{flex:none;max-width:none;padding:.6rem 1.2rem;flex-direction:row;gap:.4rem;align-items:center}.vc1.lock .vc1s b{font-size:1rem}
 .vchp{font-size:1rem}.vchp b{color:var(--accent)}.vchn{width:3rem;height:3rem;font-size:1.5rem}
 @media (max-height:620px){.vc1{gap:.4rem;padding:.8rem}.vc1s span{padding:.4rem .2rem}.vc1s b{font-size:1.1rem}}
+/* 2026-12-11d: 대문 — 카드~특징 사이 빈 곳을 없애고 한 덩어리로. 급수별 단어 수 띠를 넣고, 남는 여백은 위아래로만 */
+.vcover{padding-left:.7rem;padding-right:.7rem;padding-top:max(.9rem,env(safe-area-inset-top));padding-bottom:max(.7rem,env(safe-area-inset-bottom));background:radial-gradient(120% 55% at 50% 0%,var(--soft),transparent 68%),radial-gradient(90% 40% at 50% 100%,var(--soft),transparent 72%)}
+.vcvbadge{margin:0;padding:.36rem 1.05rem;font-size:clamp(.92rem,2.2dvh,1.05rem)}
+.vcvmid{justify-content:center;gap:clamp(1rem,2.6dvh,1.4rem);padding:0}
+.vcvmid{min-height:max-content}
+.vcvmid>*{flex-shrink:0}
+.vcvh{gap:.3rem}
+.vcvh h1{font-size:clamp(1.75rem,4.6dvh,2.45rem)}
+.vcvp{gap:.5rem}
+.vcvls{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vcvls li{display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.42rem .1rem;line-height:1.1;min-width:0}
+.vcvls li+li{border-left:1px solid var(--line)}
+.vcvls b{font-size:.7rem;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.vcvls span{font-size:.8rem;font-weight:700;color:var(--ink)}
+/* 화면이 모자라면 덜 중요한 것부터: 급수 띠 → 특징 칩 → 앱 이름 */
+.vcover.t1 .vcvf{display:grid}
+.vcover.t1 .vcvname,.vcover.t2 .vcvname{display:block}
+.vcover.t1 .vcvls{display:none}
+.vcover.t2 .vcvf{display:none}
+.vcover.t3 .vcvname{display:none}
+/* 화면이 길면(아이폰 14 Pro 등) 같은 비율로 조금씩 키워 위아래 빈 곳을 줄인다 */
+@media (min-height:760px){
+  .vcvmid{gap:clamp(1.05rem,2.6dvh,1.4rem)}
+  .vcvbadge{font-size:clamp(1.05rem,2.3dvh,1.25rem);padding:.5rem 1.3rem}
+  .vcvname{font-size:clamp(1.05rem,2.2dvh,1.2rem)}
+  .vcvls li{padding:.62rem .1rem;gap:.1rem}
+  .vcvls b{font-size:.8rem}.vcvls span{font-size:1rem}
+  .vcvf li{padding:.9rem .25rem;font-size:.9rem}
+  .vcvf b{font-size:1.05rem}
+  .vcvb .btn{padding:1.1rem;font-size:1.15rem}
+  .vcvp figure{padding:.85rem .8rem .95rem;border-radius:20px}
+  .vcvp figcaption b{font-size:1.7rem}
+  .vcvp figcaption{font-size:.9rem;margin-top:.5rem}
+}
