@@ -45,8 +45,24 @@ def jlpt_lists():
     return by_pair, by_surf
 
 
+def excluded():
+    """중복 카드로 빼 둔 (표기, 읽기). tools/vocab_extra/exclude.txt (한 줄에 표기·읽기·급수)."""
+    path = f'{ROOT}/tools/vocab_extra/exclude.txt'
+    out = set()
+    if not os.path.exists(path):
+        return out
+    for ln in open(path, encoding='utf-8'):
+        if ln.startswith('#') or not ln.strip():
+            continue
+        c = ln.rstrip('\n').split('\t')
+        if len(c) >= 2:
+            out.add((c[0], c[1]))
+    return out
+
+
 def main():
     K, D = load()
+    EX = excluded()
     lv = {r[0]: r[1] for r in K}
     order = {r[0]: i for i, r in enumerate(K)}
     D.sort(key=lambda d: order.get(d['c'], 1e9))  # 상용한자 순서대로 모아, 쉬운 단어가 앞에 오게
@@ -57,7 +73,7 @@ def main():
             surf = ''.join(t for t, _ in x['w'])
             read = ''.join(r or t for t, r in x['w'])
             key = surf + '|' + read
-            if key in words:
+            if key in words or (surf, read) in EX:
                 continue
             ks = [c for c in surf if c in lv]
             if not ks:
@@ -71,7 +87,7 @@ def main():
             continue
         for row in json.load(open(path, encoding='utf-8')):
             key = row[0] + '|' + row[1]
-            if key in words:
+            if key in words or (row[0], row[1]) in EX:
                 continue
             if len(row) != 7 or not all(row[:3]) or not row[4] or not row[5]:
                 raise SystemExit(f'보강 단어 행이 잘못되었습니다: N{l} {row[:3]}')
