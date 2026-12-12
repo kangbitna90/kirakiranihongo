@@ -850,7 +850,7 @@ const KMN = new Map(`あ|칼이 실뭉치에 콕 꽂혀서 "아!"
 ワ|와인잔, "와"
 ヲ|~을/를에만 쓰는 글자, "오"
 ン|눈썹을 치켜올리며 "응?"`.split('\n').map(x => x.split('|')));
-const KPIC = new Set([...'']);
+const KPIC = new Set(KMN.keys()); // 92자 모두 그림 있음 (tools/kana_pics 로 만듦)
 const kata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 const hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
