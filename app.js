@@ -923,6 +923,78 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   menu();
 }
 
+
+// 쓰기 연습 (#/vocab/hira/write/3): 손가락으로 한 획씩 따라 쓴다. 획마다 KanjiVG 획과 비교해 맞으면 진하게 남기고, 틀리면 다시(두 번 틀리면 그 획을 그려 보여 줌)
+// 가이드(흐린 글자) 끄면 보지 않고 쓰기. localStorage 'kwguide' = '0' 이면 끔
+function kanaWrite(l, i = 0) {
+  document.body.classList.add('vmode');
+  const rows = KROWS[l]; i = Math.max(0, Math.min(rows.length - 1, i));
+  const w = rows[i], guide = localStorage.getItem('kwguide') !== '0';
+  app.innerHTML = `<div class="vapp kwrite l${l}${guide ? '' : ' noguide'}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} 쓰기</b><span class="sp"></span><button class="vhomeb" id="kwg">${guide ? '가이드 끄기' : '가이드 켜기'}</button></div>
+    <div class="kwhead"><button class="kwsay" id="kwsay" aria-label="발음 듣기"><b>${w[2]}</b><span>${w[1]}</span> 🔊</button><span class="kwst" id="kwst"></span></div>
+    <div class="kwpad" id="kwpad"><p class="note">불러오는 중…</p></div>
+    <p class="kwmsg" id="kwmsg">${guide ? '번호가 있는 곳에서 시작해 화살표 방향으로 따라 써 보세요' : '보지 않고 써 보세요. 막히면 가이드를 켜요'}</p>
+    <div class="kwnav"><a class="btn" href="${vhref(l)}/write/${i}" ${i ? '' : 'aria-disabled="true"'}>‹ 이전</a><button class="btn" id="kwre">다시 쓰기</button><a class="btn main" href="${vhref(l)}/write/${i + 2 > rows.length ? 1 : i + 2}">다음 ›</a></div></div>`;
+  document.getElementById('kwg').onclick = () => { localStorage.setItem('kwguide', guide ? '0' : '1'); kanaWrite(l, i); };
+  document.getElementById('kwsay').onclick = () => say(hira(w[0]));
+  kstrLoad(() => {
+    const cs = [...w[0]].filter(x => KSTR[x]), W = 109 * cs.length, pad = document.getElementById('kwpad');
+    if (!pad) return;
+    const strokes = cs.flatMap((x, n) => KSTR[x].map(d => ({ d, dx: 109 * n })));
+    pad.innerHTML = `<svg class="kwsvg" viewBox="-4 -4 ${W + 8} 117" style="aspect-ratio:${(W + 8) / 117}">
+      ${cs.map((_, n) => `<g transform="translate(${109 * n} 0)" class="kwgrid"><rect x="0" y="0" width="109" height="109" rx="6"/><path d="M54.5 0V109M0 54.5H109"/></g>`).join('')}
+      <g class="kwt">${strokes.map(({ d, dx }) => `<path transform="translate(${dx} 0)" d="${d}"/>`).join('')}</g>
+      <g class="kwdone"></g><g class="kwhint"></g><path class="kwink" d=""/></svg>`;
+    const svg = pad.querySelector('svg'), tp = [...svg.querySelectorAll('.kwt path')], done = svg.querySelector('.kwdone'), hint = svg.querySelector('.kwhint'), ink = svg.querySelector('.kwink');
+    const msg = document.getElementById('kwmsg'), st = document.getElementById('kwst');
+    const N = 24, samp = p => { const L = p.getTotalLength(), m = p.transform.baseVal.consolidate(), dx = m ? m.matrix.e : 0; return Array.from({ length: N }, (_, k) => { const q = p.getPointAtLength(L * k / (N - 1)); return [q.x + dx, q.y]; }); };
+    const T = tp.map(samp);
+    const resample = pts => { const d = [0]; for (let k = 1; k < pts.length; k++) d.push(d[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); const L = d[d.length - 1]; if (L < 1) return null; let j = 0; return Array.from({ length: N }, (_, k) => { const t = L * k / (N - 1); while (j < d.length - 2 && d[j + 1] < t) j++; const f = (t - d[j]) / ((d[j + 1] - d[j]) || 1); return [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f]; }); };
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let k = 0, miss = 0, total = 0;
+    const showHint = anim => {
+      hint.innerHTML = '';
+      if (k >= T.length) return;
+      const [x, y] = T[k][0], [x2, y2] = T[k][2];
+      hint.innerHTML = `<circle class="kwdot" cx="${x}" cy="${y}" r="5.5"/><text x="${x}" y="${y + 3.2}">${k + 1}</text>${anim ? `<path class="kwanim" d="${tp[k].getAttribute('d')}" transform="${tp[k].getAttribute('transform')}"/>` : ''}`;
+      const a = hint.querySelector('.kwanim');
+      if (a) { const L = a.getTotalLength(); a.style.strokeDasharray = L; a.style.strokeDashoffset = L; a.getBoundingClientRect(); a.style.transition = `stroke-dashoffset ${Math.max(.4, L / 70)}s linear`; a.style.strokeDashoffset = 0; }
+      if (!anim && Math.hypot(x2 - x, y2 - y) > 1) hint.innerHTML += `<path class="kwarr" d="M${x} ${y}L${x + (x2 - x) * 1.6} ${y + (y2 - y) * 1.6}"/>`;
+    };
+    const status = () => { st.textContent = k < T.length ? `${k + 1}획 / ${T.length}획` : `${T.length}획 완성`; };
+    const ok = () => {
+      done.innerHTML += `<path d="${tp[k].getAttribute('d')}" transform="${tp[k].getAttribute('transform')}"/>`;
+      k++; miss = 0; status();
+      if (k >= T.length) {
+        hint.innerHTML = ''; say(hira(w[0])); pad.classList.add('fin');
+        msg.innerHTML = `<b>잘 썼어요!</b> ${total ? `틀린 획 ${total}번` : '한 번도 안 틀렸어요'} · <button class="kwlink" id="kwnext">다음 글자 →</button>`;
+        document.getElementById('kwnext').onclick = () => location.hash = `${vhref(l)}/write/${i + 2 > rows.length ? 1 : i + 2}`;
+      } else { msg.textContent = '좋아요! 다음 획'; showHint(false); }
+    };
+    const bad = why => {
+      miss++; total++; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake');
+      msg.innerHTML = `<span class="no">${why}</span>${miss >= 2 ? ' · 어떻게 쓰는지 보여 줄게요' : ''}`;
+      showHint(miss >= 2);
+    };
+    let pts = null;
+    const P = e => { const m = svg.getScreenCTM().inverse(), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [q.x, q.y]; };
+    svg.addEventListener('pointerdown', e => { if (k >= T.length) return; e.preventDefault(); svg.setPointerCapture(e.pointerId); pts = [P(e)]; ink.setAttribute('d', ''); });
+    svg.addEventListener('pointermove', e => { if (!pts) return; pts.push(P(e)); ink.setAttribute('d', 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')); });
+    const up = () => {
+      if (!pts) return; const u = pts.length > 1 ? resample(pts) : null; pts = null; ink.setAttribute('d', '');
+      if (!u) return;
+      const t = T[k], mean = u.reduce((a, p, n) => a + dist(p, t[n]), 0) / N, back = u.reduce((a, p, n) => a + dist(p, t[N - 1 - n]), 0) / N;
+      if (mean < 14 && dist(u[0], t[0]) < 24 && dist(u[N - 1], t[N - 1]) < 24) ok();
+      else if (back < 14) bad('방향이 반대예요');
+      else if (dist(u[0], t[0]) > 24) bad(`${k + 1}번 자리에서 시작해요`);
+      else bad('모양이 조금 달라요');
+    };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    document.getElementById('kwre').onclick = () => { k = 0; miss = 0; total = 0; done.innerHTML = ''; pad.classList.remove('fin'); status(); showHint(false); msg.textContent = '처음부터 다시 써 봐요'; };
+    status(); showHint(false);
+  });
+}
+
 // 오십음도 (#/vocab/hira/chart): 청음·탁음·요음 탭, 글자를 누르면 소리. 한 화면에 들어가게 표만
 const KGRID = [
   ['청음', 5, 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・・・をん・・・・'],
@@ -985,7 +1057,7 @@ function vocabChapters(l) {
     const o = vOpen(l, all.length), locked = all.length - o, ch = vchFor(l, all.length);
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
-      ${isK(l) ? `<div class="ktools"><a class="btn" href="${vhref(l)}/chart">오십음도 보기</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 외웠는지 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
+      ${isK(l) ? `<div class="ktools k3"><a class="btn" href="${vhref(l)}/chart">오십음도</a><a class="btn" href="${vhref(l)}/write/1">✍ 쓰기 연습</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
       ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
     const g = document.getElementById('vchg');
@@ -1230,9 +1302,10 @@ function kmemo(c) {
   const pic = KPIC.has(c) ? `<img class="kpic" src="img/kana/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">` : '';
   return `<div class="kmn">${pic}<p class="kmemo">${esc(m)}</p></div>`;
 }
+const kwHref = w => { const l = w[0] === hira(w[0]) ? 'h' : 'k'; return `${vhref(l)}/write/${KROWS[l].indexOf(w) + 1}`; };
 // 왕초보 카드: 앞면은 글자만 크게, 뒤집으면 한글 읽기·로마자와 예시 단어(누르면 소리)
 const kanaCard = w => `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip" id="vflip">눌러서 읽기 보기</button></div>
-  <div class="vbk kbk" id="vbk" hidden><p class="kread"><b>${w[2]}</b><span>${w[1]}</span></p>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
+  <div class="vbk kbk" id="vbk" hidden><p class="kread"><b>${w[2]}</b><span>${w[1]}</span><a class="kwlink" href="${kwHref(w)}">✍ 써 보기</a></p>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
 function vocab(l, ci) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
@@ -1421,7 +1494,7 @@ const notFound = () => { app.innerHTML = '<h1>찾을 수 없습니다</h1><p><a 
 
 // ---------- 라우터 ----------
 function route() {
-  const [p, qs] = decodeURIComponent(location.hash.slice(2)).split('?'), [a, b, c] = p.split('/'), q = new URLSearchParams(qs);
+  const [p, qs] = decodeURIComponent(location.hash.slice(2)).split('?'), [a, b, c, d] = p.split('/'), q = new URLSearchParams(qs);
   document.body.classList.toggle('home', !a); document.body.classList.remove('vmode'); vkeys = null;
   document.querySelectorAll('nav a').forEach(x => x.toggleAttribute('aria-current', x.getAttribute('href') === '#/' + a));
   const lv = s => /^n[1-5]$/.test(s || '') ? +s[1] : 0;
@@ -1433,7 +1506,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
-  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
+  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();

@@ -788,3 +788,31 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vknm>b{font-size:1.6rem;line-height:1;color:var(--lc)}.vknm>span{display:flex;flex-direction:column;font-weight:700;font-size:.92rem;min-width:0}.vknm small{font-weight:400;font-size:.7rem;color:var(--sub);white-space:nowrap}
 .vknt{display:block;text-align:center;font-size:.75rem;font-weight:700;color:#fff;background:var(--lc);padding:.22rem;text-decoration:none}
 .ktbtn{font-weight:800}
+/* 왕초보 쓰기 연습 */
+.kwrite{gap:.5rem}
+.kwhead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.kwsay{display:flex;align-items:baseline;gap:.4rem;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.3rem .9rem;font:inherit;color:var(--ink);cursor:pointer}
+.kwsay b{font-size:1.4rem;color:var(--accent)}.kwsay span{font-size:.9rem;color:var(--sub);font-weight:600}
+.kwst{font-size:.85rem;font-weight:700;color:var(--sub)}
+.kwpad{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+.kwsvg{max-width:100%;max-height:100%;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.kwgrid rect{fill:var(--card);stroke:var(--line);stroke-width:.8}.kwgrid path{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2;fill:none}
+.kwt path,.kwdone path,.kwink,.kwanim{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kwt path{stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:7}
+.noguide .kwt path{stroke:transparent}
+.kwdone path{stroke:var(--ink);stroke-width:6}
+.kwink{stroke:var(--accent);stroke-width:6;opacity:.9}
+.kwanim{stroke:color-mix(in srgb,var(--accent) 55%,transparent);stroke-width:6}
+.kwdot{fill:var(--accent)}.kwhint text{font-size:7px;font-weight:800;fill:#fff;text-anchor:middle;font-family:-apple-system,sans-serif;pointer-events:none}
+.kwarr{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:2 2;fill:none;opacity:.8}
+.noguide .kwhint .kwarr{display:none}
+.kwpad.fin .kwdone path{stroke:var(--accent)}
+.kwpad.shake{animation:kwshake .3s}
+@keyframes kwshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kwmsg{margin:0;min-height:1.5em;text-align:center;font-size:.92rem;color:var(--sub)}.kwmsg b{color:var(--accent)}.kwmsg .no{color:#dc2626;font-weight:700}
+.kwlink{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:none;padding:0}
+.kread .kwlink{font-size:.8rem;margin-top:.15rem;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:999px;padding:.1rem .6rem}
+.kwnav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem}.kwnav .btn{padding:.75rem .3rem;text-align:center;font-size:.92rem}
+.kwnav [aria-disabled=true]{opacity:.35;pointer-events:none}
+.ktools.k3{grid-template-columns:1fr 1fr 1fr}
+@media (prefers-reduced-motion:reduce){.kwpad.shake{animation:none}}
