@@ -615,12 +615,21 @@ addEventListener('keydown', e => { if (vkeys && !/INPUT|TEXTAREA|SELECT/.test(do
 function loadVocab(l, done) {
   if (VOC[l]) return done(VOC[l]);
   const at = location.hash;
-  window.VB = (n, rows) => { VOC[n] = rows; };
+  window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
   const s = document.createElement('script');
   s.src = `data/vocab/${l ? 'n' + l : 'count'}.js?v=${V}`;
   s.onload = () => { s.remove(); if (VOC[l] && location.hash === at) done(VOC[l]); };
   s.onerror = () => { if (location.hash === at) app.innerHTML = '<h1>단어를 불러오지 못했습니다</h1><p>잠시 뒤 새로고침해 주세요.</p>'; };
   document.body.appendChild(s);
+}
+// 2026-12 JLPT 급수 정리(N2 에 섞여 있던 N3 단어 226개를 N3 로 옮김) 뒤에, 예전에 저장한 학습 기록의 급수 칸을 지금 데이터에 맞춘다.
+// 이 급수에 있는 단어인데 기록의 급수가 다르면 급수를 바꾸고 회독 칸(본·맞힌·틀린 회독)을 비워 새 급수에서 다시 세게 한다.
+// 이 급수에서 빠진(급수가 0 인) 기록은 통계에서 빠진다. 다른 급수로 옮겨 간 단어는 그 급수를 열 때 다시 맞춰진다.
+function vFixLevel(l, rows) {
+  const have = new Set(rows.map(vkey)); let ch = false;
+  for (const k of have) { const s = VS[k]; if (s && s[3] !== l) { s[3] = l; s[4] = s[5] = s[6] = 0; ch = true; } }
+  for (const k in VS) if (VS[k][3] === l && !have.has(k)) { VS[k][3] = 0; ch = true; }
+  if (ch) saveVS();
 }
 const VR = JSON.parse(localStorage.getItem('vround') || '{}');
 const vRound = l => VR[l] || 1, vSetRound = (l, n) => { VR[l] = n; localStorage.setItem('vround', JSON.stringify(VR)); };
