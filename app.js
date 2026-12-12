@@ -225,7 +225,7 @@ function explain(e, r) {
   ['tb', 'tb2'].forEach(id => Object.assign(document.getElementById(id), { textContent: e.type + '문자', hidden: false }));
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
-    <div class="etytxt"><p class="exp">${flowHTML(e.exp, 'span', false)}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
+    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${flowHTML(s, 'span', false)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
     ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
 }
 
@@ -615,7 +615,7 @@ addEventListener('keydown', e => { if (vkeys && !/INPUT|TEXTAREA|SELECT/.test(do
 function loadVocab(l, done) {
   if (VOC[l]) return done(VOC[l]);
   const at = location.hash;
-  window.VB = (n, rows) => { VOC[n] = rows; };
+  window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
   const s = document.createElement('script');
   s.src = `data/vocab/${l ? 'n' + l : 'count'}.js?v=${V}`;
   s.onload = () => { s.remove(); if (VOC[l] && location.hash === at) done(VOC[l]); };
@@ -648,6 +648,18 @@ const vchOf = (l, i) => VCH[l + '-' + i] ||= { d: 0, s: [], o: [], x: [], w: [] 
 const vchPeek = (l, i) => VCH[l + '-' + i] || { d: 0, s: [], o: [], x: [], w: [] };
 // 마지막으로 공부한 장: localStorage 'vlast' = '급수-장번호'
 const vlastGet = () => { const [l, i] = String(localStorage.getItem('vlast') || '').split('-').map(Number); return { l: l || 0, i: i || 0 }; };
+// 2026-12 JLPT 급수 정리(N2 에 섞여 있던 N3 단어 226개를 N3 로 옮김) 뒤에, 예전에 저장한 학습 기록의 급수 칸을 지금 데이터에 맞춘다.
+// 이 급수에 있는 단어인데 기록의 급수가 다르면 급수를 바꾸고 회독 칸(본·맞힌·틀린 회독)을 비워 새 급수에서 다시 세게 한다.
+// 이 급수에서 빠진(급수가 0 인) 기록은 통계에서 빠진다. 다른 급수로 옮겨 간 단어는 그 급수를 열 때 다시 맞춰진다.
+function vFixLevel(l, rows) {
+  const have = new Set(rows.map(vkey)); let ch = false;
+  for (const k of have) { const s = VS[k]; if (s && s[3] !== l) { s[3] = l; s[4] = s[5] = s[6] = 0; ch = true; } }
+  for (const k in VS) if (VS[k][3] === l && !have.has(k)) { VS[k][3] = 0; ch = true; }
+  if (ch) saveVS();
+}
+const VR = JSON.parse(localStorage.getItem('vround') || '{}');
+const vRound = l => VR[l] || 1, vSetRound = (l, n) => { VR[l] = n; localStorage.setItem('vround', JSON.stringify(VR)); };
+const vstat = l => { const r = vRound(l), o = { r, ok: 0 }; for (const k in VS) if (VS[k][3] === l && VS[k][5] === r) o.ok++; return o; };
 
 // 회독 화면은 휴대폰 한 화면에 다 들어가게 그린다: 사이트 머리말·꼬리말을 숨기고(body.vmode) 화면 높이에 맞춘 틀(.vapp) 안에만 그린다.
 // 긴 예문·연상 문장은 줄 수를 잘라 스크롤이 생기지 않게 한다.

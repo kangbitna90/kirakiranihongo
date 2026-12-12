@@ -156,7 +156,7 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .etybody{display:grid;gap:.5rem 1.6rem;align-items:start}
 .etybody:has(.roles){grid-template-columns:minmax(0,17rem) minmax(0,1fr)}
 .kety .roles{margin:.05rem 0 0}
-.kety .exp{margin:.1rem 0 0}
+.kety .exp{margin:.1rem 0 0}.exp .sen{display:block}.exp .sen+.sen{margin-top:.3rem} /* 해설은 한 문장씩 줄을 바꾼다 */
 .kety .chain{width:fit-content;max-width:100%;margin:1.1rem 0 0;padding:.55rem 1.1rem;line-height:1.7}
 .kety .note{margin:.9rem 0 0}
 .kinfo dl.read{flex:1}
