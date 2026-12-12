@@ -725,7 +725,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcvls:has(.vcvk){grid-template-columns:repeat(6,minmax(0,1fr))}
 /* 카드 */
 .vkana-on .kword{font-size:min(calc(70cqw / var(--n,1.4)),30dvh,13rem);font-weight:500}
-.vkana-on .vcard.open .kword{font-size:min(calc(60cqw / var(--n,1.4)),16dvh,8rem)}
+.vkana-on .vcard.open .kword{font-size:min(calc(60cqw / var(--n,1.4)),13dvh,7rem)}
 .kbk{align-items:center;justify-content:center;gap:clamp(.6rem,2.5dvh,1.4rem);text-align:center}
 .kread{margin:0;display:flex;flex-direction:column;align-items:center;gap:.15rem}
 .kread b{font-size:clamp(2rem,7dvh,3.4rem);line-height:1.1;color:var(--accent)}.kread span{font-size:clamp(1rem,2.8dvh,1.4rem);color:var(--sub);font-weight:600;letter-spacing:.04em}
@@ -750,3 +750,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 급수 칸이 글자보다 작게 눌려 겹치지 않게: 모자라면 vtight 가 설명·현황부터 숨긴다 */
 .vhome .vlv{min-height:3.3rem}.vhome .vkana{min-height:3.3rem}
 .vhome.t3 .vcont .vct,.vhome.t3 .vcont .vgo{display:none}
+.kmn{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:0}.kbk>*{flex-shrink:0}.kbk>.kmn{flex-shrink:1}
+.kpic{flex:0 1 auto;min-height:3.5rem;height:min(24dvh,11rem);aspect-ratio:1;object-fit:contain;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.kmemo{margin:0;font-size:clamp(.92rem,2.4dvh,1.08rem);line-height:1.45;color:var(--ink);max-width:22rem}
+.kmemo b{color:var(--accent);font-size:1.15em}
+@media (max-height:600px){.kpic{height:17dvh}.kbk{gap:.35rem}.kread b{font-size:1.7rem}.kread span{font-size:.9rem}.kex{padding:.4rem .8rem}}
