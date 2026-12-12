@@ -616,7 +616,7 @@ function loadVocab(l, done) {
   if (isK(l)) return done(KROWS[l]);
   if (VOC[l]) return done(VOC[l]);
   const at = location.hash;
-  window.VB = (n, rows) => { VOC[n] = rows; };
+  window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
   const s = document.createElement('script');
   s.src = `data/vocab/${l ? 'n' + l : 'count'}.js?v=${V}`;
   s.onload = () => { s.remove(); if (VOC[l] && location.hash === at) done(VOC[l]); };
@@ -650,6 +650,18 @@ const vchPeek = (l, i) => VCH[l + '-' + i] || { d: 0, s: [], o: [], x: [], w: []
 // 마지막으로 공부한 장: localStorage 'vlast' = '급수-장번호'
 const vlastGet = () => { const [a, b] = String(localStorage.getItem('vlast') || '').split('-'); return { l: isK(a) ? a : +a || 0, i: +b || 0 }; };
 
+// 2026-12 JLPT 급수 정리(N2 에 섞여 있던 N3 단어 226개를 N3 로 옮김) 뒤에, 예전에 저장한 학습 기록의 급수 칸을 지금 데이터에 맞춘다.
+// 이 급수에 있는 단어인데 기록의 급수가 다르면 급수를 바꾸고 회독 칸(본·맞힌·틀린 회독)을 비워 새 급수에서 다시 세게 한다.
+// 이 급수에서 빠진(급수가 0 인) 기록은 통계에서 빠진다. 다른 급수로 옮겨 간 단어는 그 급수를 열 때 다시 맞춰진다.
+function vFixLevel(l, rows) {
+  const have = new Set(rows.map(vkey)); let ch = false;
+  for (const k of have) { const s = VS[k]; if (s && s[3] !== l) { s[3] = l; s[4] = s[5] = s[6] = 0; ch = true; } }
+  for (const k in VS) if (VS[k][3] === l && !have.has(k)) { VS[k][3] = 0; ch = true; }
+  if (ch) saveVS();
+}
+const VR = JSON.parse(localStorage.getItem('vround') || '{}');
+const vRound = l => VR[l] || 1, vSetRound = (l, n) => { VR[l] = n; localStorage.setItem('vround', JSON.stringify(VR)); };
+const vstat = l => { const r = vRound(l), o = { r, ok: 0 }; for (const k in VS) if (VS[k][3] === l && VS[k][5] === r) o.ok++; return o; };
 // ---------- 왕초보: 히라가나·가타카나 (#/vocab/hira, #/vocab/kata) ----------
 // 단어 회독과 같은 틀(장·회독·몰라요 다시)을 쓰고, 급수 자리에 'h'(히라가나)·'k'(가타카나)를 넣는다. 전부 무료(사용자 결정 2026-12-12).
 // 줄 = 히라가나|한글 읽기|로마자|히라가나 예시 단어|뜻|가타카나 예시 단어|뜻 (예시가 없으면 빈칸: 잘 안 쓰는 글자)
@@ -1015,7 +1027,7 @@ function kanaChart(l, tab = 0) {
     <p class="khint">글자를 누르면 소리가 나요</p>
     <div class="ktools"><a class="btn main" href="${vhref(l)}">카드로 외우기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div></div>`;
   app.querySelector('.ktabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) kanaChart(l, +b.dataset.t); };
-  app.querySelector('.kxgrid').onclick = e => { const b = e.target.closest('.kx[data-h]'); if (!b) return; say(b.dataset.h); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); };
+  app.querySelector('.kxgrid').onclick = e => { const b = e.target.closest('.kx[data-h]'); if (!b) return; say(hira(b.dataset.h)); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); };
 }
 
 // 회독 화면은 휴대폰 한 화면에 다 들어가게 그린다: 사이트 머리말·꼬리말을 숨기고(body.vmode) 화면 높이에 맞춘 틀(.vapp) 안에만 그린다.
@@ -1102,15 +1114,13 @@ function vocabCover() {
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
       <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로 외워요</h1></div>
-      <div class="vcvp">${pics.map((c, n) => { const r = K[byChar.get(c)][6][0] || ''; return `<figure style="--r:${[-4, 0, 4][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
-      <ul class="vcvls" aria-label="급수별 단어 수"><li class="vcvk"><b>왕초보</b><span lang="ja">あ·ア</span></li><li><b>N5</b><span data-lv="5">800</span></li><li><b>N4</b><span data-lv="4">900</span></li><li><b>N3</b><span data-lv="3">1,900</span></li><li><b>N2</b><span data-lv="2">2,300</span></li><li><b>N1</b><span data-lv="1">3,100</span></li></ul>
+      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'), 3);
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString();
-    document.querySelectorAll('.vcvls span').forEach(sp => { const v = cnt[sp.dataset.lv]; if (v) sp.textContent = (+v).toLocaleString(); });
   });
 }
 

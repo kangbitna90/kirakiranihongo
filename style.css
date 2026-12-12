@@ -816,3 +816,10 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kwnav [aria-disabled=true]{opacity:.35;pointer-events:none}
 .ktools.k3{grid-template-columns:1fr 1fr 1fr}
 @media (prefers-reduced-motion:reduce){.kwpad.shake{animation:none}}
+
+/* 2026-12-12: 대문 수정안 — 급수 띠 없이, 카드 곧게, 앱 이름 잔글씨, 여백 고르게 */
+.vcvmid{justify-content:space-evenly;gap:0}
+.vcvname{font-size:clamp(11.5px,1.45dvh,13px);font-weight:600;letter-spacing:.14em;color:#8A5A24}
+.vcover .vcvh h1{font-size:clamp(1.55rem,4.35dvh,2.32rem)}
+.vcvp figure{rotate:0deg}
+.vcvp figure:nth-child(2){translate:0 0}
