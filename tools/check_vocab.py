@@ -13,9 +13,9 @@
 import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 급수별 최소 기준. 2026-12-12 에 N2 파일에 섞여 있던 N3 단어 226개를 N3 로 옮겨
-# N2 가 2,074개가 되었다(전체 9,000개는 그대로). 실제 N2 어휘도 2,000개 남짓이라 기준을 2,050 으로 낮춘다.
-TARGET = {5: 700, 4: 850, 3: 1800, 2: 2050, 1: 3000}
+# 급수별 기준. 2026-12-13 에 N3 2,126→2,100(덜 핵심적인 보강 단어 26개 정리), N2 2,074→2,100(새 단어 26개)으로
+# 맞춰 20단어 장 수가 105장으로 딱 떨어진다. 전체 9,000개는 그대로다.
+TARGET = {5: 800, 4: 900, 3: 2100, 2: 2100, 1: 3100}
 KANJI = re.compile(r'[\u4e00-\u9fff]')
 KANA = re.compile(r'^[\u3041-\u309f\u30a1-\u30fa\u30fc\u309d\u309e]*$')
 LATIN = re.compile(r'[A-Za-z]')
@@ -92,7 +92,7 @@ def main():
         got = len(rows)
         if got < TARGET[l]:
             errs.append(f'N{l}: {got}개 — 목표 {TARGET[l]}개에 모자랍니다')
-        print(f'N{l}: {got:>5}개  (목표 {TARGET[l]}개 이상)')
+        print(f'N{l}: {got:>5}개  (기준 {TARGET[l]}개)')
     print(f'합계 {total}개 · 단어 {len(seen)}종')
     for w in warn[:5]:
         print('주의:', w)
