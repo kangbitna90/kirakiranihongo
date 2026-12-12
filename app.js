@@ -729,15 +729,13 @@ function vocabCover() {
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
       <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로 외워요</h1></div>
-      <div class="vcvp">${pics.map((c, n) => { const r = K[byChar.get(c)][6][0] || ''; return `<figure style="--r:${[-4, 0, 4][n]}deg">${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
-      <ul class="vcvls" aria-label="급수별 단어 수"><li><b>N5</b><span data-lv="5">800</span></li><li><b>N4</b><span data-lv="4">900</span></li><li><b>N3</b><span data-lv="3">1,900</span></li><li><b>N2</b><span data-lv="2">2,300</span></li><li><b>N1</b><span data-lv="1">3,100</span></li></ul>
+      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'), 3);
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString();
-    document.querySelectorAll('.vcvls span').forEach(sp => { const v = cnt[sp.dataset.lv]; if (v) sp.textContent = (+v).toLocaleString(); });
   });
 }
 
