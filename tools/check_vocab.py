@@ -13,7 +13,7 @@
 import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = {5: 700, 4: 850, 3: 1800, 2: 2200, 1: 3000}
+TARGET = {5: 700, 4: 780, 3: 1800, 2: 2000, 1: 3000}  # 2026-12-12 JLPT 목록 급수대로 옮기고 중복을 합쳐 N4·N2 가 줄었다
 KANJI = re.compile(r'[\u4e00-\u9fff]')
 KANA = re.compile(r'^[\u3041-\u309f\u30a1-\u30fa\u30fc\u309d\u309e]*$')
 LATIN = re.compile(r'[A-Za-z]')
