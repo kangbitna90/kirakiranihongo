@@ -868,6 +868,61 @@ const vrangeL = (l, c) => isK(l) ? (c[0] === 0 && c[1] === 104 ? '전체 104자'
 const vunit = l => isK(l) ? '글자' : '단어';
 const ksay = w => vSay(hira(w[0])); // 가타카나도 같은 소리 파일(히라가나 키)을 쓴다
 
+
+// 확인 테스트 (#/vocab/hira/test): 4지선다로 외웠는지 확인. 글자→읽기 고르기와 소리→글자 고르기를 섞어 낸다
+// 결과는 카드 기록(VS)에도 남겨 '외운 글자' 수에 반영하고, 묶음별 최고 점수는 localStorage 'ktest' = { 'h-0': 18, … }
+const KTG = [['청음', 0, 46], ['탁음', 46, 71], ['요음', 71, 104], ['전체', 0, 104]];
+const kKnown = l => KROWS[l].filter(w => (VS[vkey(w)] || [])[0] === 1).length;
+function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
+  document.body.classList.add('vmode');
+  const KT = JSON.parse(localStorage.getItem('ktest') || '{}'), [, a, b] = KTG[gi], pool = KROWS[l].slice(a, b);
+  const shuf = x => { x = [...x]; for (let i = x.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [x[i], x[j]] = [x[j], x[i]]; } return x; };
+  app.innerHTML = `<div class="vapp ktest l${l}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} 확인 테스트</b><span class="sp"></span><a class="vhomeb" href="${vhref(l)}/chart">오십음도</a></div><div class="ktbox" id="ktbox"></div></div>`;
+  const box = document.getElementById('ktbox');
+  const start = qs => {
+    let i = 0, ok = 0; const wrong = [];
+    const ask = () => {
+      if (i >= qs.length) return done();
+      const w = qs[i], snd = i % 2 === 1, others = shuf(pool.filter(x => x[2] !== w[2])).slice(0, 3), opts = shuf([w, ...others]);
+      box.innerHTML = `<div class="vprog"><span>${i + 1} / ${qs.length}</span><i class="bar"><i style="width:${i / qs.length * 100}%"></i></i><span class="vfreet">맞힘 ${ok}</span></div>
+        <div class="card ktq">${snd ? `<p class="ktl">소리를 듣고 글자를 고르세요</p><button class="ktsnd" id="ktsnd" aria-label="다시 듣기">🔊</button>` : `<p class="ktl">어떻게 읽을까요?</p><b class="ktc" lang="ja">${w[0]}</b>`}</div>
+        <div class="kto">${opts.map((x, n) => `<button class="btn" data-n="${n}">${snd ? `<b lang="ja">${x[0]}</b>` : `<b>${x[2]}</b><small>${x[1]}</small>`}</button>`).join('')}</div>`;
+      if (snd) { const p = () => say(hira(w[0])); p(); document.getElementById('ktsnd').onclick = p; }
+      box.querySelector('.kto').onclick = e => {
+        const t = e.target.closest('button'); if (!t || box.dataset.lock) return;
+        const right = opts[+t.dataset.n] === w, k = vkey(w), s0 = VS[k] || [];
+        VS[k] = [right ? 1 : 0, (s0[1] || 0) + 1, Date.now(), l]; saveVS();
+        if (right) ok++; else wrong.push(w);
+        box.querySelectorAll('.kto button').forEach((x, n) => { if (opts[n] === w) x.classList.add('right'); else if (x === t) x.classList.add('wrong'); });
+        if (!snd) say(hira(w[0]));
+        box.dataset.lock = 1; setTimeout(() => { delete box.dataset.lock; i++; ask(); }, right ? 650 : 1400);
+      };
+    };
+    const done = () => {
+      const key = l + '-' + gi; if (!only && ok > (KT[key] || 0)) { KT[key] = ok; localStorage.setItem('ktest', JSON.stringify(KT)); }
+      box.innerHTML = `<div class="card vend"><h2>${ok === qs.length ? '🎉 ' : ''}${qs.length}문제 중 <b class="ok">${ok}개</b> 맞혔어요</h2>
+        <p>${wrong.length ? '틀린 글자를 카드나 오십음도로 한 번 더 보고 다시 풀어 보세요.' : '다 외웠어요! 다음 묶음도 도전해 보세요.'}</p>
+        ${wrong.length ? `<p class="ktwrong">${wrong.map(w => `<span><b lang="ja">${w[0]}</b>${w[2]}</span>`).join('')}</p>` : ''}
+        <p class="btns vendb">${wrong.length ? `<button class="btn main" id="ktre">틀린 ${wrong.length}개만 다시</button>` : ''}<button class="btn${wrong.length ? '' : ' main'}" id="ktagain">새 문제로 다시</button><button class="btn" id="ktmenu">묶음 바꾸기</button></p></div>`;
+      const re = document.getElementById('ktre'); if (re) re.onclick = () => start(shuf(wrong));
+      document.getElementById('ktagain').onclick = () => start(shuf(pool).slice(0, 20));
+      document.getElementById('ktmenu').onclick = menu;
+    };
+    ask();
+  };
+  const menu = () => {
+    const kn = kKnown(l);
+    box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
+      <h2>어떤 글자로 테스트할까요?</h2>
+      <div class="ktg">${KTG.map(([t, x, y], n) => `<button class="${n === gi ? 'on' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
+      <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
+      <button class="btn main" id="ktgo">테스트 시작</button>`;
+    box.querySelector('.ktg').onclick = e => { const t = e.target.closest('[data-g]'); if (t) { localStorage.setItem('ktg', t.dataset.g); kanaTest(l, +t.dataset.g); } };
+    document.getElementById('ktgo').onclick = () => start(shuf(pool).slice(0, 20));
+  };
+  menu();
+}
+
 // 오십음도 (#/vocab/hira/chart): 청음·탁음·요음 탭, 글자를 누르면 소리. 한 화면에 들어가게 표만
 const KGRID = [
   ['청음', 5, 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・・・をん・・・・'],
@@ -886,7 +941,7 @@ function kanaChart(l, tab = 0) {
     <div class="ktabs" role="tablist">${KGRID.map(([t], n) => `<button role="tab" aria-selected="${n === tab}" data-t="${n}">${t}</button>`).join('')}</div>
     <div class="kxgrid" style="--c:${cols};--r:${Math.ceil((src.match(tab === 2 ? /../g : /./g) || []).length / cols)}">${cells}</div>
     <p class="khint">글자를 누르면 소리가 나요</p>
-    <a class="btn main" href="${vhref(l)}">카드로 외우기</a></div>`;
+    <div class="ktools"><a class="btn main" href="${vhref(l)}">카드로 외우기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div></div>`;
   app.querySelector('.ktabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) kanaChart(l, +b.dataset.t); };
   app.querySelector('.kxgrid').onclick = e => { const b = e.target.closest('.kx[data-h]'); if (!b) return; say(b.dataset.h); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); };
 }
@@ -911,7 +966,7 @@ function vocabHome() {
      ${tl ? `<a class="vcont l${tl.l}" href="${vhref(tl.l)}/${ti + 1}"><span class="vct">${localStorage.getItem('vlast') ? '이어서 공부하기' : '여기서 시작하기'}</span>
       <b>${vname(tl.l)} ${ti + 1}장 · ${tc.d + 1}회독째</b><span class="vcm">${vrangeL(tl.l, tl.ch[ti])}</span><i class="bar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i><span class="vgo">계속 →</span></a>` : ''}
      <div class="vstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div>
-     <div class="vlevels"><div class="vkana"><span class="vkt">왕초보</span>${kl.map(({ l, ch, done }) => `<a class="vkn l${l}" href="${vhref(l)}"><b lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>${done} / ${ch.length}장 회독</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
+     <div class="vlevels"><div class="vkana"><span class="vkt">왕초보</span>${kl.map(({ l, ch, done }) => `<a class="vkn l${l}" href="${vhref(l)}"><b lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)} / 104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="vlvm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
      <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
@@ -929,8 +984,8 @@ function vocabChapters(l) {
   loadVocab(l, all => {
     const o = vOpen(l, all.length), locked = all.length - o, ch = vchFor(l, all.length);
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
-    app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? `<a class="vhomeb" href="${vhref(l)}/chart">오십음도</a>` : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
-      <div class="vchg" id="vchg"></div>
+    app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
+      ${isK(l) ? `<div class="ktools"><a class="btn" href="${vhref(l)}/chart">오십음도 보기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
       ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
     const g = document.getElementById('vchg');
@@ -1323,7 +1378,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
       box.innerHTML = `<div class="card vend"><h2>🎉 ${ci + 1}장 ${r}회독 완료!</h2><p>${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? `<br>틀렸던 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : '<br>한 번도 틀리지 않았어요!'}</p>
         ${wrong.length ? `<ul class="vlist">${wrong.slice(0, MAX).map(w => `<li><b lang="ja">${esc(w[0])}</b> ${escKo(w[2])}</li>`).join('')}${wrong.length > MAX ? `<li class="more">외 ${wrong.length - MAX}개</li>` : ''}</ul>` : ''}
         ${!nx && locked ? `<p class="vfree">🔒 N${l} 나머지 ${locked.toLocaleString()}개는 정식 버전에서 이어집니다.</p>${iapButtons()}` : ''}
-        <p class="btns vendb"><button class="btn${nx ? '' : ' main'}" id="vagain">이 장 한 번 더 (${r + 1}회독)</button>${nx ? `<a class="btn main" href="${vhref(l)}/${ci + 2}">다음 장 → ${ci + 2}장 ${vrangeL(l, nx)}</a>` : ''}<a class="btn" href="${vhref(l)}">장 목록</a></p></div>`;
+        <p class="btns vendb"><button class="btn${nx ? '' : ' main'}" id="vagain">이 장 한 번 더 (${r + 1}회독)</button>${nx ? `<a class="btn main" href="${vhref(l)}/${ci + 2}">다음 장 → ${ci + 2}장 ${vrangeL(l, nx)}</a>` : ''}${KA ? `<a class="btn" href="${vhref(l)}/test">확인 테스트</a>` : ''}<a class="btn" href="${vhref(l)}">장 목록</a></p></div>`;
       document.getElementById('vagain').onclick = () => vocab(l, ci);
     };
     const keys = vkeys = e => {
@@ -1352,7 +1407,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
-  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
+  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();

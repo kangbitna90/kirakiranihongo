@@ -755,3 +755,25 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kmemo{margin:0;font-size:clamp(.92rem,2.4dvh,1.08rem);line-height:1.45;color:var(--ink);max-width:22rem}
 .kmemo b{color:var(--accent);font-size:1.15em}
 @media (max-height:600px){.kpic{height:17dvh}.kbk{gap:.35rem}.kread b{font-size:1.7rem}.kread span{font-size:.9rem}.kex{padding:.4rem .8rem}}
+/* 왕초보 확인 테스트 */
+.ktbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem}
+.ktq{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center}
+.ktl{margin:0;font-size:.88rem;color:var(--sub)}.ktl b{color:var(--accent);font-size:1.1em}
+.ktc{font-size:min(30dvh,10rem);line-height:1;font-weight:500}
+.ktsnd{font-size:min(14dvh,4.5rem);width:min(30dvh,9.5rem);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--soft,#fff6e8);cursor:pointer}
+.kto{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.kto .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;padding:.7rem .4rem;min-height:min(11dvh,4.6rem)}
+.kto .btn b{font-size:1.35rem}.kto .btn b[lang=ja]{font-size:1.9rem;font-weight:500}.kto .btn small{font-size:.8rem;color:var(--sub)}
+.kto .btn.right{background:var(--accent);border-color:var(--accent);color:#fff}.kto .btn.right small{color:#fff}
+.kto .btn.wrong{border-color:#dc2626;color:#dc2626;background:#fef2f2}
+.ktmenu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;text-align:center}
+.ktmenu h2{margin:.3rem 0 0;font-size:1.15rem;border:0;padding:0}.ktmenu .bar{width:100%}
+.ktg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ktg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:.7rem .4rem;font:inherit;color:var(--ink);cursor:pointer}
+.ktg button b{font-size:1.05rem}.ktg button small{font-size:.72rem;color:var(--sub)}
+.ktg button.on{border-color:var(--lc);box-shadow:0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+.ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
+.ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
+.ktwrong span{display:flex;align-items:baseline;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .55rem;font-size:.85rem}.ktwrong b{font-size:1.3rem;font-weight:500}
+.ktools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.ktools .btn{padding:.6rem .3rem;font-size:.85rem;text-align:center}
+.kchart>.ktools .btn{padding:.8rem .3rem;font-size:.95rem}
