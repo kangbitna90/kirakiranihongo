@@ -777,3 +777,14 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .ktwrong span{display:flex;align-items:baseline;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .55rem;font-size:.85rem}.ktwrong b{font-size:1.3rem;font-weight:500}
 .ktools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.ktools .btn{padding:.6rem .3rem;font-size:.85rem;text-align:center}
 .kchart>.ktools .btn{padding:.8rem .3rem;font-size:.95rem}
+/* 왕초보 획순·테스트 버튼 */
+.kstr{height:1.5em;max-height:22dvh;width:auto;display:block;margin:0 auto;overflow:visible}
+.kstr path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.5}
+.kstr .kbg{stroke:color-mix(in srgb,var(--ink) 13%,transparent)}.kstr .kfg{stroke:var(--ink)}
+.kstr .knum{font-size:9px;font-weight:700;fill:var(--accent);font-family:-apple-system,sans-serif;opacity:0;transition:opacity .2s}.kstr .knum.on{opacity:1}
+.nokpic .kpic{display:none}
+.vkn{padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
+.vknm{display:flex;align-items:center;gap:.55rem;padding:.4rem .7rem;text-decoration:none;color:var(--ink);min-width:0}
+.vknm>b{font-size:1.6rem;line-height:1;color:var(--lc)}.vknm>span{display:flex;flex-direction:column;font-weight:700;font-size:.92rem;min-width:0}.vknm small{font-weight:400;font-size:.7rem;color:var(--sub);white-space:nowrap}
+.vknt{display:block;text-align:center;font-size:.75rem;font-weight:700;color:#fff;background:var(--lc);padding:.22rem;text-decoration:none}
+.ktbtn{font-weight:800}

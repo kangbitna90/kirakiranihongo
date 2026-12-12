@@ -966,10 +966,10 @@ function vocabHome() {
      ${tl ? `<a class="vcont l${tl.l}" href="${vhref(tl.l)}/${ti + 1}"><span class="vct">${localStorage.getItem('vlast') ? '이어서 공부하기' : '여기서 시작하기'}</span>
       <b>${vname(tl.l)} ${ti + 1}장 · ${tc.d + 1}회독째</b><span class="vcm">${vrangeL(tl.l, tl.ch[ti])}</span><i class="bar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i><span class="vgo">계속 →</span></a>` : ''}
      <div class="vstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div>
-     <div class="vlevels"><div class="vkana"><span class="vkt">왕초보</span>${kl.map(({ l, ch, done }) => `<a class="vkn l${l}" href="${vhref(l)}"><b lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)} / 104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
+     <div class="vlevels"><div class="vkana"><span class="vkt">왕초보</span>${kl.map(({ l }) => `<div class="vkn l${l}"><a class="vknm" href="${vhref(l)}"><b lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)} / 104</small></span></a><a class="vknt" href="${vhref(l)}/test">테스트</a></div>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="vlvm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
-     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
+     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정). 가나 획순: KanjiVG(Ulrich Apel, CC BY-SA 3.0).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
     { // 급수 칸이 눌려 아래 설명과 겹치면(칸 안에서 넘치면) 덜 중요한 것부터 숨긴다
       const h = app.querySelector('.vhome'), g = h.querySelector('.vlevels'), over = () => h.scrollHeight > h.clientHeight + 1 || g.scrollHeight > g.clientHeight + 1;
       for (let k = 1; k <= 3 && over(); k++) h.classList.add('t' + k);
@@ -985,7 +985,7 @@ function vocabChapters(l) {
     const o = vOpen(l, all.length), locked = all.length - o, ch = vchFor(l, all.length);
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
-      ${isK(l) ? `<div class="ktools"><a class="btn" href="${vhref(l)}/chart">오십음도 보기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
+      ${isK(l) ? `<div class="ktools"><a class="btn" href="${vhref(l)}/chart">오십음도 보기</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 외웠는지 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
       ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
     const g = document.getElementById('vchg');
@@ -1095,6 +1095,30 @@ const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4)
 const vstory = c => window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''; // 회독 카드에서는 사이트 한자 페이지로 넘어가지 않는다('자세히' 없음, 사용자 결정 2026-12-10)
 
 // 카드 뒷면 보기 토글 4개: [저장 키, 이름, 끄면 .vapp 에 붙는 클래스]. 기본은 모두 켜짐. 끈 항목 자리는 남은 항목이 쓴다
+// 왕초보 카드 ⚙ 토글: 획순(뒤집으면 큰 글자가 획순 애니메이션으로), 연상 그림
+const KVT = [['kstroke', '획순 보기', 'nostroke'], ['kpicon', '연상 그림', 'nokpic']];
+const kstrLoad = done => { if (window.KSTR) return done(); const s = document.createElement('script'); s.src = `data/kana-strokes.js?v=${V}`; s.onload = () => { s.remove(); done(); }; document.body.appendChild(s); };
+// el(.kword) 안 글자를 획순 그림으로 바꾸고 한 획씩 그린다. 획 시작점에 번호. 다시 부르면 처음부터 다시 그린다
+function kstroke(el, c) {
+  if (!el || !window.KSTR) return;
+  let svg = el.querySelector('.kstr');
+  if (!svg) {
+    const cs = [...c].filter(x => KSTR[x]); if (!cs.length) return;
+    el.innerHTML = `<svg class="kstr" viewBox="0 0 ${109 * cs.length} 109" aria-label="${c} 획순">${cs.map((x, i) => `<g transform="translate(${109 * i} 0)">${KSTR[x].map(d => `<path class="kbg" d="${d}"/>`).join('')}${KSTR[x].map(d => `<path class="kfg" d="${d}"/>`).join('')}</g>`).join('')}</svg>`;
+    svg = el.querySelector('.kstr');
+  }
+  svg.querySelectorAll('.knum').forEach(n => n.remove());
+  const fg = [...svg.querySelectorAll('.kfg')]; let t = .15;
+  fg.forEach(p => { const L = p.getTotalLength(); p.style.transition = 'none'; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+  svg.getBoundingClientRect();
+  fg.forEach((p, i) => {
+    const L = p.getTotalLength(), dur = Math.max(.2, L / 140), st = p.getPointAtLength(0);
+    const n = document.createElementNS('http://www.w3.org/2000/svg', 'text'); n.setAttribute('class', 'knum'); n.setAttribute('x', st.x - 7); n.setAttribute('y', st.y - 4); n.textContent = i + 1; n.style.transitionDelay = t + 's';
+    p.parentNode.append(n);
+    p.style.transition = `stroke-dashoffset ${dur}s linear ${t}s`; p.style.strokeDashoffset = 0; t += dur + .12;
+  });
+  svg.getBoundingClientRect(); svg.querySelectorAll('.knum').forEach(n => n.classList.add('on'));
+}
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
 // 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
@@ -1219,10 +1243,10 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : VT.map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a></div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a></div>
      <div class="vbox" id="vbox"></div>
-     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정">${KA ? '' : '<b class="vsh">카드 뒷면에 보일 것</b>'}
-      <div id="vtg"${KA ? ' hidden' : ''}>${VT.map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
+     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">카드 뒷면에 보일 것</b>
+      <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
       <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
@@ -1249,7 +1273,8 @@ function vocab(l, ci) {
     // あ 토글: 히라가나(단어 읽기 + 예문 후리가나)를 켜고 끈다. 끄면 한자만 보고 읽기 연습. 앞면은 늘 한자만(퀴즈)
     document.getElementById('vtg').onchange = e => {
       const k = e.target.dataset.k; if (!k) return;
-      const [, , c] = VT.find(v => v[0] === k), on = e.target.checked;
+      const [, , c] = (KA ? KVT : VT).find(v => v[0] === k), on = e.target.checked;
+      if (k === 'kstroke' && flipped) { const kw = app.querySelector('.kword'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.textContent = cur[0]; }
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
     };
     const box = document.getElementById('vbox');
@@ -1306,7 +1331,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
-      document.getElementById('vsayw').onclick = () => { if (!swiped) KA ? ksay(cur) : vSay(cur[1]); };
+      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1]); if (KA && flipped && vOn('kstroke')) kstroke(app.querySelector('.kword'), cur[0]); };
       document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
         t.classList.toggle('off', !on); t.textContent = on ? '🔊' : '🔇'; t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', `소리 ${on ? '끄기' : '켜기'}`);
@@ -1360,6 +1385,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
       document.getElementById('vcard').classList.add('open');
       vfit();
       KA ? ksay(cur) : vSay(cur[1]);
+      if (KA && vOn('kstroke')) { const kw = app.querySelector('.kword'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };
     const answer = ok => {
       if (!cur) return;
