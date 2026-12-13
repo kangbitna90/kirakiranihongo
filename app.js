@@ -902,7 +902,7 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
       const w = qs[i], snd = i % 2 === 1, others = shuf(pool.filter(x => x[2] !== w[2])).slice(0, 3), opts = shuf([w, ...others]);
       box.innerHTML = `<div class="vprog"><span>${i + 1} / ${qs.length}</span><i class="bar"><i style="width:${i / qs.length * 100}%"></i></i><span class="vfreet">맞힘 ${ok}</span></div>
         <div class="card ktq">${snd ? `<p class="ktl">소리를 듣고 글자를 고르세요</p><button class="ktsnd" id="ktsnd" aria-label="다시 듣기">🔊</button>` : `<p class="ktl">어떻게 읽을까요?</p><b class="ktc" lang="ja">${w[0]}</b>`}</div>
-        <div class="kto">${opts.map((x, n) => `<button class="btn" data-n="${n}">${snd ? `<b lang="ja">${x[0]}</b>` : `<b>${x[2]}</b><small>${x[1]}</small>`}</button>`).join('')}</div>`;
+        <div class="kto">${opts.map((x, n) => `<button class="btn" data-n="${n}">${snd ? `<b lang="ja">${x[0]}</b>` : `<b>${x[2]}</b>`}</button>`).join('')}</div>`;
       if (snd) { const p = () => say(hira(w[0])); p(); document.getElementById('ktsnd').onclick = p; }
       box.querySelector('.kto').onclick = e => {
         const t = e.target.closest('button'); if (!t || box.dataset.lock) return;
@@ -947,7 +947,7 @@ function kanaWrite(l, i = 0) {
   const rows = KROWS[l]; i = Math.max(0, Math.min(rows.length - 1, i));
   const w = rows[i], guide = localStorage.getItem('kwguide') !== '0';
   app.innerHTML = `<div class="vapp kwrite l${l}${guide ? '' : ' noguide'}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} 쓰기</b><span class="sp"></span><button class="vhomeb" id="kwg">${guide ? '가이드 끄기' : '가이드 켜기'}</button></div>
-    <div class="kwhead"><button class="kwsay" id="kwsay" aria-label="발음 듣기"><b>${w[2]}</b><span>${w[1]}</span> 🔊</button><span class="kwst" id="kwst"></span></div>
+    <div class="kwhead"><button class="kwsay" id="kwsay" aria-label="발음 듣기"><b>${w[2]}</b> 🔊</button><span class="kwst" id="kwst"></span></div>
     <div class="kwpad" id="kwpad"><p class="note">불러오는 중…</p></div>
     <p class="kwmsg" id="kwmsg">${guide ? '번호가 있는 곳에서 시작해 화살표 방향으로 따라 써 보세요' : '보지 않고 써 보세요. 막히면 가이드를 켜요'}</p>
     <div class="kwnav"><a class="btn" href="${vhref(l)}/write/${i}" ${i ? '' : 'aria-disabled="true"'}>‹ 이전</a><button class="btn" id="kwre">다시 쓰기</button><a class="btn main" href="${vhref(l)}/write/${i + 2 > rows.length ? 1 : i + 2}">다음 ›</a></div></div>`;
@@ -1335,7 +1335,7 @@ function kmemo(c) {
 const kwHref = w => { const l = w[0] === hira(w[0]) ? 'h' : 'k'; return `${vhref(l)}/write/${KROWS[l].indexOf(w) + 1}`; };
 // 왕초보 카드: 앞면은 글자만 크게, 뒤집으면 한글 읽기·로마자와 예시 단어(누르면 소리)
 const kanaCard = w => `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip" id="vflip">눌러서 읽기 보기</button></div>
-  <div class="vbk kbk" id="vbk" hidden><p class="kread"><b>${w[2]}</b><span>${w[1]}</span><a class="kwlink" href="${kwHref(w)}">✍ 써 보기</a></p>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
+  <div class="vbk kbk" id="vbk" hidden><p class="kread"><b>${w[2]}</b><a class="kwlink" href="${kwHref(w)}">✍ 써 보기</a></p>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
 function vocab(l, ci) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
