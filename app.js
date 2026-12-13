@@ -561,6 +561,8 @@ const VOC = {}, vkey = w => w[0] + '|' + w[1];
 // 무료 체험 / 정식 버전: 급수별로 앞에서부터 몇 개를 무료로 열지. 여기 없는 급수는 정식 버전에서만 열린다.
 // 결제 방식이 정해지면 vPro() 만 바꾸면 된다 (지금은 자리표시: localStorage 'vpro' = '1' 이면 정식 버전).
 const VFREE = { 3: 20 };
+// 두 급수에 같이 들어 있는 단어 수(N4·N2 紹介·招待, 사용자 결정 2026-12-13). 전체 단어 수 표시는 이만큼 빼서 9,000개로 보인다.
+const VDUP = 2;
 // 앱(아이폰·안드로이드)에서는 'vpro' 를 스토어 구매 확인 결과로만 채운다 (아래 '앱 결제').
 const vPro = () => localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
@@ -1059,7 +1061,7 @@ function vocabHome() {
       const n = cnt[l] || 0, o = vOpen(l, n), ch = n ? vchapters(n) : [];
       return { l, n, o, ch, done: ch.filter((_, i) => vchPeek(l, i).d).length };
     });
-    const open = lv.filter(x => x.o), openAll = open.reduce((a, x) => a + x.o, 0);
+    const open = lv.filter(x => x.o), openAll = open.reduce((a, x) => a + x.o, 0) - (lv[1].o === lv[1].n && lv[3].o === lv[3].n && lv[1].n ? VDUP : 0); // N4·N2 가 다 열리면 겹치는 단어는 한 번만 센다
     const kl = ['h', 'k'].map(l => ({ l, n: 104, o: 104, ch: KCH, done: KCH.filter((_, i) => vchPeek(l, i).d).length }));
     const known = Object.values(VS).filter(v => v[0] === 1 && !isK(v[3])).length, chDone = open.reduce((a, x) => a + x.done, 0);
     // 이어서 공부하기: 마지막으로 공부한 장, 없으면 열려 있는 첫 급수의 1장
@@ -1139,7 +1141,7 @@ function vocabCover() {
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'), 3);
   loadVocab(0, cnt => {
-    const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString();
+    const n = document.getElementById('vcvn'); if (n) n.textContent = (Object.values(cnt).reduce((a, x) => a + (+x || 0), 0) - VDUP).toLocaleString();
   });
 }
 
