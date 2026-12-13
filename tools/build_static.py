@@ -204,7 +204,7 @@ def header():
 </header>
 '''
 
-FOOTER_NAV = '<p class="fnav"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/sitemap.xml">사이트맵</a></p>'
+FOOTER_NAV = '<p class="fnav"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a></p>'
 
 def footer():
     return f'''<footer>
