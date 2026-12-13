@@ -266,7 +266,9 @@ function say(text, key) {
   if (!window.speechSynthesis && !window.Audio) return;
   stopSay();
   const h = ttsHash(key || text);
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3`);
+  // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
+  // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261214b' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -871,6 +873,8 @@ const KMN = new Map(`あ|칼이 실뭉치에 콕 꽂혀서 "아!"
 const KPIC = new Set(KMN.keys()); // 92자 모두 그림 있음 (tools/kana_pics 로 만듦)
 const kata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 const hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+// 새로 만든 가나 음성의 해시(글자 104 + 예시 단어). 이 파일들만 오디오 주소에 버전(?v=20261214b)을 붙인다
+const KV = new Set();
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
 const KROWS = (() => {
   const L = KANA_SRC.split('\n').map(x => x.split('|'));
@@ -884,6 +888,7 @@ const vhref = l => l === 'h' ? '#/vocab/hira' : l === 'k' ? '#/vocab/kata' : '#/
 const vchFor = (l, n) => isK(l) ? KCH : vchapters(n);
 const vrangeL = (l, c) => isK(l) ? (c[0] === 0 && c[1] === 104 ? '전체 104자' : `${KROWS[l][c[0]][0]}~${KROWS[l][c[1] - 1][0]}`) : vrange(c);
 const vunit = l => isK(l) ? '글자' : '단어';
+for (const l of ['h', 'k']) for (const w of KROWS[l]) { KV.add(ttsHash(hira(w[0]))); if (w[3]) KV.add(ttsHash(w[3])); }
 const ksay = w => vSay(hira(w[0])); // 가타카나도 같은 소리 파일(히라가나 키)을 쓴다
 
 
