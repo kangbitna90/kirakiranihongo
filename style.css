@@ -715,6 +715,107 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
   .vcvp figcaption b{font-size:1.7rem}
   .vcvp figcaption{font-size:.9rem;margin-top:.5rem}
 }
+/* ---------- 왕초보: 히라가나·가타카나 ---------- */
+.vmode .lh{--lc:#FB923C}.vmode .lk{--lc:#EA580C}
+.vkana{display:grid;grid-template-columns:auto 1fr 1fr;align-items:stretch;gap:.45rem}
+.vkt{writing-mode:vertical-rl;text-orientation:upright;font-size:.68rem;font-weight:800;color:var(--accent);letter-spacing:.05em;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;padding:.2rem .15rem}
+.vkn{display:flex;align-items:center;gap:.55rem;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:14px;padding:.45rem .7rem;text-decoration:none;color:var(--ink);box-shadow:var(--sh);min-width:0}
+.vkn>b{font-size:1.6rem;line-height:1;color:var(--lc)}.vkn>span{display:flex;flex-direction:column;font-weight:700;font-size:.92rem;min-width:0}.vkn small{font-weight:400;font-size:.7rem;color:var(--sub);white-space:nowrap}
+.vhome .vkana{flex:0 0 auto}
+.vcvls:has(.vcvk){grid-template-columns:repeat(6,minmax(0,1fr))}
+/* 카드 */
+.vkana-on .kword{font-size:min(calc(70cqw / var(--n,1.4)),30dvh,13rem);font-weight:500}
+.vkana-on .vcard.open .kword{font-size:min(calc(60cqw / var(--n,1.4)),13dvh,7rem)}
+.kbk{align-items:center;justify-content:center;gap:clamp(.6rem,2.5dvh,1.4rem);text-align:center}
+.kread{margin:0;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.kread b{font-size:clamp(2rem,7dvh,3.4rem);line-height:1.1;color:var(--accent)}.kread span{font-size:clamp(1rem,2.8dvh,1.4rem);color:var(--sub);font-weight:600;letter-spacing:.04em}
+.kex{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);background:var(--bg,#FBF9F5);border-radius:14px;padding:.6rem 1rem;font:inherit;color:var(--ink);cursor:pointer;max-width:100%}
+.kex b{font-size:clamp(1.3rem,3.6dvh,1.8rem);font-weight:600}.kex span{font-size:.95rem;color:var(--sub)}.kex i{font-style:normal;font-size:1rem}
+.kex:active{opacity:.6}
+.knone{margin:0;font-size:.85rem;color:var(--sub)}
+/* 오십음도 */
+.kchart{gap:.55rem}
+.ktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.25rem}
+.ktabs button{border:0;background:none;font:inherit;font-weight:700;font-size:.9rem;padding:.45rem;border-radius:9px;color:var(--sub);cursor:pointer}
+.ktabs button[aria-selected=true]{background:var(--lc);color:#fff}
+.kxgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:4px;max-height:calc(var(--r) * 4.6rem)}
+.kx{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink);cursor:pointer;min-height:0;padding:0;line-height:1.05}
+.kx b{font-size:min(4.2dvh,1.7rem);font-weight:500}.kx small{font-size:min(1.5dvh,.68rem);color:var(--sub)}
+.kx b{font-feature-settings:"palt"}.kxgrid[style*="--c:3"] .kx b{letter-spacing:-.08em}
+.kx.empty{background:none;border:0}
+.kx.hit{animation:khit .35s}
+@keyframes khit{0%{background:color-mix(in srgb,var(--lc) 30%,var(--card))}100%{background:var(--card)}}
+.khint{margin:0;text-align:center;font-size:.75rem;color:var(--sub)}
+.kchart>.btn{padding:.8rem;font-size:1rem;text-align:center}
+/* 급수 칸이 글자보다 작게 눌려 겹치지 않게: 모자라면 vtight 가 설명·현황부터 숨긴다 */
+.vhome .vlv{min-height:3.3rem}.vhome .vkana{min-height:3.3rem}
+.vhome.t3 .vcont .vct,.vhome.t3 .vcont .vgo{display:none}
+.kmn{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:0}.kbk>*{flex-shrink:0}.kbk>.kmn{flex-shrink:1}
+.kpic{flex:0 1 auto;min-height:3.5rem;height:min(24dvh,11rem);aspect-ratio:1;object-fit:contain;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.kmemo{margin:0;font-size:clamp(.92rem,2.4dvh,1.08rem);line-height:1.45;color:var(--ink);max-width:22rem}
+.kmemo b{color:var(--accent);font-size:1.15em}
+@media (max-height:600px){.kpic{height:17dvh}.kbk{gap:.35rem}.kread b{font-size:1.7rem}.kread span{font-size:.9rem}.kex{padding:.4rem .8rem}}
+/* 왕초보 확인 테스트 */
+.ktbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem}
+.ktq{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center}
+.ktl{margin:0;font-size:.88rem;color:var(--sub)}.ktl b{color:var(--accent);font-size:1.1em}
+.ktc{font-size:min(30dvh,10rem);line-height:1;font-weight:500}
+.ktsnd{font-size:min(14dvh,4.5rem);width:min(30dvh,9.5rem);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--soft,#fff6e8);cursor:pointer}
+.kto{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.kto .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;padding:.7rem .4rem;min-height:min(11dvh,4.6rem)}
+.kto .btn b{font-size:1.35rem}.kto .btn b[lang=ja]{font-size:1.9rem;font-weight:500}.kto .btn small{font-size:.8rem;color:var(--sub)}
+.kto .btn.right{background:var(--accent);border-color:var(--accent);color:#fff}.kto .btn.right small{color:#fff}
+.kto .btn.wrong{border-color:#dc2626;color:#dc2626;background:#fef2f2}
+.ktmenu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;text-align:center}
+.ktmenu h2{margin:.3rem 0 0;font-size:1.15rem;border:0;padding:0}.ktmenu .bar{width:100%}
+.ktg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ktg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:.7rem .4rem;font:inherit;color:var(--ink);cursor:pointer}
+.ktg button b{font-size:1.05rem}.ktg button small{font-size:.72rem;color:var(--sub)}
+.ktg button.on{border-color:var(--lc);box-shadow:0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+.ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
+.ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
+.ktwrong span{display:flex;align-items:baseline;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .55rem;font-size:.85rem}.ktwrong b{font-size:1.3rem;font-weight:500}
+.ktools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.ktools .btn{padding:.6rem .3rem;font-size:.85rem;text-align:center}
+.kchart>.ktools .btn{padding:.8rem .3rem;font-size:.95rem}
+/* 왕초보 획순·테스트 버튼 */
+.kstr{height:1.5em;max-height:22dvh;width:auto;display:block;margin:0 auto;overflow:visible}
+.kstr path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.5}
+.kstr .kbg{stroke:color-mix(in srgb,var(--ink) 13%,transparent)}.kstr .kfg{stroke:var(--ink)}
+.kstr .knum{font-size:9px;font-weight:700;fill:var(--accent);font-family:-apple-system,sans-serif;opacity:0;transition:opacity .2s}.kstr .knum.on{opacity:1}
+.nokpic .kpic{display:none}
+.vkn{padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
+.vknm{display:flex;align-items:center;gap:.55rem;padding:.4rem .7rem;text-decoration:none;color:var(--ink);min-width:0}
+.vknm>b{font-size:1.6rem;line-height:1;color:var(--lc)}.vknm>span{display:flex;flex-direction:column;font-weight:700;font-size:.92rem;min-width:0}.vknm small{font-weight:400;font-size:.7rem;color:var(--sub);white-space:nowrap}
+.vknt{display:block;text-align:center;font-size:.75rem;font-weight:700;color:#fff;background:var(--lc);padding:.22rem;text-decoration:none}
+.ktbtn{font-weight:800}
+/* 왕초보 쓰기 연습 */
+.kwrite{gap:.5rem}
+.kwhead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.kwsay{display:flex;align-items:baseline;gap:.4rem;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.3rem .9rem;font:inherit;color:var(--ink);cursor:pointer}
+.kwsay b{font-size:1.4rem;color:var(--accent)}.kwsay span{font-size:.9rem;color:var(--sub);font-weight:600}
+.kwst{font-size:.85rem;font-weight:700;color:var(--sub)}
+.kwpad{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+.kwsvg{max-width:100%;max-height:100%;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.kwgrid rect{fill:var(--card);stroke:var(--line);stroke-width:.8}.kwgrid path{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2;fill:none}
+.kwt path,.kwdone path,.kwink,.kwanim{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kwt path{stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:7}
+.noguide .kwt path{stroke:transparent}
+.kwdone path{stroke:var(--ink);stroke-width:6}
+.kwink{stroke:var(--accent);stroke-width:6;opacity:.9}
+.kwanim{stroke:color-mix(in srgb,var(--accent) 55%,transparent);stroke-width:6}
+.kwdot{fill:var(--accent)}.kwhint text{font-size:7px;font-weight:800;fill:#fff;text-anchor:middle;font-family:-apple-system,sans-serif;pointer-events:none}
+.kwarr{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:2 2;fill:none;opacity:.8}
+.noguide .kwhint .kwarr{display:none}
+.kwpad.fin .kwdone path{stroke:var(--accent)}
+.kwpad.shake{animation:kwshake .3s}
+@keyframes kwshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kwmsg{margin:0;min-height:1.5em;text-align:center;font-size:.92rem;color:var(--sub)}.kwmsg b{color:var(--accent)}.kwmsg .no{color:#dc2626;font-weight:700}
+.kwlink{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:none;padding:0}
+.kread .kwlink{font-size:.8rem;margin-top:.15rem;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:999px;padding:.1rem .6rem}
+.kwnav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem}.kwnav .btn{padding:.75rem .3rem;text-align:center;font-size:.92rem}
+.kwnav [aria-disabled=true]{opacity:.35;pointer-events:none}
+.ktools.k3{grid-template-columns:1fr 1fr 1fr}
+@media (prefers-reduced-motion:reduce){.kwpad.shake{animation:none}}
 
 /* 2026-12-12: 대문 수정안 — 급수 띠 없이, 카드 곧게, 앱 이름 잔글씨, 여백 고르게 */
 .vcvmid{justify-content:space-evenly;gap:0}
