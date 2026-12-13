@@ -318,6 +318,7 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
 .doc h2{margin-top:2rem}
 .doc ul,.doc ol{padding-left:1.2rem}
 .doc li{margin:.3rem 0}
+@media (min-width:600px){.doc p,.doc li{text-align:justify;text-wrap:wrap}} /* 소개·문의·약관 글은 양쪽 끝을 맞춘다(휴대폰은 한 줄이 짧아 낱말 사이가 크게 벌어져 제외). pretty는 줄을 일찍 끊어 빈칸이 벌어진다 */
 .doc .updated{margin-top:2.4rem;color:var(--sub);font-size:.85rem}
 .kti .sub{margin:.3rem 0 0;color:var(--sub);font-size:.85rem}
 .learn h3{font-size:1rem;margin:1.3rem 0 .4rem;color:var(--accent)}

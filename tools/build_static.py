@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261212a'
+V = '20261213r'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -781,7 +781,7 @@ def kanji_page(ch):
 # -*- coding: utf-8 -*-
 
 UPDATED = '2026년 12월 3일'
-ABOUT_UPDATED = '2026년 12월 6일'
+ABOUT_UPDATED = '2026년 12월 13일'
 
 ABOUT = '''
 <p class="crumb"><a href="/">홈</a> › <b>소개</b></p>
@@ -829,7 +829,8 @@ ABOUT = '''
 <p>순서와 방법을 더 자세히 알고 싶으면 <a href="/#/guide">학습 가이드</a>를 봐 주세요.</p>
 
 <h2>운영</h2>
-<p>빛나는 일본어는 강빛나가 개인으로 만들고 운영합니다. 사이트는 무료이며, 운영 비용을 위해 Google AdSense 광고를 싣습니다.
+<p>빛나는 일본어는 개인이 만들고 운영합니다.</p>
+<p>사이트는 무료이며, 운영 비용을 위해 Google AdSense 광고를 싣습니다.
 광고는 학습 내용과 무관하게 표시될 수 있고, 광고를 눌러야 하는 의무는 없습니다.
 개인정보 처리에 대해서는 <a href="/privacy/">개인정보처리방침</a>을, 이용 조건은 <a href="/terms/">이용약관</a>을 봐 주세요.</p>
 <p class="updated">최종 수정 {{ABOUT_UPDATED}}</p>
