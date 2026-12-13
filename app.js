@@ -964,14 +964,29 @@ function kanaWrite(l, i = 0) {
     const resample = pts => { const d = [0]; for (let k = 1; k < pts.length; k++) d.push(d[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); const L = d[d.length - 1]; if (L < 1) return null; let j = 0; return Array.from({ length: N }, (_, k) => { const t = L * k / (N - 1); while (j < d.length - 2 && d[j + 1] < t) j++; const f = (t - d[j]) / ((d[j + 1] - d[j]) || 1); return [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f]; }); };
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     let k = 0, miss = 0, total = 0;
+    // 시작점 표시: 번호 원은 획 시작에, 방향 화살표는 원 바깥에서 시작한다. 예전엔 화살표를 원 한가운데에서 그어
+    // 점선 조각이 원 밖으로 토막 토막 삐져나와 지글지글해 보였다(2026-12-13 지적).
     const showHint = anim => {
       hint.innerHTML = '';
       if (k >= T.length) return;
-      const [x, y] = T[k][0], [x2, y2] = T[k][2];
-      hint.innerHTML = `<circle class="kwdot" cx="${x}" cy="${y}" r="5.5"/><text x="${x}" y="${y + 3.2}">${k + 1}</text>${anim ? `<path class="kwanim" d="${tp[k].getAttribute('d')}" transform="${tp[k].getAttribute('transform')}"/>` : ''}`;
+      const [x, y] = T[k][0];
+      hint.innerHTML = `<circle class="kwdot" cx="${x}" cy="${y}" r="5.5"/><text x="${x}" y="${y + 2.6}">${k + 1}</text>${anim ? `<path class="kwanim" d="${tp[k].getAttribute('d')}" transform="${tp[k].getAttribute('transform')}"/>` : ''}`;
       const a = hint.querySelector('.kwanim');
       if (a) { const L = a.getTotalLength(); a.style.strokeDasharray = L; a.style.strokeDashoffset = L; a.getBoundingClientRect(); a.style.transition = `stroke-dashoffset ${Math.max(.4, L / 70)}s linear`; a.style.strokeDashoffset = 0; }
-      if (!anim && Math.hypot(x2 - x, y2 - y) > 1) hint.innerHTML += `<path class="kwarr" d="M${x} ${y}L${x + (x2 - x) * 1.6} ${y + (y2 - y) * 1.6}"/>`;
+      if (!anim) {
+        // 방향은 획을 따라 조금 나아간 점으로 잡아 곡선에서도 흔들리지 않게 한다.
+        // 짧은 획(シ·ソ·ツ·ン 등)은 원 바로 밖에서 시작하는 짧은 화살표, 아주 짧은 획(゛·゜·ネ 첫 획)은 번호만 둔다
+        const p = tp[k], m = p.transform.baseVal.consolidate(), dx = m ? m.matrix.e : 0, L = p.getTotalLength();
+        const q = p.getPointAtLength(Math.min(L, 10));
+        const vx = q.x + dx - x, vy = q.y - y, d = Math.hypot(vx, vy);
+        if (L >= 12 && d > 3) {
+          const ux = vx / d, uy = vy / d, gap = Math.min(8.4, Math.max(7.2, L * .3));
+          const len = Math.max(5.5, Math.min(12.5, L - gap - .5)), hl = Math.min(4.2, len * .5), hw = Math.min(2.9, len * .34);
+          const x1 = x + ux * gap, y1 = y + uy * gap, x2 = x + ux * (gap + len), y2 = y + uy * (gap + len);
+          const hx = x2 - ux * hl, hy = y2 - uy * hl, f = v => v.toFixed(1);
+          hint.innerHTML += `<g class="kwarr"><path d="M${f(x1)} ${f(y1)}L${f(hx)} ${f(hy)}"/><path d="M${f(hx - uy * hw)} ${f(hy + ux * hw)}L${f(x2)} ${f(y2)}L${f(hx + uy * hw)} ${f(hy - ux * hw)}"/></g>`;
+        }
+      }
     };
     const status = () => { st.textContent = k < T.length ? `${k + 1}획 / ${T.length}획` : `${T.length}획 완성`; };
     const ok = () => {

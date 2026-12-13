@@ -803,8 +803,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kwdone path{stroke:var(--ink);stroke-width:6}
 .kwink{stroke:var(--accent);stroke-width:6;opacity:.9}
 .kwanim{stroke:color-mix(in srgb,var(--accent) 55%,transparent);stroke-width:6}
-.kwdot{fill:var(--accent)}.kwhint text{font-size:7px;font-weight:800;fill:#fff;text-anchor:middle;font-family:-apple-system,sans-serif;pointer-events:none}
-.kwarr{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:2 2;fill:none;opacity:.8}
+.kwdot{fill:var(--accent)}.kwhint text{font-size:7.2px;font-weight:700;fill:#fff;text-anchor:middle;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;pointer-events:none}
+.kwarr{stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.8}
 .noguide .kwhint .kwarr{display:none}
 .kwpad.fin .kwdone path{stroke:var(--accent)}
 .kwpad.shake{animation:kwshake .3s}
