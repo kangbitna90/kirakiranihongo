@@ -204,16 +204,13 @@ def header():
 </header>
 '''
 
-FOOTER_NAV = '<p class="fnav"><a href="/">홈</a><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/sitemap.xml">사이트맵</a></p>'
+FOOTER_NAV = '<p class="fnav"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/sitemap.xml">사이트맵</a></p>'
 
 def footer():
     return f'''<footer>
   <p class="flogo"><b>빛나는 일본어</b> · <span lang="ja">キラキラ日本語</span></p>
   {FOOTER_NAV}
-  <p>데이터: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a> (EDRDG, CC BY-SA 4.0) ·
-  <a href="https://kanjivg.tagaini.net/">KanjiVG</a> (Ulrich Apel, CC BY-SA 3.0) ·
-  <a href="https://github.com/libhangul/libhangul">libhangul hanja.txt</a> (Choe Hwanjin, BSD) ·
-  <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a> (EDRDG, CC BY-SA 4.0)</p>
+  <p>COPYRIGHT © KIRAKIRANIHONGO ALL RIGHTS RESERVED</p>
 </footer>
 '''
 
@@ -958,11 +955,13 @@ TERMS = '''
 사이트 전체를 복제한 다른 사이트나 앱 제작은 허락하지 않습니다.</p>
 
 <h2>제7조 (외부 자료의 라이선스)</h2>
-<p>한자 정보와 글자 모양 데이터 일부는 아래 자료를 바탕으로 했으며, 각 자료의 라이선스를 따릅니다.</p>
+<p>한자 정보, 글자 모양, 예문, 단어 급수 데이터 일부는 아래 자료를 바탕으로 했으며, 각 자료의 라이선스를 따릅니다.</p>
 <ul>
 <li>KANJIDIC2, JMdict — Electronic Dictionary Research and Development Group, CC BY-SA 4.0</li>
 <li>KanjiVG — Ulrich Apel, CC BY-SA 3.0</li>
 <li>libhangul 한자 자료 — Choe Hwanjin, BSD</li>
+<li>예문 일부: Tatoeba — CC BY 2.0 FR</li>
+<li>JLPT 단어 급수: Jonathan Waller — CC BY, open-anki-jlpt-decks — MIT</li>
 </ul>
 <p>이 자료를 다시 사용하려면 원 저작자의 라이선스 조건을 확인해 주세요.</p>
 
