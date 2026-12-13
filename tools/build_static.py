@@ -192,6 +192,7 @@ def head(title, desc, canonical, og_image=None, extra=''):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/style.css?v={V}">
 {extra}</head>
 <body class="static">
