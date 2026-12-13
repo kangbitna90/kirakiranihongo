@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#17161a;--card:#222127;--ink:#efeef2;--sub:#a3a1ab;--line:#35333b;--accent:#F59E0B;--gold:#F59E0B;--soft:#2c2720;
   --c0:#ff7b6b;--c1:#6cb4f0;--c2:#6fd49b;--c3:#c792ea;--c4:#f0b860;--c5:#5fd0db}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable","Pretendard","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
 a{color:var(--accent)}
 .sr{position:absolute;left:-9999px}
 header{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem 1rem;align-items:center;padding:.6rem 1.2rem;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);position:sticky;top:0;z-index:2}
@@ -484,7 +484,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vpin b{background:none}
 /* 앱 회독 화면 글꼴: 아이폰은 Pretendard·맑은 고딕이 없고, 희귀 한자 글꼴(unicode-range)만 남으면 숫자·영문이 명조(Times)로 떨어졌다.
    시스템 고딕을 앞에 두고, 일본어는 히라기노 고딕으로 통일한다 */
-.vapp{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif}
+.vapp{font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","KiraRareHan",sans-serif}
 .vapp [lang=ja],.vapp .ja{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
 /* 예문 크기: 앞면·뒷면 같은 크기, 번역은 그보다 한 단계 작게. 줄 나누기는 vbal(JS)만 쓴다 —
    아이폰 WebKit 은 후리가나 문장에 text-wrap:balance 를 주면 줄을 하나 더 만든다 */
@@ -823,3 +823,12 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcover .vcvh h1{font-size:clamp(1.55rem,4.35dvh,2.32rem)}
 .vcvp figure{rotate:0deg}
 .vcvp figure:nth-child(2){translate:0 0}
+
+/* 2026-12-13: 아이폰 다이내믹 아일랜드 대응 — 앱(Capacitor) 안에서 env(safe-area-inset-top)이 0으로 와도
+   대문의 'JLPT 단어 9,000개' 배지가 상단 타원(11~48px)에 가리지 않게 위 여백을 최소 4.2rem(67px) 띄운다.
+   safe-area가 정상(예: 59px)으로 오면 59px+0.55rem=67.8px 로 거의 같은 자리에 놓인다. */
+.inapp .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
+.inapp .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
+/* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
+.vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
+@media (max-height:640px){.vgcredit{font-size:.62rem}}

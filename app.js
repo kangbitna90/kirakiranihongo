@@ -1053,7 +1053,7 @@ function vocabHome() {
      <div class="vlevels"><div class="vkana"><span class="vkt">왕초보</span>${kl.map(({ l }) => `<div class="vkn l${l}"><a class="vknm" href="${vhref(l)}"><b lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)} / 104</small></span></a><a class="vknt" href="${vhref(l)}/test">테스트</a></div>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="vlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="vlvm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="bar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="tag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
-     <p class="vnote">단어 급수: Jonathan Waller(tanos.co.uk) JLPT 목록과 표준 JLPT 어휘 기준(목록에 없는 단어는 한자 급수로 추정). 가나 획순: KanjiVG(Ulrich Apel, CC BY-SA 3.0).</p>${INAPP && vPro() ? '' : iapButtons()}</div>`;
+     ${INAPP && vPro() ? '' : iapButtons()}</div>`;
     { // 급수 칸이 눌려 아래 설명과 겹치면(칸 안에서 넘치면) 덜 중요한 것부터 숨긴다
       const h = app.querySelector('.vhome'), g = h.querySelector('.vlevels'), over = () => h.scrollHeight > h.clientHeight + 1 || g.scrollHeight > g.clientHeight + 1;
       for (let k = 1; k <= 3 && over(); k++) h.classList.add('t' + k);
@@ -1146,7 +1146,8 @@ function vocabGuide() {
   app.innerHTML = `<div class="vapp vguide"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>공부법</b><span class="sp"></span><a class="vhomeb" href="#/vocab">건너뛰기</a></div>
     <div class="vgbody" id="vgbody"></div>
     <div class="vgdots" id="vgdots">${VG.map((_, n) => `<i data-n="${n}"></i>`).join('')}</div>
-    <div class="vbtns"><button class="btn" id="vgprev">이전</button><button class="btn main" id="vgnext">다음</button></div></div>`;
+    <div class="vbtns"><button class="btn" id="vgprev">이전</button><button class="btn main" id="vgnext">다음</button></div>
+    <p class="vnote vgcredit">가나 획순: KanjiVG(Ulrich Apel, CC BY-SA 3.0).</p></div>`;
   const body = document.getElementById('vgbody'), prev = document.getElementById('vgprev'), nextB = document.getElementById('vgnext');
   const show = n => {
     i = Math.max(0, Math.min(VG.length - 1, n));
