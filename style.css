@@ -827,15 +827,21 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-13: 아이폰 다이내믹 아일랜드 대응 — 앱(Capacitor) 안에서 env(safe-area-inset-top)이 0으로 와도
    대문의 'JLPT 단어 9,000개' 배지가 상단 타원(11~48px)에 가리지 않게 위 여백을 최소 4.2rem(67px) 띄운다.
    safe-area가 정상(예: 59px)으로 오면 59px+0.55rem=67.8px 로 거의 같은 자리에 놓인다. */
-.inapp .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
-.inapp .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
+.inapp .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px))}
+.inapp .vcover{padding-top:max(.9rem,calc(env(safe-area-inset-top,0px) + .55rem))}
+/* 2026-12-13b: 위 최소 여백(3.4rem·4.2rem)은 화면이 상태 표시줄 밑까지 깔리는데 safe-area 가 0으로 올 때만(app.js vtopfix).
+   사파리 미리보기처럼 화면이 이미 상태 표시줄 아래에서 시작하면 여백이 두 번 들어가 위가 휑해 보였다. */
+.vtopfix .vapp{padding-top:3.4rem}.vtopfix .vcover{padding-top:4.2rem}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}
-/* 2026-12-13: 공부법 — '이전' 버튼 없이 '다음' 하나(가로 꽉 차게), 카드 안 내용은 가운데보다 위쪽에(위 여백 1 : 아래 여백 2) */
+/* 2026-12-13: 공부법 — '이전' 버튼 없이 '다음' 하나(가로 꽉 차게) */
 .vbtns.one{grid-template-columns:1fr}
 /* 2026-12-13: 대문 은은한 원형 배경 (오른쪽 연살구 원 + 왼쪽 연두 원) & 두 줄 문구 */
 .vcover{background-color:#fdf8f0;background-image:radial-gradient(circle 165px at 92% 34%,rgba(246,206,152,.42) 98%,transparent 100%),radial-gradient(circle 145px at 2% 76%,rgba(196,221,179,.40) 98%,transparent 100%),radial-gradient(120% 55% at 50% 0%,var(--soft),transparent 68%)}
 .vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
 .vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
-.vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}
+/* 2026-12-13b: 카드 안 내용은 카드 위쪽에서 바로 시작(사용자: 위가 휑해 보임) */
+/* 2026-12-13b: 키 큰 화면에서 카드 아래가 비지 않게 블록 사이·설명 줄 사이 간격을 화면 높이에 맞춰 넓힘 */
+.vguide .vgbody{--vgg:clamp(.9rem,3.4dvh,2.1rem)}
+.vgbody ol{gap:clamp(.6rem,2.6dvh,1.6rem)}
