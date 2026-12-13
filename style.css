@@ -832,3 +832,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}
+/* 2026-12-13: 공부법 — '이전' 버튼 없이 '다음' 하나(가로 꽉 차게), 카드 안 내용은 가운데보다 위쪽에(위 여백 1 : 아래 여백 2) */
+.vbtns.one{grid-template-columns:1fr}
+.vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
+.vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
+.vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}

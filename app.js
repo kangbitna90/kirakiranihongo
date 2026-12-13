@@ -1144,7 +1144,8 @@ function vocabCover() {
 }
 
 // ---------- 공부법 (#/vocab/guide) ----------
-// 한 화면에 한 장씩 넘겨 본다(스크롤 없음): 이전·다음 버튼, 좌우 스와이프, ←·→ 키
+// 한 화면에 한 장씩 넘겨 본다(스크롤 없음): 다음 버튼, 좌우 스와이프, 점 누르기, ←·→ 키
+// '이전' 버튼은 없앰(2026-12-13 사용자: 옆으로 밀어 넘길 수 있으니 필요 없음)
 const VG = [
   ['50개씩 늘려 가며 반복해요', `<div class="vgch"><span><b>1장</b>1~50</span><span><b>2장</b>1~100</span><span><b>3장</b>1~150</span><span class="dots">…</span><span><b>7장</b>301~350</span><span class="rv"><b>13장</b>1~600 전체 복습</span></div>`,
     ['1장은 1~50번, 2장은 1~100번처럼 <b>50개씩 늘어나고</b>, 앞 단어까지 다시 봐요.', '300개마다 새 묶음을 시작하고, 묶음이 끝나면 <b>처음부터 전체 복습</b> 장이 나와요.', '한 장을 <b>2회독, 3회독…</b> 원하는 만큼 하고 다음 장으로 넘어가요.']],
@@ -1165,9 +1166,9 @@ function vocabGuide() {
   app.innerHTML = `<div class="vapp vguide"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>공부법</b><span class="sp"></span><a class="vhomeb" href="#/vocab">건너뛰기</a></div>
     <div class="vgbody" id="vgbody"></div>
     <div class="vgdots" id="vgdots">${VG.map((_, n) => `<i data-n="${n}"></i>`).join('')}</div>
-    <div class="vbtns"><button class="btn" id="vgprev">이전</button><button class="btn main" id="vgnext">다음</button></div>
+    <div class="vbtns one"><button class="btn main" id="vgnext">다음</button></div>
     </div>`;
-  const body = document.getElementById('vgbody'), prev = document.getElementById('vgprev'), nextB = document.getElementById('vgnext');
+  const body = document.getElementById('vgbody'), nextB = document.getElementById('vgnext');
   const show = n => {
     i = Math.max(0, Math.min(VG.length - 1, n));
     const [t, pic, lines] = VG[i];
@@ -1177,9 +1178,8 @@ function vocabGuide() {
       body.classList.remove('t1'); const pc = body.querySelector('.vgpic');
       if (pc.scrollHeight > pc.clientHeight + 2 || body.scrollHeight > body.clientHeight + 1) body.classList.add('t1');
     }
-    prev.disabled = !i; nextB.textContent = i === VG.length - 1 ? '공부 시작하기' : '다음';
+    nextB.textContent = i === VG.length - 1 ? '공부 시작하기' : '다음';
   };
-  prev.onclick = () => show(i - 1);
   nextB.onclick = () => i === VG.length - 1 ? (location.hash = '#/vocab') : show(i + 1);
   document.getElementById('vgdots').onclick = e => { const d = e.target.closest('i'); if (d) show(+d.dataset.n); };
   let x0 = null;
