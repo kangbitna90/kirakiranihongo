@@ -846,3 +846,5 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-13b: 키 큰 화면에서 카드 아래가 비지 않게 블록 사이·설명 줄 사이 간격을 화면 높이에 맞춰 넓힘 */
 .vguide .vgbody{--vgg:clamp(.9rem,3.4dvh,2.1rem)}
 .vgbody ol{gap:clamp(.6rem,2.6dvh,1.6rem)}
+/* 2026-12-13: 대문 맨 아래 저작권 한 줄(작게) */
+.vcvcopy{margin:.35rem 0 0;width:100%;text-align:center;font-size:max(.5rem,min(.66rem,1.25dvh,2.45vw));letter-spacing:.02em;color:var(--sub);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
