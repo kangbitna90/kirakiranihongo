@@ -925,7 +925,6 @@ PRIVACY = '''
 TERMS = '''
 <p class="crumb"><a href="/">홈</a> › <b>이용약관</b></p>
 <h1>이용약관</h1>
-<p class="lead">빛나는 일본어를 이용할 때 적용되는 조건입니다.</p>
 
 <h2>제1조 (목적)</h2>
 <p>이 약관은 빛나는 일본어(kirakiranihongo.com, 이하 “사이트”)가 제공하는 일본어·한자 학습 서비스의 이용 조건과
