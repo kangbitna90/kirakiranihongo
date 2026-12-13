@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261213r'
+V = '20261213s'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -189,6 +189,9 @@ def head(title, desc, canonical, og_image=None, extra=''):
 <meta property="og:locale" content="ko_KR">{og_img}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF9F5">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css?v={V}">
 {extra}</head>
 <body class="static">
