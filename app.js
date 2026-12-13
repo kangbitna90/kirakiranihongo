@@ -570,6 +570,11 @@ const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // �
 // RevenueCat 으로 '전체 잠금 해제'(비소모성 상품 1개)를 판다. 키는 RevenueCat 대시보드의 공개 SDK 키(appl_… / goog_…) — 공개해도 되는 키다.
 // 정식 버전 여부 = RevenueCat 권한(entitlement) IAP.ent 가 살아 있는지. 확인 결과를 'vpro' 에 저장해 두고 오프라인일 때는 그 값을 쓴다.
 const CAP = window.Capacitor, INAPP = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+// 화면 미리보기(?app=1): 앱 없이도 일반 브라우저에서 앱 화면(단어 회독)을 보는 모드. 결제는 이 모드에서 절대 켜지 않는다.
+// 한 번 ?app=1 로 들어오면 sessionStorage 에 남겨, 주소에서 파라미터가 빠진 뒤의 해시 이동에서도 유지한다.
+const PREVIEWQ = new URLSearchParams(location.search).get('app') === '1';
+const PREVIEW = PREVIEWQ || (() => { try { return sessionStorage.getItem('vpreview') === '1'; } catch (e) { return false; } })();
+if (PREVIEWQ) { try { sessionStorage.setItem('vpreview', '1'); } catch (e) {} }
 const IAP = { key: { ios: '', android: '' }, ent: 'pro', pkg: null, price: '', busy: false };
 const iapPlugin = () => INAPP && CAP.registerPlugin ? (IAP.p ||= CAP.registerPlugin('Purchases')) : null;
 const iapApply = info => {
@@ -1531,7 +1536,7 @@ function route() {
   else if (a === 'part' && b) part(b);
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
-  else if (a === 'vocab' && !INAPP) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다
+  else if (a === 'vocab' && !(INAPP || PREVIEW)) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다 (?app=1 미리보기는 허용)
   else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
@@ -1540,11 +1545,11 @@ function route() {
 }
 document.getElementById('search').onsubmit = e => { e.preventDefault(); location.hash = '#/search/' + encodeURIComponent(document.getElementById('q').value); };
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); } });
-if (INAPP) {
-  // 앱: 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
+if (INAPP || PREVIEW) {
+  // 앱(또는 ?app=1 미리보기): 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
   document.body.classList.add('inapp');
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
-  iapInit();
+  if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
 }
 addEventListener('hashchange', route); route();
