@@ -936,7 +936,7 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
 }
 
 
-// 쓰기 연습 (#/vocab/hira/write/3): 손가락으로 한 획씩 따라 쓴다. 획마다 KanjiVG 획과 비교해 맞으면 진하게 남기고, 틀리면 다시(두 번 틀리면 그 획을 그려 보여 줌)
+// 쓰기 연습 (#/vocab/hira/write/3): 손가락으로 한 획씩 따라 쓴다. 획마다 정답 획과 비교해 맞으면 진하게 남기고, 틀리면 다시(두 번 틀리면 그 획을 그려 보여 줌)
 // 가이드(흐린 글자) 끄면 보지 않고 쓰기. localStorage 'kwguide' = '0' 이면 끔
 function kanaWrite(l, i = 0) {
   document.body.classList.add('vmode');
@@ -1147,7 +1147,7 @@ function vocabGuide() {
     <div class="vgbody" id="vgbody"></div>
     <div class="vgdots" id="vgdots">${VG.map((_, n) => `<i data-n="${n}"></i>`).join('')}</div>
     <div class="vbtns"><button class="btn" id="vgprev">이전</button><button class="btn main" id="vgnext">다음</button></div>
-    <p class="vnote vgcredit">가나 획순: KanjiVG(Ulrich Apel, CC BY-SA 3.0).</p></div>`;
+    </div>`;
   const body = document.getElementById('vgbody'), prev = document.getElementById('vgprev'), nextB = document.getElementById('vgnext');
   const show = n => {
     i = Math.max(0, Math.min(VG.length - 1, n));
