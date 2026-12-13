@@ -1136,7 +1136,8 @@ function vocabCover() {
       <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
-    <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
+    <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div>
+    <p class="vcvcopy">COPYRIGHT © 2026 KIRAKIRANIHONGO · KANG BITNA. All rights reserved.</p></div>`;
   vtight(app.querySelector('.vcover'), 3);
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = Object.values(cnt).reduce((a, x) => a + (+x || 0), 0).toLocaleString();
@@ -1547,6 +1548,11 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(d
 if (INAPP || PREVIEW) {
   // 앱(또는 ?app=1 미리보기): 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
   document.body.classList.add('inapp');
+  // 화면이 상태 표시줄·다이내믹 아일랜드 밑까지 깔리는데(창 높이 = 화면 높이) safe-area 가 0으로 올 때만 위 여백을 따로 준다(style.css .vtopfix)
+  const topFix = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)'; document.body.appendChild(d);
+    const sa = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove();
+    document.body.classList.toggle('vtopfix', sa < 1 && innerHeight >= screen.height - 2); };
+  topFix(); addEventListener('resize', topFix);
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
