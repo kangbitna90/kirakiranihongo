@@ -894,7 +894,8 @@ const ksay = w => vSay(hira(w[0])); // 가타카나도 같은 소리 파일(히�
 
 // 확인 테스트 (#/vocab/hira/test): 4지선다로 외웠는지 확인. 글자→읽기 고르기와 소리→글자 고르기를 섞어 낸다
 // 결과는 카드 기록(VS)에도 남겨 '외운 글자' 수에 반영하고, 묶음별 최고 점수는 localStorage 'ktest' = { 'h-0': 18, … }
-const KTG = [['청음', 0, 46], ['탁음', 46, 71], ['요음', 71, 104], ['전체', 0, 104]];
+// 반탁음(ぱ행)은 탁음과 따로(사용자 2026-12-14). 저장된 번호('ktg', 'ktest')가 어긋나지 않게 배열 끝에 붙이고, 화면 순서는 KTO로 정한다
+const KTG = [['청음', 0, 46], ['탁음', 46, 66], ['요음', 71, 104], ['전체', 0, 104], ['반탁음', 66, 71]], KTO = [0, 1, 2, 4, 3];
 const kKnown = l => KROWS[l].filter(w => (VS[vkey(w)] || [])[0] === 1).length;
 function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   document.body.classList.add('vmode');
@@ -939,7 +940,7 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
     box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
       <div class="ktset n${pool.length > 60 ? 'all' : gi}" lang="ja" aria-label="${KTG[gi][0]}에서 나올 글자">${pool.map(w => `<span${(VS[vkey(w)] || [])[0] === 1 ? ' class="ok"' : ''}>${w[0]}</span>`).join('')}</div>
       <h2>어떤 글자로 테스트할까요?</h2>
-      <div class="ktg">${KTG.map(([t, x, y], n) => `<button class="${n === gi ? 'on' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
+      <div class="ktg">${KTO.map(n => [...KTG[n], n]).map(([t, x, y, n]) => `<button class="${n === gi ? 'on' : ''}${n === 3 ? ' all' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
       <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
       <button class="btn main" id="ktgo">테스트 시작</button>`;
     // 키 작은 화면에서 글자가 넘치면 잘리지 않게 글자 크기를 줄이고, 그래도 안 들어가면 미리보기를 숨긴다
