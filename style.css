@@ -780,14 +780,14 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .ktg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:0;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:1rem 1.05rem;font:inherit;color:var(--ink);cursor:pointer;text-align:center;overflow:hidden}
 .ktk{position:absolute;top:1rem;left:1.05rem;width:clamp(2.6rem,6.4dvh,3.3rem);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font-size:clamp(1.3rem,3.2dvh,1.65rem);font-weight:600;line-height:1}
 .ktk.s{font-size:clamp(1rem,2.4dvh,1.2rem);letter-spacing:-.06em}.ktk:not([lang]){font-size:clamp(.95rem,2.2dvh,1.1rem);font-weight:700}
-.ktg button b{font-size:clamp(1.15rem,2.9dvh,1.45rem);line-height:1.25}.ktg button small{font-size:clamp(.78rem,1.8dvh,.9rem);color:var(--sub)}
+.ktg button b{font-size:clamp(1.2rem,3.1dvh,1.6rem);line-height:1.25}.ktg button small{font-size:clamp(.78rem,1.8dvh,.9rem);color:var(--sub)}
 .ktchk{position:absolute;top:1.05rem;right:1.05rem;width:.95rem;height:.55rem;border-left:2.5px solid var(--lc);border-bottom:2.5px solid var(--lc);transform:rotate(-45deg);display:none}
 .ktg button.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
 .ktg button.on .ktk{background:color-mix(in srgb,var(--lc) 18%,var(--card));color:var(--lc)}.ktg button.on .ktchk{display:block}
 .ktinfo{margin:0;display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.85rem;color:var(--sub)}
 .ktinfo svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-/* 키 작은 화면에선 카드가 낮아 글씨가 동그라미와 겹치지 않게, 글씨를 동그라미 아래 칸의 가운데에 둔다 */
-@media (max-height:760px){.ktg button{padding-top:calc(1rem + clamp(2.6rem,6.4dvh,3.3rem));padding-bottom:.6rem}}
+/* 글씨는 카드 한가운데보다 살짝 아래(동그라미 아래 칸의 가운데)에 둬서 위로 쏠려 보이지 않게 (사용자 2026-12-15) */
+.ktg button{padding-top:calc(1rem + clamp(2.6rem,6.4dvh,3.3rem) * .9);padding-bottom:1rem}
 @media (max-height:640px){.ktmid{gap:.55rem}.ktg{gap:.5rem}.ktg button{padding:calc(.7rem + clamp(2.6rem,6.4dvh,3.3rem)) .85rem .5rem}.ktk{top:.7rem;left:.85rem}.ktchk{top:.8rem;right:.85rem}}
 .ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
 .ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
