@@ -527,6 +527,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vcvp figure{margin:0;flex:0 1 28%;max-width:min(28vw,22dvh);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.4rem .4rem .3rem;box-shadow:0 8px 20px -12px #0004;rotate:var(--r)}
 .vcvp figure:nth-child(2){translate:0 -.6rem}
 .vcvp img,.vgpics img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.vcvp svg{display:block;width:100%;height:auto;aspect-ratio:1;overflow:visible}
 .vcvp figcaption,.vgpics figcaption{font-size:.75rem;color:var(--sub);margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vcvp figcaption b,.vgpics figcaption b{color:var(--ink);font-size:.95rem}
 .vcvl{margin:0;font-size:clamp(.95rem,2.4dvh,1.1rem);color:var(--sub);line-height:1.5}
@@ -621,7 +622,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vcvp{flex:0 1 auto;container-type:normal;overflow:visible;gap:.55rem;width:100%;min-height:0}
 .vcvp figure{flex:1 1 0;max-width:none;padding:.45rem .45rem .5rem;border-radius:18px;display:flex;flex-direction:column;align-items:center}
 .vcvp figure:nth-child(2){translate:0 -.5rem}
-.vcvp img{width:100%;max-height:22dvh}
+.vcvp img,.vcvp svg{width:100%;max-height:22dvh}
 .vcvp figcaption{display:flex;align-items:baseline;justify-content:center;gap:.3rem;margin-top:.35rem;font-size:.8rem;width:100%}
 .vcvp figcaption b{font-size:1.3rem;line-height:1;font-family:"Noto Serif JP","KiraRareHan",serif}
 .vcvf{gap:.45rem}

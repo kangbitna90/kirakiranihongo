@@ -1133,6 +1133,14 @@ const vtight = (el, n = 2) => { if (!el) return; for (let k = 1; k <= n; k++) el
 // ---------- 앱 대문 (#/vocab/start) ----------
 // 앱을 켜면 처음 보이는 화면: 이름, 연상 그림 세 장, 단어 수, '시작하기'와 '공부법 보기'
 const vpic = c => `<img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">`;
+// 대문 카드 그림(2026-12-14 빛나님 참고 이미지): 한자 모양이 그대로 드러나게 그린 인라인 SVG.
+// 한자별 페이지의 그림(img/{코드}.webp)은 그대로 두고, 대문 카드에서만 이 그림을 쓴다.
+const VCSVG = {
+  '日': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><defs><linearGradient id="vcsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE483"/><stop offset="1" stop-color="#FFA22A"/></linearGradient></defs><g stroke="#F7A81B" stroke-width="7" stroke-linecap="round"><path d="M60 3v9"/><path d="M60 108v9"/><path d="M3 60h9"/><path d="M108 60h9"/><path d="M10 10l7 7"/><path d="M110 10l-7 7"/><path d="M10 110l7-7"/><path d="M110 110l-7-7"/></g><rect x="23" y="16" width="74" height="88" rx="17" fill="url(#vcsun)"/><path d="M23 57h74" stroke="#4A2E1C" stroke-width="7.5"/><rect x="23" y="16" width="74" height="88" rx="17" fill="none" stroke="#4A2E1C" stroke-width="7.5"/></svg>`,
+  '山': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M10 102h100" stroke="#4A2E1C" stroke-width="9" stroke-linecap="round"/><path d="M10 102 L29 54 L48 102 Z" fill="#D9AF8B" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><path d="M72 102 L91 52 L110 102 Z" fill="#A9C39C" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><path d="M34 102 L60 20 L86 102 Z" fill="#7FAF97" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><path d="M60 23 L63.6 45 L60 50 L56.4 45 Z" fill="#FFFFFF"/></svg>`,
+  '木': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M13 44 Q12 16 40 8 Q62 2 82 9 Q108 17 107 40 Q106 60 92 68 Q76 76 56 74 Q30 72 20 62 Q12 55 13 44 Z" fill="#7BC47B" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><g stroke="#8B5A33" stroke-width="8" stroke-linecap="round"><path d="M60 28v56"/><path d="M32 55h56"/><path d="M60 82 33 110"/><path d="M60 82 87 110"/></g></svg>`
+};
+const vcpic = c => VCSVG[c] || vpic(c);
 function vocabCover() {
   document.body.classList.add('vmode');
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
@@ -1140,7 +1148,7 @@ function vocabCover() {
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
       <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로<br>외워요</h1></div>
-      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
+      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vcpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
