@@ -745,6 +745,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kx b{font-size:min(4.2dvh,1.7rem);font-weight:500}.kx small{font-size:min(1.5dvh,.68rem);color:var(--sub)}
 .kx b{font-feature-settings:"palt"}.kxgrid[style*="--c:3"] .kx b{letter-spacing:-.08em}
 .kx.empty{background:none;border:0}
+.kxlab{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;color:var(--lc);padding:.15rem .1rem 0}.kxlab::after{content:'';flex:1;height:1px;background:var(--line)}
 .kx.hit{animation:khit .35s}
 @keyframes khit{0%{background:color-mix(in srgb,var(--lc) 30%,var(--card))}100%{background:var(--card)}}
 .khint{margin:0;text-align:center;font-size:.75rem;color:var(--sub)}

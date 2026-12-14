@@ -1044,20 +1044,23 @@ function kanaWrite(l, i = 0) {
 // 오십음도 (#/vocab/hira/chart): 청음·탁음·요음 탭, 글자를 누르면 소리. 한 화면에 들어가게 표만
 const KGRID = [
   ['청음', 5, 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・・・をん・・・・'],
-  ['탁음', 5, 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'],
+  ['탁음', 5, 'がぎぐげござじずぜぞだぢづでどばびぶべぼ|ぱぴぷぺぽ'], // | = '반탁음' 표시 줄 (사용자 2026-12-14)
   ['요음', 3, 'きゃきゅきょしゃしゅしょちゃちゅちょにゃにゅにょひゃひゅひょみゃみゅみょりゃりゅりょぎゃぎゅぎょじゃじゅじょびゃびゅびょぴゃぴゅぴょ']
 ];
 function kanaChart(l, tab = 0) {
   document.body.classList.add('vmode');
   const byH = new Map(KROWS.h.map((r, n) => [r[0], n])), [, cols, src] = KGRID[tab];
-  const cells = (src.match(tab === 2 ? /../g : /./g) || []).map(h => {
+  const toks = src.match(tab === 2 ? /../g : /./g) || [], cols0 = toks.filter(h => h !== '|').length / cols;
+  const rows = []; let k = 0; for (const h of toks) { if (h === '|') { rows.push('auto'); k = 0; } else if (k++ % cols === 0) rows.push('minmax(0,1fr)'); }
+  const cells = toks.map(h => {
     if (h === '・') return '<span class="kx empty"></span>';
+    if (h === '|') return '<span class="kxlab">반탁음</span>';
     const r = KROWS[l][byH.get(h)];
     return `<button class="kx" data-h="${h}"><b lang="ja">${r[0]}</b><small>${r[2]}</small></button>`;
   }).join('');
   app.innerHTML = `<div class="vapp kchart l${l}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} 오십음도</b><span class="sp"></span><a class="vhomeb" href="${vhref(l === 'h' ? 'k' : 'h')}/chart">${l === 'h' ? '가타카나' : '히라가나'}</a></div>
     <div class="ktabs" role="tablist">${KGRID.map(([t], n) => `<button role="tab" aria-selected="${n === tab}" data-t="${n}">${t}</button>`).join('')}</div>
-    <div class="kxgrid" style="--c:${cols};--r:${Math.ceil((src.match(tab === 2 ? /../g : /./g) || []).length / cols)}">${cells}</div>
+    <div class="kxgrid" style="--c:${cols};--r:${Math.ceil(cols0)};grid-template-rows:${rows.join(' ')}">${cells}</div>
     <p class="khint">글자를 누르면 소리가 나요</p>
     <div class="ktools"><a class="btn main" href="${vhref(l)}">카드로 외우기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div></div>`;
   app.querySelector('.ktabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) kanaChart(l, +b.dataset.t); };
