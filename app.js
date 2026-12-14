@@ -937,17 +937,13 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   };
   const menu = () => {
     const kn = kKnown(l);
-    // 위쪽 빈 공간에는 고른 묶음에서 나올 글자를 모두 보여 준다(외운 글자는 주황으로). 묶음을 바꾸면 함께 바뀐다 (2026-12-14 사용자 "위가 너무 빈 것 같아")
-    box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
-      <div class="ktset n${pool.length > 60 ? 'all' : gi}" lang="ja" aria-label="${KTG[gi][0]}에서 나올 글자">${pool.map(w => `<span${(VS[vkey(w)] || [])[0] === 1 ? ' class="ok"' : ''}>${w[0]}</span>`).join('')}</div>
+    // 위쪽 빈 공간에는 고른 묶음의 첫 글자 하나를 크게(あ·が·きゃ). 글자 목록은 번잡하다고 해서 뺐다 (사용자 2026-12-14)
+    box.innerHTML = `<div class="card ktmenu"><div class="kthero${pool[0][0].length > 1 ? ' two' : ''}" lang="ja" aria-hidden="true"><b>${pool[0][0]}</b></div>
+      <p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
       <h2>어떤 글자로 테스트할까요?</h2>
       <div class="ktg">${KTG.map(([t, x, y], n) => `<button class="${n === gi ? 'on' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
       <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
       <button class="btn main" id="ktgo">테스트 시작</button>`;
-    // 키 작은 화면에서 글자가 넘치면 잘리지 않게 글자 크기를 줄이고, 그래도 안 들어가면 미리보기를 숨긴다
-    const set = box.querySelector('.ktset');
-    for (let f = parseFloat(getComputedStyle(set).fontSize); set.scrollHeight > set.clientHeight + 1 && f > 10; f -= 1) set.style.fontSize = f - 1 + 'px';
-    if (set.scrollHeight > set.clientHeight + 1) set.style.visibility = 'hidden';
     box.querySelector('.ktg').onclick = e => { const t = e.target.closest('[data-g]'); if (t) { localStorage.setItem('ktg', t.dataset.g); kanaTest(l, +t.dataset.g); } };
     document.getElementById('ktgo').onclick = () => start(shuf(pool).slice(0, 20));
   };
