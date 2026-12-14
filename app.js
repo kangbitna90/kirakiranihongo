@@ -937,12 +937,15 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   };
   const menu = () => {
     const kn = kKnown(l);
-    // 위쪽을 꾸밈으로 채우지 않고, 묶음 칸이 남는 높이를 채우도록 크게 (사용자 2026-12-14: 글자 목록·큰 글자 둘 다 싫다, "저 부분 없이 화면을 채워")
-    box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
-      <h2>어떤 글자로 테스트할까요?</h2>
-      <div class="ktg">${KTG.map(([t, x, y], n) => `<button class="${n === gi ? 'on' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
-      <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
-      <button class="btn main" id="ktgo">테스트 시작</button>`;
+    // 사용자 시안(2026-12-15) 바탕: 맨 위 '외운 글자' 카드 → 질문 → 2×2 묶음 카드(왼쪽 위 대표 글자 동그라미, 아래 이름·글자 수, 고르면 주황+✓) → 안내 한 줄 → 시작 버튼.
+    // 카드 높이는 남는 공간에 맞추되 너무 커지지 않게 막고, 남는 여백은 질문 위·아래로 나눠 버튼과 카드 사이가 헐겁지 않게 한다
+    const gk = n => n === 3 ? '104' : KROWS[l][KTG[n][1]][0];
+    const info = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9v5M10 6.2v.1"/></svg>';
+    box.innerHTML = `<div class="card ktprog"><p><span>외운 글자</span><span><b>${kn}</b> / 104</span></p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i></div>
+      <div class="ktmid"><h2>어떤 글자로 테스트할까요?</h2>
+      <div class="ktg">${KTG.map(([t, x, y], n) => { const k = gk(n), best = KT[l + '-' + n]; return `<button class="${n === gi ? 'on' : ''}" data-g="${n}" aria-pressed="${n === gi}"><span class="ktk${k.length > 1 ? ' s' : ''}"${n === 3 ? '' : ' lang="ja"'}>${k}</span><i class="ktchk" aria-hidden="true"></i><b>${t}</b><small>${y - x}자${best != null ? ` · 최고 ${best}점` : ''}</small></button>`; }).join('')}</div>
+      <p class="ktinfo">${info}한 번에 최대 20문제예요</p></div>
+      <button class="btn main ktgo" id="ktgo">테스트 시작</button>`;
     box.querySelector('.ktg').onclick = e => { const t = e.target.closest('[data-g]'); if (t) { localStorage.setItem('ktg', t.dataset.g); kanaTest(l, +t.dataset.g); } };
     document.getElementById('ktgo').onclick = () => start(shuf(pool).slice(0, 20));
   };

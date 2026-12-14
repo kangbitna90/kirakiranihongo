@@ -769,19 +769,24 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kto .btn b{font-size:1.35rem}.kto .btn b[lang=ja]{font-size:1.9rem;font-weight:500}.kto .btn small{font-size:.8rem;color:var(--sub)}
 .kto .btn.right{background:var(--accent);border-color:var(--accent);color:#fff}.kto .btn.right small{color:#fff}
 .kto .btn.wrong{border-color:#dc2626;color:#dc2626;background:#fef2f2}
-.ktmenu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;text-align:center}
-.ktmenu h2{margin:.3rem 0 0;font-size:1.15rem;border:0;padding:0}.ktmenu .bar{width:100%}
-/* 테스트 첫 화면: 위에 빈 곳이 없게 내용은 위부터, 묶음 칸 4개가 남는 높이를 나눠 크게 채운다 */
-.ktmenu{justify-content:flex-start}
-.ktmenu .ktg{flex:1;min-height:0;grid-template-rows:1fr 1fr}
-.ktmenu .ktg button{justify-content:center;gap:.35rem}
-.ktmenu .ktg button b{font-size:clamp(1.1rem,3.2dvh,1.5rem)}.ktmenu .ktg button small{font-size:clamp(.72rem,1.8dvh,.9rem)}
-.ktg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.ktg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:.7rem .4rem;font:inherit;color:var(--ink);cursor:pointer}
-.ktg button b{font-size:1.05rem}.ktg button small{font-size:.72rem;color:var(--sub)}
-.ktmenu>*:not(.ktg){flex-shrink:0}
-@media (max-height:640px){.ktmenu{gap:.45rem}.ktg button{padding:.45rem .4rem}.ktmenu h2{font-size:1.05rem;margin:0}}
-.ktg button.on{border-color:var(--lc);box-shadow:0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+/* 테스트 첫 화면 (사용자 시안 2026-12-15) */
+.ktprog{margin:0;padding:.95rem 1.1rem 1rem;display:flex;flex-direction:column;gap:.7rem;flex-shrink:0}
+.ktprog p{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:.95rem;color:var(--ink)}
+.ktprog p span:last-child{font-size:1.05rem;font-weight:600;color:var(--sub)}.ktprog p b{color:var(--accent);font-weight:800}
+.ktprog .bar{width:100%}
+.ktmid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.9rem}
+.ktmid h2{margin:0;text-align:center;font-size:clamp(1.1rem,2.6dvh,1.3rem);border:0;padding:0}
+.ktg{flex:0 1 auto;min-height:0;height:min(100%,34rem);max-height:56dvh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.65rem}
+.ktg button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:.15rem;min-height:0;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:1rem 1.05rem;font:inherit;color:var(--ink);cursor:pointer;text-align:left;overflow:hidden}
+.ktk{position:absolute;top:1rem;left:1.05rem;width:clamp(2.6rem,6.4dvh,3.3rem);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font-size:clamp(1.3rem,3.2dvh,1.65rem);font-weight:600;line-height:1}
+.ktk.s{font-size:clamp(1rem,2.4dvh,1.2rem);letter-spacing:-.06em}.ktk:not([lang]){font-size:clamp(.95rem,2.2dvh,1.1rem);font-weight:700}
+.ktg button b{font-size:clamp(1.1rem,2.7dvh,1.35rem);line-height:1.25}.ktg button small{font-size:clamp(.78rem,1.8dvh,.9rem);color:var(--sub)}
+.ktchk{position:absolute;top:1.05rem;right:1.05rem;width:.95rem;height:.55rem;border-left:2.5px solid var(--lc);border-bottom:2.5px solid var(--lc);transform:rotate(-45deg);display:none}
+.ktg button.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+.ktg button.on .ktk{background:color-mix(in srgb,var(--lc) 18%,var(--card));color:var(--lc)}.ktg button.on .ktchk{display:block}
+.ktinfo{margin:0;display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.85rem;color:var(--sub)}
+.ktinfo svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+@media (max-height:640px){.ktmid{gap:.55rem}.ktg{gap:.5rem}.ktg button{padding:.7rem .85rem}.ktk{top:.7rem;left:.85rem}.ktchk{top:.8rem;right:.85rem}}
 .ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
 .ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
 .ktwrong span{display:flex;align-items:baseline;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .55rem;font-size:.85rem}.ktwrong b{font-size:1.3rem;font-weight:500}
