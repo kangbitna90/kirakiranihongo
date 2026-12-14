@@ -268,7 +268,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261214h' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261214k' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
