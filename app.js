@@ -492,11 +492,25 @@ function examples(xs) {
   const ch = location.hash.split('/')[2] && decodeURIComponent(location.hash.split('/')[2]), r = K[byChar.get(ch)];
   // data-say: 브라우저 음성이 읽을 글(가나) · data-key: mp3 를 찾을 원문(예문은 한자+가나 원문으로 해시)
   const sp = (t, label, key) => `<button class="spk" data-say="${esc(t)}"${key ? ` data-key="${esc(key)}"` : ''} aria-label="${label} 듣기">🔊</button>`;
+  // 연탁·반탁음화 안내: 배우는 한자의 후리가나에 기본 읽기는 없고 첫소리만 탁음(゛)·반탁음(゜)으로 바뀐 읽기가 있으면 (星 ほし → 一番星 ぼし)
+  // 사전의 "-ぼし" 같은 이미 탁해진 접미 읽기는 기본 읽기에서 뺀다
+  const base = [...r[3].map(hira), ...r[4].filter(k => !/^-/.test(k) || k.normalize('NFD').length === k.length).map(k => k.split('.')[0].replace(/-/g, ''))].filter(Boolean);
+  const rend = x => {
+    const hit = x.w.concat(x.ja).flatMap(([t, rd]) => {
+      const i = t.indexOf(ch);
+      if (!rd || i < 0 || i === 0 && t.length > 1 || base.some(b => rd.includes(b))) return []; // 여러 글자 덩어리의 첫 글자는 연탁되지 않는다
+      return base.flatMap(b => ['゙', '゚'].map(m => [b, (b[0] + m).normalize('NFC') + b.slice(1), m]))
+        .filter(([b, v]) => v.length === b.length && (t.length === 1 ? rd === v : i === t.length - 1 ? rd.endsWith(v) : rd.slice(1, -1).includes(v)));
+    });
+    // 入口 ぐち 처럼 짧은 읽기(く→ぐ)가 긴 읽기(くち→ぐち) 안에 들면 긴 것만 남긴다
+    return [...new Map(hit.filter(([, v]) => !hit.some(([, w]) => w.length > v.length && w.includes(v))).map(h => [h[1], h])).values()]
+      .map(([b, v, m]) => `<p class="rend">※ ${ch}(${b}) → ${v}: ${m === '゙' ? '앞말에 붙어 소리가 탁해지는 연탁입니다.' : '앞소리에 붙어 ぱ행으로 바뀌는 반탁음화입니다.'}</p>`).join('');
+  };
   box.innerHTML = [['on', '음독', r[3].join('・')], ['kun', '훈독', uniqKana(r[4]).join('・')]].map(([t, name, rd]) => {
     const list = xs.filter(x => x.t === t);
     return list.length ? `<section class="card exs"><div class="ch2"><span class="tag ${t}">${name}</span><b>예시 단어와 문장</b></div>${list.map(x => `<div class="exw">
       <div class="wl"><span class="word" lang="ja">${rb(x.w, ch)}</span><span class="wko">${escKo(x.ko)}</span>${sp(kanaOf(x.w), '단어')}</div>
-      <p class="ja" lang="ja">${rbEnd(x.ja, ch, sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join('')))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p></div>`).join('')}</section>` : '';
+      <p class="ja" lang="ja">${rbEnd(x.ja, ch, sp(kanaOf(x.ja), '문장', x.ja.map(g => g[0]).join('')))}</p><p class="exko">${esc(koYomi(x.ja))}</p><p class="kor">${escKo(x.kor)}</p>${rend(x)}</div>`).join('')}</section>` : '';
   }).join('');
   box.onclick = e => { const b = e.target.closest('.spk'); if (b) say(b.dataset.say, b.dataset.key); };
   balJa(box); document.fonts && document.fonts.ready.then(() => balJa(box));
