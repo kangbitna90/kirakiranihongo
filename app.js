@@ -937,9 +937,8 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   };
   const menu = () => {
     const kn = kKnown(l);
-    // 위쪽 빈 공간에는 고른 묶음의 첫 글자 하나를 크게(あ·が·きゃ). 글자 목록은 번잡하다고 해서 뺐다 (사용자 2026-12-14)
-    box.innerHTML = `<div class="card ktmenu"><div class="kthero${pool[0][0].length > 1 ? ' two' : ''}" lang="ja" aria-hidden="true"><b>${pool[0][0]}</b></div>
-      <p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
+    // 위쪽을 꾸밈으로 채우지 않고, 묶음 칸이 남는 높이를 채우도록 크게 (사용자 2026-12-14: 글자 목록·큰 글자 둘 다 싫다, "저 부분 없이 화면을 채워")
+    box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
       <h2>어떤 글자로 테스트할까요?</h2>
       <div class="ktg">${KTG.map(([t, x, y], n) => `<button class="${n === gi ? 'on' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
       <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
