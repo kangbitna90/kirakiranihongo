@@ -770,9 +770,17 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kto .btn.wrong{border-color:#dc2626;color:#dc2626;background:#fef2f2}
 .ktmenu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;text-align:center}
 .ktmenu h2{margin:.3rem 0 0;font-size:1.15rem;border:0;padding:0}.ktmenu .bar{width:100%}
+/* 테스트 첫 화면 위쪽: 고른 묶음의 글자 미리보기. 남는 높이를 채우고 가운데 정렬, 좁은 화면에선 글자를 줄인다 */
+.ktset{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.15rem .1rem;padding:.2rem 0;overflow:hidden;font-size:min(1.6rem,3.6dvh);line-height:1.25}
+.ktset span{min-width:1.45em;padding:0 .12em;border-radius:.3em;color:var(--ink);font-weight:500}
+.ktset span.ok{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ktset.n2{font-size:min(1.3rem,3dvh)}.ktset.nall{font-size:min(1.08rem,2.45dvh);gap:.1rem 0}
 .ktg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .ktg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:.7rem .4rem;font:inherit;color:var(--ink);cursor:pointer}
 .ktg button b{font-size:1.05rem}.ktg button small{font-size:.72rem;color:var(--sub)}
+.ktg button.all{grid-column:1/-1}
+.ktmenu>*:not(.ktset){flex-shrink:0}
+@media (max-height:640px){.ktmenu{gap:.45rem}.ktg button{padding:.45rem .4rem}.ktmenu h2{font-size:1.05rem;margin:0}}
 .ktg button.on{border-color:var(--lc);box-shadow:0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
 .ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
 .ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
