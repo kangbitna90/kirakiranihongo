@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261213s'
+V = '20261215s'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -515,6 +515,32 @@ def _attach(prev, tok):
     return tok[0] in _PARTICLES and len(tok) <= 4
 
 
+# 연탁·반탁음화 안내 (app.js examples() 의 rend 와 같은 규칙): 배우는 한자의 후리가나에 기본 읽기는 없고
+# 첫소리만 탁음(゛)·반탁음(゜)으로 바뀐 읽기가 있으면 한 줄을 붙인다 (星 ほし → 一番星 ぼし)
+def rend_notes(x, ch, r):
+    hira = lambda s: ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヶ' else c for c in s)
+    base = [hira(b) for b in r[3]] + [k.split('.')[0].replace('-', '') for k in r[4]
+                                       if not k.startswith('-') or len(unicodedata.normalize('NFD', k)) == len(k)]
+    base = [b for b in base if b]
+    hit = []
+    for t, rd in list(x.get('w') or []) + list(x.get('ja') or []):
+        i = t.find(ch)
+        if not rd or i < 0 or (i == 0 and len(t) > 1) or any(b in rd for b in base):
+            continue  # 여러 글자 덩어리의 첫 글자는 연탁되지 않는다
+        for b in base:
+            for m in ('\u3099', '\u309a'):
+                v = unicodedata.normalize('NFC', b[0] + m) + b[1:]
+                if len(v) == len(b) and (rd == v if len(t) == 1 else rd.endswith(v) if i == len(t) - 1 else v in rd[1:-1]):
+                    hit.append((b, v, m))
+    hit = [h for h in hit if not any(len(w) > len(h[1]) and h[1] in w for _, w, _ in hit)]  # 入口: く→ぐ 보다 くち→ぐち
+    out = {}
+    for b, v, m in hit:
+        out.setdefault(v, (b, v, m))
+    return ''.join(f'<p class="rend">※ {esc(ch)}({b}) → {v}: ' + ('앞말에 붙어 소리가 탁해지는 연탁입니다.' if m == '\u3099' else '앞소리에 붙어 ぱ행으로 바뀌는 반탁음화입니다.') + '</p>'
+                   for b, v, m in out.values())
+
+assert rend_notes({'w': [['星', 'ほし']], 'ja': [['一番', 'いちばん'], ['星', 'ぼし']]}, '星', [0, 0, 0, ['セイ'], ['ほし', '-ぼし']]).count('rend') == 1
+
 def ko_yomi(segs):
     words, prev, force_new = [], None, False
     for t, r in segs:
@@ -710,7 +736,7 @@ def kanji_page(ch):
             ssay = ''.join(rd or t2 for t2, rd in sent)
             body.append(f'''<div class="exw">
       <div class="wl"><span class="word" lang="ja">{rb(x['w'], ch)}</span><span class="wko">{escKo(wko)}</span>{spk_button(kana(wkey), wkey, '단어')}</div>
-      <p class="ja" lang="ja">{rb_end(sent, ch, spk_button(ssay, skey, '문장'))}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p></div>''')
+      <p class="ja" lang="ja">{rb_end(sent, ch, spk_button(ssay, skey, '문장'))}</p><p class="exko">{esc(ko_yomi(sent))}</p><p class="kor">{escKo(x.get('kor',''))}</p>{rend_notes(x, ch, r)}</div>''')
         ex_html.append(f'<section class="card exs"><div class="ch2"><span class="tag {t}">{name}</span><b>예시 단어와 문장</b></div>{"".join(body)}</section>')
 
     # 이 글자가 들어간 다른 단어

@@ -908,10 +908,11 @@ const ksay = w => vSay(hira(w[0])); // 가타카나도 같은 소리 파일(히�
 
 // 확인 테스트 (#/vocab/hira/test): 4지선다로 외웠는지 확인. 글자→읽기 고르기와 소리→글자 고르기를 섞어 낸다
 // 결과는 카드 기록(VS)에도 남겨 '외운 글자' 수에 반영하고, 묶음별 최고 점수는 localStorage 'ktest' = { 'h-0': 18, … }
-// 반탁음(ぱ행)은 탁음과 따로(사용자 2026-12-14). 저장된 번호('ktg', 'ktest')가 어긋나지 않게 배열 끝에 붙이고, 화면 순서는 KTO로 정한다
-const KTG = [['청음', 0, 46], ['탁음', 46, 66], ['요음', 71, 104], ['전체', 0, 104], ['반탁음', 66, 71]], KTO = [0, 1, 2, 4, 3];
+// 탁음과 반탁음(ぱ행)은 한 칸 '탁음·반탁음'으로 (사용자 2026-12-14: 따로 칸을 만들었다가 하나로 합치라고 함)
+const KTG = [['청음', 0, 46], ['탁음·반탁음', 46, 71], ['요음', 71, 104], ['전체', 0, 104]];
 const kKnown = l => KROWS[l].filter(w => (VS[vkey(w)] || [])[0] === 1).length;
 function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
+  if (!KTG[gi]) gi = 0; // 잠깐 있던 '반탁음' 칸(4번)을 골라 둔 기록은 청음으로
   document.body.classList.add('vmode');
   const KT = JSON.parse(localStorage.getItem('ktest') || '{}'), [, a, b] = KTG[gi], pool = KROWS[l].slice(a, b);
   const shuf = x => { x = [...x]; for (let i = x.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -950,17 +951,15 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
   };
   const menu = () => {
     const kn = kKnown(l);
-    // 위쪽 빈 공간에는 고른 묶음에서 나올 글자를 모두 보여 준다(외운 글자는 주황으로). 묶음을 바꾸면 함께 바뀐다 (2026-12-14 사용자 "위가 너무 빈 것 같아")
-    box.innerHTML = `<div class="card ktmenu"><p class="ktl">외운 글자 <b>${kn}</b> / 104</p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i>
-      <div class="ktset n${pool.length > 60 ? 'all' : gi}" lang="ja" aria-label="${KTG[gi][0]}에서 나올 글자">${pool.map(w => `<span${(VS[vkey(w)] || [])[0] === 1 ? ' class="ok"' : ''}>${w[0]}</span>`).join('')}</div>
-      <h2>어떤 글자로 테스트할까요?</h2>
-      <div class="ktg">${KTO.map(n => [...KTG[n], n]).map(([t, x, y, n]) => `<button class="${n === gi ? 'on' : ''}${n === 3 ? ' all' : ''}" data-g="${n}"><b>${t}</b><small>${y - x}자${KT[l + '-' + n] != null ? ` · 최고 ${KT[l + '-' + n]}점` : ''}</small></button>`).join('')}</div>
-      <p class="ktl">글자를 보고 읽기를 고르거나, 소리를 듣고 글자를 골라요. 한 번에 최대 20문제예요.</p></div>
-      <button class="btn main" id="ktgo">테스트 시작</button>`;
-    // 키 작은 화면에서 글자가 넘치면 잘리지 않게 글자 크기를 줄이고, 그래도 안 들어가면 미리보기를 숨긴다
-    const set = box.querySelector('.ktset');
-    for (let f = parseFloat(getComputedStyle(set).fontSize); set.scrollHeight > set.clientHeight + 1 && f > 10; f -= 1) set.style.fontSize = f - 1 + 'px';
-    if (set.scrollHeight > set.clientHeight + 1) set.style.visibility = 'hidden';
+    // 사용자 시안(2026-12-15) 바탕: 맨 위 '외운 글자' 카드 → 질문 → 2×2 묶음 카드(왼쪽 위 대표 글자 동그라미, 아래 이름·글자 수, 고르면 주황+✓) → 안내 한 줄 → 시작 버튼.
+    // 카드 높이는 남는 공간에 맞추되 너무 커지지 않게 막고, 남는 여백은 질문 위·아래로 나눠 버튼과 카드 사이가 헐겁지 않게 한다
+    const gk = n => n === 3 ? '104' : KROWS[l][KTG[n][1]][0];
+    const info = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9v5M10 6.2v.1"/></svg>';
+    box.innerHTML = `<div class="card ktprog"><p><span>외운 글자</span><span><b>${kn}</b> / 104</span></p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i></div>
+      <div class="ktmid"><h2>어떤 글자로 테스트할까요?</h2>
+      <div class="ktg">${KTG.map(([t, x, y], n) => { const k = gk(n), best = KT[l + '-' + n]; return `<button class="${n === gi ? 'on' : ''}" data-g="${n}" aria-pressed="${n === gi}"><span class="ktk${k.length > 1 ? ' s' : ''}"${n === 3 ? '' : ' lang="ja"'}>${k}</span><i class="ktchk" aria-hidden="true"></i><b>${t}</b><small>${y - x}자${best != null ? ` · 최고 ${best}점` : ''}</small></button>`; }).join('')}</div>
+      <p class="ktinfo">${info}한 번에 최대 20문제예요</p></div>
+      <button class="btn main ktgo" id="ktgo">테스트 시작</button>`;
     box.querySelector('.ktg').onclick = e => { const t = e.target.closest('[data-g]'); if (t) { localStorage.setItem('ktg', t.dataset.g); kanaTest(l, +t.dataset.g); } };
     document.getElementById('ktgo').onclick = () => start(shuf(pool).slice(0, 20));
   };
@@ -1057,20 +1056,23 @@ function kanaWrite(l, i = 0) {
 // 오십음도 (#/vocab/hira/chart): 청음·탁음·요음 탭, 글자를 누르면 소리. 한 화면에 들어가게 표만
 const KGRID = [
   ['청음', 5, 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・・・をん・・・・'],
-  ['탁음', 5, 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'],
+  ['탁음', 5, 'がぎぐげござじずぜぞだぢづでどばびぶべぼ|ぱぴぷぺぽ'], // | = '반탁음' 표시 줄 (사용자 2026-12-14)
   ['요음', 3, 'きゃきゅきょしゃしゅしょちゃちゅちょにゃにゅにょひゃひゅひょみゃみゅみょりゃりゅりょぎゃぎゅぎょじゃじゅじょびゃびゅびょぴゃぴゅぴょ']
 ];
 function kanaChart(l, tab = 0) {
   document.body.classList.add('vmode');
   const byH = new Map(KROWS.h.map((r, n) => [r[0], n])), [, cols, src] = KGRID[tab];
-  const cells = (src.match(tab === 2 ? /../g : /./g) || []).map(h => {
+  const toks = src.match(tab === 2 ? /../g : /./g) || [], cols0 = toks.filter(h => h !== '|').length / cols;
+  const rows = []; let k = 0; for (const h of toks) { if (h === '|') { rows.push('auto'); k = 0; } else if (k++ % cols === 0) rows.push('minmax(0,1fr)'); }
+  const cells = toks.map(h => {
     if (h === '・') return '<span class="kx empty"></span>';
+    if (h === '|') return '<span class="kxlab">반탁음</span>';
     const r = KROWS[l][byH.get(h)];
     return `<button class="kx" data-h="${h}"><b lang="ja">${r[0]}</b><small>${r[2]}</small></button>`;
   }).join('');
   app.innerHTML = `<div class="vapp kchart l${l}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} 오십음도</b><span class="sp"></span><a class="vhomeb" href="${vhref(l === 'h' ? 'k' : 'h')}/chart">${l === 'h' ? '가타카나' : '히라가나'}</a></div>
     <div class="ktabs" role="tablist">${KGRID.map(([t], n) => `<button role="tab" aria-selected="${n === tab}" data-t="${n}">${t}</button>`).join('')}</div>
-    <div class="kxgrid" style="--c:${cols};--r:${Math.ceil((src.match(tab === 2 ? /../g : /./g) || []).length / cols)}">${cells}</div>
+    <div class="kxgrid" style="--c:${cols};--r:${Math.ceil(cols0)};grid-template-rows:${rows.join(' ')}">${cells}</div>
     <p class="khint">글자를 누르면 소리가 나요</p>
     <div class="ktools"><a class="btn main" href="${vhref(l)}">카드로 외우기</a><a class="btn" href="${vhref(l)}/test">확인 테스트</a></div></div>`;
   app.querySelector('.ktabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) kanaChart(l, +b.dataset.t); };
@@ -1162,6 +1164,10 @@ const VCSVG = {
   '木': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M57.4 10 L78.5 14.1 L93 20 L104.9 33.7 L107 48.1 L101.7 60.4 L95 70 L80.6 77 L65.8 81 L50 79.5 L32 74.5 L26.7 65.6 L16 55 L13 41.9 L18.5 30 L29.9 18.2 Z" fill="#7BC47B" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><g fill="none" stroke="#8B5A33" stroke-width="10" stroke-linecap="round"><path d="M60 22v89"/><path d="M36 66.5h50"/><path d="M60 78 35.5 103"/><path d="M60 78 84.5 103"/></g></svg>`
 };
 const vcpic = c => VCSVG[c] || vpic(c);
+// 대문 카드에 함께 보일 일본어 대표 읽기 한 쌍(훈독 · 음독). 2026-12-15 빛나님: "우리어플은 일본어한자를 가르켜주는 어플이니까 일본어를 넣어줘"
+// 木은 사전 차례가 ボク·モク라 [3][0]만 쓰면 ボク가 나오는데, 실제로 가장 많이 쓰는 읽기는 モク(木曜日·木造)라 그것을 쓴다
+const VCRD = { '日': ['ひ', 'ニチ'], '山': ['やま', 'サン'], '木': ['き', 'モク'] };
+const vcrd = c => VCRD[c] || [K[byChar.get(c)][4][0], K[byChar.get(c)][3][0]].map(v => String(v || '').split('.')[0].replace(/-/g, ''));
 function vocabCover() {
   document.body.classList.add('vmode');
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
@@ -1169,7 +1175,7 @@ function vocabCover() {
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
       <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로<br>외워요</h1></div>
-      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vcpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
+      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vcpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span><small class="vcvjp" lang="ja">${esc(vcrd(c).filter(Boolean).join(' · '))}</small></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;

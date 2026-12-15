@@ -746,6 +746,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kx b{font-size:min(4.2dvh,1.7rem);font-weight:500}.kx small{font-size:min(1.5dvh,.68rem);color:var(--sub)}
 .kx b{font-feature-settings:"palt"}.kxgrid[style*="--c:3"] .kx b{letter-spacing:-.08em}
 .kx.empty{background:none;border:0}
+.kxlab{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;color:var(--lc);padding:.15rem .1rem 0}.kxlab::after{content:'';flex:1;height:1px;background:var(--line)}
 .kx.hit{animation:khit .35s}
 @keyframes khit{0%{background:color-mix(in srgb,var(--lc) 30%,var(--card))}100%{background:var(--card)}}
 .khint{margin:0;text-align:center;font-size:.75rem;color:var(--sub)}
@@ -769,20 +770,26 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kto .btn b{font-size:1.35rem}.kto .btn b[lang=ja]{font-size:1.9rem;font-weight:500}.kto .btn small{font-size:.8rem;color:var(--sub)}
 .kto .btn.right{background:var(--accent);border-color:var(--accent);color:#fff}.kto .btn.right small{color:#fff}
 .kto .btn.wrong{border-color:#dc2626;color:#dc2626;background:#fef2f2}
-.ktmenu{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem;text-align:center}
-.ktmenu h2{margin:.3rem 0 0;font-size:1.15rem;border:0;padding:0}.ktmenu .bar{width:100%}
-/* 테스트 첫 화면 위쪽: 고른 묶음의 글자 미리보기. 남는 높이를 채우고 가운데 정렬, 좁은 화면에선 글자를 줄인다 */
-.ktset{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.15rem .1rem;padding:.2rem 0;overflow:hidden;font-size:min(1.6rem,3.6dvh);line-height:1.25}
-.ktset span{min-width:1.45em;padding:0 .12em;border-radius:.3em;color:var(--ink);font-weight:500}
-.ktset span.ok{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.ktset.n2{font-size:min(1.3rem,3dvh)}.ktset.nall{font-size:min(1.08rem,2.45dvh);gap:.1rem 0}
-.ktg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.ktg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:.7rem .4rem;font:inherit;color:var(--ink);cursor:pointer}
-.ktg button b{font-size:1.05rem}.ktg button small{font-size:.72rem;color:var(--sub)}
-.ktg button.all{grid-column:1/-1}
-.ktmenu>*:not(.ktset){flex-shrink:0}
-@media (max-height:640px){.ktmenu{gap:.45rem}.ktg button{padding:.45rem .4rem}.ktmenu h2{font-size:1.05rem;margin:0}}
-.ktg button.on{border-color:var(--lc);box-shadow:0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+/* 테스트 첫 화면 (사용자 시안 2026-12-15) */
+.ktprog{margin:0;padding:.95rem 1.1rem 1rem;display:flex;flex-direction:column;gap:.7rem;flex-shrink:0}
+.ktprog p{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:.95rem;color:var(--ink)}
+.ktprog p span:last-child{font-size:1.05rem;font-weight:600;color:var(--sub)}.ktprog p b{color:var(--accent);font-weight:800}
+.ktprog .bar{width:100%}
+.ktmid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.9rem}
+.ktmid h2{margin:0;text-align:center;font-size:clamp(1.1rem,2.6dvh,1.3rem);border:0;padding:0}
+.ktg{flex:0 1 auto;min-height:0;height:min(100%,34rem);max-height:56dvh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.65rem}
+.ktg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:0;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:1rem 1.05rem;font:inherit;color:var(--ink);cursor:pointer;text-align:center;overflow:hidden}
+.ktk{position:absolute;top:1rem;left:1.05rem;width:clamp(2.6rem,6.4dvh,3.3rem);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font-size:clamp(1.3rem,3.2dvh,1.65rem);font-weight:600;line-height:1}
+.ktk.s{font-size:clamp(1rem,2.4dvh,1.2rem);letter-spacing:-.06em}.ktk:not([lang]){font-size:clamp(.95rem,2.2dvh,1.1rem);font-weight:700}
+.ktg button b{font-size:clamp(1.15rem,2.9dvh,1.45rem);line-height:1.25}.ktg button small{font-size:clamp(.78rem,1.8dvh,.9rem);color:var(--sub)}
+.ktchk{position:absolute;top:1.05rem;right:1.05rem;width:.95rem;height:.55rem;border-left:2.5px solid var(--lc);border-bottom:2.5px solid var(--lc);transform:rotate(-45deg);display:none}
+.ktg button.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 8%,var(--card))}
+.ktg button.on .ktk{background:color-mix(in srgb,var(--lc) 18%,var(--card));color:var(--lc)}.ktg button.on .ktchk{display:block}
+.ktinfo{margin:0;display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.85rem;color:var(--sub)}
+.ktinfo svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+/* 글씨는 카드 한가운데보다 살짝 아래(동그라미 아래 칸의 가운데)에 둬서 위로 쏠려 보이지 않게 (사용자 2026-12-15) */
+.ktg button{padding-top:calc(1rem + clamp(2.6rem,6.4dvh,3.3rem) * .9 - 24px);padding-bottom:1rem}
+@media (max-height:640px){.ktmid{gap:.55rem}.ktg{gap:.5rem}.ktg button{padding:calc(.7rem + clamp(2.6rem,6.4dvh,3.3rem)) .85rem .5rem}.ktk{top:.7rem;left:.85rem}.ktchk{top:.8rem;right:.85rem}}
 .ktbox>.btn{padding:.85rem;font-size:1rem;text-align:center}
 .ktwrong{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0}
 .ktwrong span{display:flex;align-items:baseline;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .55rem;font-size:.85rem}.ktwrong b{font-size:1.3rem;font-weight:500}
@@ -850,3 +857,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
 .vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
 .vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}
+/* 2026-12-15: 대문 카드에 일본어 읽기(훈독 · 음독)를 둘째 줄로 — 첫 줄(한자 + 한국 훈음)은 그대로 두고 줄만 하나 늘린다
+   (사용자: "그림은 딱 직관적이라서 좋은데 한국한자만 있잖아? … 일본어를 넣어줘") */
+.vcvp figcaption{flex-wrap:wrap;row-gap:.05rem}
+.vcvp .vcvjp{flex:0 0 100%;text-align:center;color:var(--accent);font-size:.78rem;font-weight:700;line-height:1.2;letter-spacing:.01em;white-space:nowrap}
+@media (min-height:760px){.vcvp .vcvjp{font-size:.9rem}}
