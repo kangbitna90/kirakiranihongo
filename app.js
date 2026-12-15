@@ -1164,6 +1164,10 @@ const VCSVG = {
   '木': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M57.4 10 L78.5 14.1 L93 20 L104.9 33.7 L107 48.1 L101.7 60.4 L95 70 L80.6 77 L65.8 81 L50 79.5 L32 74.5 L26.7 65.6 L16 55 L13 41.9 L18.5 30 L29.9 18.2 Z" fill="#7BC47B" stroke="#4A2E1C" stroke-width="7" stroke-linejoin="round"/><g fill="none" stroke="#8B5A33" stroke-width="10" stroke-linecap="round"><path d="M60 22v89"/><path d="M36 66.5h50"/><path d="M60 78 35.5 103"/><path d="M60 78 84.5 103"/></g></svg>`
 };
 const vcpic = c => VCSVG[c] || vpic(c);
+// 대문 카드에 함께 보일 일본어 대표 읽기 한 쌍(훈독 · 음독). 2026-12-15 빛나님: "우리어플은 일본어한자를 가르켜주는 어플이니까 일본어를 넣어줘"
+// 木은 사전 차례가 ボク·モク라 [3][0]만 쓰면 ボク가 나오는데, 실제로 가장 많이 쓰는 읽기는 モク(木曜日·木造)라 그것을 쓴다
+const VCRD = { '日': ['ひ', 'ニチ'], '山': ['やま', 'サン'], '木': ['き', 'モク'] };
+const vcrd = c => VCRD[c] || [K[byChar.get(c)][4][0], K[byChar.get(c)][3][0]].map(v => String(v || '').split('.')[0].replace(/-/g, ''));
 function vocabCover() {
   document.body.classList.add('vmode');
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
@@ -1171,7 +1175,7 @@ function vocabCover() {
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
       <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로<br>외워요</h1></div>
-      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vcpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span></figcaption></figure>`; }).join('')}</div>
+      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || ''; return `<figure>${vcpic(c)}<figcaption><b lang="ja">${c}</b><span>${esc(r)}</span><small class="vcvjp" lang="ja">${esc(vcrd(c).filter(Boolean).join(' · '))}</small></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
     <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;

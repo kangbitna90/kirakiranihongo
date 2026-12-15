@@ -857,3 +857,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
 .vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
 .vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}
+/* 2026-12-15: 대문 카드에 일본어 읽기(훈독 · 음독)를 둘째 줄로 — 첫 줄(한자 + 한국 훈음)은 그대로 두고 줄만 하나 늘린다
+   (사용자: "그림은 딱 직관적이라서 좋은데 한국한자만 있잖아? … 일본어를 넣어줘") */
+.vcvp figcaption{flex-wrap:wrap;row-gap:.05rem}
+.vcvp .vcvjp{flex:0 0 100%;text-align:center;color:var(--accent);font-size:.78rem;font-weight:700;line-height:1.2;letter-spacing:.01em;white-space:nowrap}
+@media (min-height:760px){.vcvp .vcvjp{font-size:.9rem}}
