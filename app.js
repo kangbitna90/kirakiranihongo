@@ -1378,9 +1378,31 @@ function kmemo(c) {
   const pic = KPIC.has(c) ? `<img class="kpic" src="img/kana/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">` : '';
   return `<div class="kmn">${pic}<p class="kmemo">${esc(m)}</p></div>`;
 }
-// 왕초보 카드(2026-12-15 단순화): 앞면은 글자 하나만. 뒤집으면 글자 옆에 한글 읽기, 그 아래 연상 그림·문장(눈이 머무는 곳)과 예시 단어 한 줄
-const kanaCard = w => `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span><b class="kr">${w[2]}</b></button><button class="vflip kflip" id="vflip">눌러서 읽기 보기</button></div>
-  <div class="vbk kbk" id="vbk" hidden>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
+// 왕초보 카드(2026-12-16): 앞면은 글자 하나만. 뒤집으면 한글 읽기 → 따라 쓰는 칸(획순 가이드 위에 손으로 쓰고, 지우개 토글로 지운다) → 연상 그림·문장·예시 단어 한 묶음
+const kanaCard = w => {
+  const m = kmemo(w[0]), pic = (m.match(/<img[^>]*>/) || [''])[0], txt = m.replace(/<img[^>]*>/, '').replace(/^<div class="kmn">|<\/div>$/g, '');
+  const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
+  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="뒤집기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">눌러서 확인하기</button></div>
+  <div class="vbk kbk" id="vbk" hidden><button class="krd" id="krd" aria-label="발음 듣기"><b>${w[2]}</b></button>
+    <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers" aria-pressed="false">지우개</button></div>
+    <div class="kinfo2">${pic}<div class="kit">${txt}${ex}</div></div></div>`;
+};
+// 따라 쓰는 칸: 캔버스에 손가락으로 자유롭게 쓴다. 지우개를 켜면 문지른 곳이 지워진다
+function kpadInit(pad) {
+  const cv = pad.querySelector('canvas'), er = pad.querySelector('.kers'), ctx = cv.getContext('2d');
+  let last = null, erase = false;
+  const fitc = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); } return r; };
+  const P = (e, r) => [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+  const line = (a, b) => {
+    ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = getComputedStyle(pad).color; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = cv.height * (erase ? .16 : .055);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); const r = fitc(); last = P(e, r); line(last, [last[0] + .01, last[1]]); });
+  cv.addEventListener('pointermove', e => { if (!last) return; const q = P(e, cv.getBoundingClientRect()); line(last, q); last = q; });
+  const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  er.onclick = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+}
 function vocab(l, ci) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
@@ -1423,7 +1445,7 @@ function vocab(l, ci) {
     document.getElementById('vtg').onchange = e => {
       const k = e.target.dataset.k; if (!k) return;
       const [, , c] = (KA ? KVT : VT).find(v => v[0] === k), on = e.target.checked;
-      if (k === 'kstroke' && flipped) { const kw = app.querySelector('.kword'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.textContent = cur[0]; }
+      if (k === 'kstroke' && flipped) { const kw = document.getElementById('kguide'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.innerHTML = ''; }
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
     };
     const box = document.getElementById('vbox');
@@ -1485,7 +1507,8 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
-      document.getElementById('vsayw').onclick = () => { if (swiped) return; if (KA && !flipped) return flip(); KA ? ksay(cur) : vSay(cur[1]); if (KA && flipped && vOn('kstroke')) kstroke(app.querySelector('.kword'), cur[0]); };
+      document.getElementById('vsayw').onclick = () => { if (swiped) return; if (KA && !flipped) return flip(); KA ? ksay(cur) : vSay(cur[1]); };
+      if (KA) { kpadInit(document.getElementById('kpad')); document.getElementById('krd').onclick = () => { if (swiped) return; ksay(cur); if (vOn('kstroke')) kstroke(document.getElementById('kguide'), cur[0]); }; }
       if (!KA) document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
         t.classList.toggle('off', !on); t.textContent = on ? '🔊' : '🔇'; t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', `소리 ${on ? '끄기' : '켜기'}`);
@@ -1504,7 +1527,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
     let swiped = false;
     const swipe = card => {
       let x0 = null, y0 = 0, dx = 0;
-      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a,.vsnd,.vgear,.kex') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
+      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a,.vsnd,.vgear,.kex,.kpad') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
       card.addEventListener('pointermove', e => {
         if (x0 === null) return; dx = e.clientX - x0;
         if (!swiped && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; card.setPointerCapture?.(e.pointerId); }
@@ -1540,7 +1563,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       document.getElementById('vcard').classList.add('open');
       vfit();
       KA ? ksay(cur) : vSay(cur[1]);
-      if (KA && vOn('kstroke')) { const kw = app.querySelector('.kword'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
+      if (KA && vOn('kstroke')) { const kw = document.getElementById('kguide'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };
     const answer = ok => {
       if (!cur) return;
