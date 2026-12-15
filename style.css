@@ -880,3 +880,22 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcwm>i{font-style:normal;font-size:clamp(.54rem,2.5vw,.64rem);font-weight:600;color:var(--sub);line-height:1.1}
 .vcwm>small{font-size:clamp(.54rem,2.5vw,.64rem);color:#8b95a8;line-height:1.1}
 .vcwm>small::before{content:"·";margin-right:.18rem;color:#cbd5e1}
+/* 가나 공부 화면 단순화(2026-12-15): 머리줄 하나(‹ 제목 · 진도 숫자 · ⚙) + 가는 진행 바 + 카드 + 버튼. 카드 안에는 글자, 뒤집으면 읽기·그림·문장·예시 단어만 */
+.vkana-on .vbar .kcnt{font-size:.85rem;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.vkana-on .vbar .kgear{padding:.3rem .1rem .3rem .3rem}
+.kprog .bar{height:4px}
+.vkana-on .vcard{padding:1rem;cursor:pointer}
+.vkana-on .vcard.open{cursor:default}
+.vkana-on .kr{display:none}
+.vkana-on .kflip{border:0;background:none;color:var(--sub);font-weight:500;font-size:.9rem;padding:.4rem 1rem;margin-top:.6rem}
+.vkana-on .vcard.open .vfront{padding:0;margin-bottom:clamp(.7rem,2.4dvh,1.2rem)}
+.vkana-on .vcard.open .vsayw{flex-direction:row;justify-content:center;align-items:center;gap:clamp(1rem,5cqw,1.6rem)}
+.vkana-on .vcard.open .kword{font-size:min(calc(34cqw / var(--n,1.4)),10dvh,4.6rem);line-height:1;width:auto}
+.vkana-on .vcard.open .kr{display:block;font-size:min(calc(30cqw / var(--n,1.4)),9dvh,4rem);line-height:1;color:var(--accent);font-weight:700}
+.vkana-on .vcard.open .kstr{height:1.15em}
+.vkana-on #vcard.open .kbk{flex:0 1 auto;justify-content:center;gap:clamp(.7rem,2.4dvh,1.2rem);padding-top:0}
+.vkana-on .kmn{gap:.5rem}
+.vkana-on .kpic{height:min(40dvh,19rem);border:0;border-radius:20px;background:none}
+.vkana-on .kex{border:0;background:none;padding:.2rem .6rem;gap:.5rem}
+.vkana-on .kex b{font-size:clamp(1.15rem,3dvh,1.4rem)}
+@media (max-height:640px){.vkana-on .kpic{height:30dvh}}
