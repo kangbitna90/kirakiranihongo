@@ -885,9 +885,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on .vbar .kcnt{font-size:.85rem;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
 .vkana-on .vbar .kgear{padding:.3rem .1rem .3rem .3rem}
 .kprog .bar{height:4px}
-.vkana-on .vcard{padding:1rem;cursor:pointer}
+.vkana-on .vcard{padding:1rem}
 .vkana-on .vcard.open{cursor:default}
-.vkana-on .kflip{border:0;background:none;color:var(--sub);font-weight:500;font-size:.9rem;padding:.4rem 1rem;margin-top:.6rem}
+.vkana-on .kflip{margin-top:1.1rem;padding:.6rem 1.8rem;font-size:1rem}
 .vkana-on .vcard.open .vfront{display:none}
 .vkana-on #vcard.open .kbk{flex:0 1 auto;justify-content:center;align-items:center;gap:clamp(.6rem,2dvh,1rem);padding-top:0;overflow:visible}
 .krd{border:0;background:none;font:inherit;padding:0;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
