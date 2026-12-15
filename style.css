@@ -857,8 +857,22 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
 .vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
 .vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}
-/* 2026-12-15: 대문 카드에 일본어 읽기(훈독 · 음독)를 둘째 줄로 — 첫 줄(한자 + 한국 훈음)은 그대로 두고 줄만 하나 늘린다
-   (사용자: "그림은 딱 직관적이라서 좋은데 한국한자만 있잖아? … 일본어를 넣어줘") */
-.vcvp figcaption{flex-wrap:wrap;row-gap:.05rem}
-.vcvp .vcvjp{flex:0 0 100%;text-align:center;color:var(--accent);font-size:.78rem;font-weight:700;line-height:1.2;letter-spacing:.01em;white-space:nowrap}
-@media (min-height:760px){.vcvp .vcvjp{font-size:.9rem}}
+/* 2026-12-15b: 대문 카드 — 참고 이미지(IMG_6531)의 짜임(그림 · 한자+일본어 훈독 · 한국 훈음 · 구분선 · 대표 단어 + 히라가나 · 뜻)을
+   110px 안팎 3열 카드에 맞게 다시 짠 판. 글자가 빽빽해지지 않게 대표 단어 줄은 두 줄로 쌓아 올린다. */
+.vcover .vcvp{gap:clamp(.32rem,1.6vw,.5rem);align-items:stretch;justify-content:center}
+.vcover .vcvp figure{display:flex;flex-direction:column;align-items:stretch;gap:0;flex:1 1 0;min-width:0;max-width:none;padding:0;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 24px -20px rgba(80,54,24,.55),0 2px 6px -4px rgba(80,54,24,.16);overflow:hidden;rotate:0deg;translate:none}
+.vcpi{display:flex;align-items:center;justify-content:center;padding:.42rem .42rem 0}
+.vcover .vcpi svg,.vcover .vcpi img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1;border-radius:15px;overflow:hidden}
+.vcover .vcvp figcaption{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.34rem;width:100%;margin:0;padding:.42rem .46rem .5rem;font-size:inherit;color:var(--ink);white-space:normal;overflow:visible;text-overflow:clip}
+.vcrow{display:flex;align-items:center;justify-content:space-between;gap:.16rem;min-width:0}
+.vcover .vcvp figcaption .vck>b{font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif;font-weight:700;font-size:clamp(1.4rem,6.2vw,1.8rem);line-height:1;color:#1E293B}
+.vcrs{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;min-width:0}
+.vcover .vcvp figcaption .vck .vcrs>i{font-style:normal;font-size:clamp(.7rem,3vw,.88rem);line-height:1;font-weight:800;color:var(--accent);letter-spacing:.01em}
+.vcover .vcvp figcaption .vck .vcrs>small{font-size:clamp(.54rem,2.45vw,.64rem);line-height:1.1;color:var(--sub);white-space:nowrap}
+.vcw{flex-direction:column;align-items:flex-start;gap:.2rem;border-top:1px solid var(--line);margin:0 -.46rem -.5rem;padding:.44rem .46rem .52rem;border-radius:0 0 19px 19px;background:var(--vct,#FDF7EE)}
+.vc[data-c="日"]{--vct:#FDF4E5}.vc[data-c="山"]{--vct:#F1F7F1}.vc[data-c="木"]{--vct:#F3F7EA}
+.vcover .vcvp figcaption .vcw>b{font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif;font-size:clamp(.85rem,3.85vw,1rem);line-height:1.05;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.vcwm{display:flex;flex-direction:row;align-items:baseline;gap:.2rem;white-space:nowrap}
+.vcwm>i{font-style:normal;font-size:clamp(.54rem,2.5vw,.64rem);font-weight:600;color:var(--sub);line-height:1.1}
+.vcwm>small{font-size:clamp(.54rem,2.5vw,.64rem);color:#8b95a8;line-height:1.1}
+.vcwm>small::before{content:"·";margin-right:.18rem;color:#cbd5e1}
