@@ -580,7 +580,9 @@ const VFREE = { 3: 20 };
 // 두 급수에 같이 들어 있는 단어 수(N4·N2 紹介·招待, 사용자 결정 2026-12-13). 전체 단어 수 표시는 이만큼 빼서 9,000개로 보인다.
 const VDUP = 2;
 // 앱(아이폰·안드로이드)에서는 'vpro' 를 스토어 구매 확인 결과로만 채운다 (아래 '앱 결제').
-const vPro = () => localStorage.getItem('vpro') === '1';
+// 검수용 링크(?app=1&full=1): 브라우저 미리보기에서만 전부 열어 보여 준다. 앱(Capacitor) 안에서는 절대 켜지지 않고, 탭을 닫으면 사라진다(sessionStorage)
+const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
+const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
 
 // ---------- 앱 결제 (Capacitor 앱 안에서만) ----------
@@ -1401,7 +1403,10 @@ function kpadInit(pad) {
   cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); const r = fitc(); last = P(e, r); line(last, [last[0] + .01, last[1]]); });
   cv.addEventListener('pointermove', e => { if (!last) return; const q = P(e, cv.getBoundingClientRect()); line(last, q); last = q; });
   const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  er.onclick = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+  // 손가락으로 쓴 직후에는 click 이 오지 않는 기기가 있어(아이폰) 누르는 순간(pointerdown)에 바로 바꾼다. click 은 키보드용
+  const tog = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+  er.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tog(); });
+  er.onclick = e => { if (!e.detail) tog(); };
 }
 function vocab(l, ci) {
   document.body.classList.add('vmode');
