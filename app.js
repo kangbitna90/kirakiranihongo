@@ -1378,10 +1378,31 @@ function kmemo(c) {
   const pic = KPIC.has(c) ? `<img class="kpic" src="img/kana/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">` : '';
   return `<div class="kmn">${pic}<p class="kmemo">${esc(m)}</p></div>`;
 }
-const kwHref = w => { const l = w[0] === hira(w[0]) ? 'h' : 'k'; return `${vhref(l)}/write/${KROWS[l].indexOf(w) + 1}`; };
-// 왕초보 카드: 앞면은 글자만 크게, 뒤집으면 한글 읽기·로마자와 예시 단어(누르면 소리)
-const kanaCard = w => `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip" id="vflip">눌러서 읽기 보기</button></div>
-  <div class="vbk kbk" id="vbk" hidden><p class="kread"><b>${w[2]}</b><a class="kwlink" href="${kwHref(w)}">✍ 써 보기</a></p>${kmemo(w[0])}${w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요 (예: ほんを よむ 책을 읽다)' : '단어에 잘 나오지 않는 글자예요'}</p>`}</div>`;
+// 왕초보 카드(2026-12-16): 앞면은 글자 하나만. 뒤집으면 한글 읽기 → 따라 쓰는 칸(획순 가이드 위에 손으로 쓰고, 지우개 토글로 지운다) → 연상 그림·문장·예시 단어 한 묶음
+const kanaCard = w => {
+  const m = kmemo(w[0]), pic = (m.match(/<img[^>]*>/) || [''])[0], txt = m.replace(/<img[^>]*>/, '').replace(/^<div class="kmn">|<\/div>$/g, '');
+  const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
+  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
+  <div class="vbk kbk" id="vbk" hidden><button class="krd" id="krd" aria-label="발음 듣기"><b>${w[2]}</b></button>
+    <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers" aria-pressed="false">지우개</button></div>
+    <div class="kinfo2">${pic}<div class="kit">${txt}${ex}</div></div></div>`;
+};
+// 따라 쓰는 칸: 캔버스에 손가락으로 자유롭게 쓴다. 지우개를 켜면 문지른 곳이 지워진다
+function kpadInit(pad) {
+  const cv = pad.querySelector('canvas'), er = pad.querySelector('.kers'), ctx = cv.getContext('2d');
+  let last = null, erase = false;
+  const fitc = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); } return r; };
+  const P = (e, r) => [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+  const line = (a, b) => {
+    ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = getComputedStyle(pad).color; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = cv.height * (erase ? .16 : .055);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); const r = fitc(); last = P(e, r); line(last, [last[0] + .01, last[1]]); });
+  cv.addEventListener('pointermove', e => { if (!last) return; const q = P(e, cv.getBoundingClientRect()); line(last, q); last = q; });
+  const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  er.onclick = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+}
 function vocab(l, ci) {
   document.body.classList.add('vmode');
   app.innerHTML = '<div class="vapp"><p class="note">단어를 불러오는 중…</p></div>';
@@ -1392,16 +1413,17 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a><b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a></div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
-     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">카드 뒷면에 보일 것</b>
+     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
+      ${KA ? `<label class="sw vrow"><span>소리</span><input type="checkbox" id="ksnd"${vSnd() ? ' checked' : ''}><i></i></label>` : ''}
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
       <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
     const sheet = document.getElementById('vsheet');
     // 공부 중에 '홈'을 누르면 한 번 묻는다: 기록은 답할 때마다 저장되니 그만둬도 괜찮다고 안심시키고, 계속하기를 기본으로
-    app.querySelector('.vhomeb').onclick = e => {
+    app.querySelector(KA ? '.vback' : '.vhomeb').onclick = e => {
       if (!document.getElementById('vcard') || document.querySelector('.vpop')) return; // 카드가 없으면(잠긴 급수·완료 화면) 바로 나간다
       e.preventDefault();
       const h = head(), d = document.createElement('div'), prevKeys = vkeys;
@@ -1414,7 +1436,7 @@ function vocab(l, ci) {
       vkeys = k => { if (k.key === 'Escape' || k.key === 'Enter') close(); };
       document.getElementById('vqstay').onclick = close;
       d.onclick = k => { if (k.target === d) close(); };
-      document.getElementById('vqgo').onclick = () => { d.remove(); location.hash = '#/vocab'; };
+      document.getElementById('vqgo').onclick = () => { d.remove(); location.hash = KA ? vhref(l) : '#/vocab'; };
     };
     const openSheet = on => { sheet.hidden = !on; const g = document.getElementById('vgear'); if (g) g.setAttribute('aria-expanded', on); };
     document.getElementById('vsclose').onclick = () => openSheet(false);
@@ -1423,10 +1445,11 @@ function vocab(l, ci) {
     document.getElementById('vtg').onchange = e => {
       const k = e.target.dataset.k; if (!k) return;
       const [, , c] = (KA ? KVT : VT).find(v => v[0] === k), on = e.target.checked;
-      if (k === 'kstroke' && flipped) { const kw = app.querySelector('.kword'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.textContent = cur[0]; }
+      if (k === 'kstroke' && flipped) { const kw = document.getElementById('kguide'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.innerHTML = ''; }
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
     };
     const box = document.getElementById('vbox');
+    if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
     {
       const sr = document.getElementById('vsr');
       sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
@@ -1463,10 +1486,14 @@ function vocab(l, ci) {
       cur = queue.shift(); flipped = false;
       const w = cur, s = VS[vkey(w)] || [], prevWrong = phase === 1 && W.has(vkey(w));
       const chip = phase === 2 ? '<span class="vst no">틀린 단어 다시</span>' : prevWrong ? '<span class="vst no">지난 회독에서 틀림</span>' : !s[1] ? `<span class="vst new">새 ${vunit(l)}</span>` : `<span class="vst">${s[1]}번 봄</span>`;
-      box.innerHTML = `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
+      if (KA) document.getElementById('kcnt').textContent = phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`;
+      box.innerHTML = KA ? `<div class="vprog kprog"><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i></div>
+      <div class="card vcard" id="vcard">
+${kanaCard(w)}</div>
+      <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>` : `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
         <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${KA || w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
-${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
+${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
         <div class="vbk" id="vbk" hidden>
           <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
@@ -1480,8 +1507,9 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
-      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1]); if (KA && flipped && vOn('kstroke')) kstroke(app.querySelector('.kword'), cur[0]); };
-      document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
+      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1]); };
+      if (KA) { kpadInit(document.getElementById('kpad')); document.getElementById('krd').onclick = () => { if (swiped) return; ksay(cur); if (vOn('kstroke')) kstroke(document.getElementById('kguide'), cur[0]); }; }
+      if (!KA) document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
         t.classList.toggle('off', !on); t.textContent = on ? '🔊' : '🔇'; t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', `소리 ${on ? '끄기' : '켜기'}`);
       };
@@ -1498,7 +1526,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
     let swiped = false;
     const swipe = card => {
       let x0 = null, y0 = 0, dx = 0;
-      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a,.vsnd,.vgear,.kex') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
+      card.addEventListener('pointerdown', e => { if (e.target.closest('.spk,.vpk,a,.vsnd,.vgear,.kex,.kpad') || e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; swiped = false; card.style.transition = 'none'; });
       card.addEventListener('pointermove', e => {
         if (x0 === null) return; dx = e.clientX - x0;
         if (!swiped && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; card.setPointerCapture?.(e.pointerId); }
@@ -1534,7 +1562,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
       document.getElementById('vcard').classList.add('open');
       vfit();
       KA ? ksay(cur) : vSay(cur[1]);
-      if (KA && vOn('kstroke')) { const kw = app.querySelector('.kword'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
+      if (KA && vOn('kstroke')) { const kw = document.getElementById('kguide'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };
     const answer = ok => {
       if (!cur) return;
@@ -1547,7 +1575,7 @@ ${KA ? kanaCard(w) : `        <div class="vfront"><button class="vsayw" id="vsay
     const end = () => {
       vkeys = null;
       const wrong = rows.filter(w => X.has(vkey(w))), MAX = 6;
-      head(); document.getElementById('vround').textContent = `· ${r}회독 완료`;
+      head(); { const rd = document.getElementById('vround'); if (rd) rd.textContent = `· ${r}회독 완료`; } if (KA) document.getElementById('kcnt').textContent = `${r}회독 완료`;
       C.d = r; C.w = [...X]; S.clear(); O.clear(); X.clear(); saveC();
       const nx = vplay(CH, ci + 1, open) && CH[ci + 1];
       box.innerHTML = `<div class="card vend"><h2>🎉 ${ci + 1}장 ${r}회독 완료!</h2><p>${rows.length.toLocaleString()}개를 모두 맞혔어요.${wrong.length ? `<br>틀렸던 <b>${wrong.length}</b>개는 다음 회독에서 먼저 나옵니다.` : '<br>한 번도 틀리지 않았어요!'}</p>
