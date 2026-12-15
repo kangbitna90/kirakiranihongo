@@ -1403,7 +1403,10 @@ function kpadInit(pad) {
   cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); const r = fitc(); last = P(e, r); line(last, [last[0] + .01, last[1]]); });
   cv.addEventListener('pointermove', e => { if (!last) return; const q = P(e, cv.getBoundingClientRect()); line(last, q); last = q; });
   const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  er.onclick = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+  // 손가락으로 쓴 직후에는 click 이 오지 않는 기기가 있어(아이폰) 누르는 순간(pointerdown)에 바로 바꾼다. click 은 키보드용
+  const tog = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
+  er.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tog(); });
+  er.onclick = e => { if (!e.detail) tog(); };
 }
 function vocab(l, ci) {
   document.body.classList.add('vmode');
