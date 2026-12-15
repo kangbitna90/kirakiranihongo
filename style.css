@@ -869,8 +869,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcrs{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;min-width:0}
 .vcover .vcvp figcaption .vck .vcrs>i{font-style:normal;font-size:clamp(.7rem,3vw,.88rem);line-height:1;font-weight:800;color:var(--accent);letter-spacing:.01em}
 .vcover .vcvp figcaption .vck .vcrs>small{font-size:clamp(.54rem,2.45vw,.64rem);line-height:1.1;color:var(--sub);white-space:nowrap}
-.vcw{flex-direction:column;align-items:flex-start;gap:.2rem;border-top:1px solid var(--line);margin:0 -.46rem -.5rem;padding:.44rem .46rem .52rem;border-radius:0 0 19px 19px;background:var(--vct,#FDF7EE)}
-.vc[data-c="日"]{--vct:#FDF4E5}.vc[data-c="山"]{--vct:#F1F7F1}.vc[data-c="木"]{--vct:#F3F7EA}
+/* 2026-12-15: 카드 아래 대표 단어 칸의 연한 컬러 바탕(日 크림·山 연두·木 연녹)은 가독성을 떨어뜨려 걷어냈다.
+   카드 전체를 흰 바탕으로 통일하고, 위 한자 줄과 아래 단어 줄은 얇은 구분선 하나로만 나눈다. */
+.vcw{flex-direction:column;align-items:flex-start;gap:.2rem;border-top:1px solid var(--line);margin:0 -.46rem -.5rem;padding:.46rem .46rem .52rem;background:#fff}
 /* 대문은 밝은 바탕으로 그린 화면이라, 아이폰이 다크 모드여도 이 화면 안에서는 밝은 테마 값을 그대로 쓴다
    (다크 모드에서 제목이 흰 글씨로 사라지고 카드 한자도 안 보이던 문제) */
 .vcover{--bg:#FBF9F5;--card:#fff;--ink:#1E293B;--sub:#64748b;--line:#ece6da;--accent:#D97706;--gold:#F59E0B;--soft:#fff6e8;color:var(--ink)}
