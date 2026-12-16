@@ -1388,29 +1388,28 @@ function kmemo(c) {
 const kanaCard = w => {
   const m = kmemo(w[0]), pic = (m.match(/<img[^>]*>/) || [''])[0], txt = m.replace(/<img[^>]*>/, '').replace(/^<div class="kmn">|<\/div>$/g, '');
   const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
-  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
+  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.15, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
   <div class="vbk kbk" id="vbk" hidden><button class="krd" id="krd" aria-label="발음 듣기"><b>${w[2]}</b></button>
-    <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers" aria-pressed="false">지우개</button></div>
+    <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers">지우개</button></div>
     <div class="kinfo2">${pic}<div class="kit">${txt}${ex}</div></div></div>`;
 };
 // 따라 쓰는 칸: 캔버스에 손가락으로 자유롭게 쓴다. 지우개를 켜면 문지른 곳이 지워진다
 function kpadInit(pad) {
   const cv = pad.querySelector('canvas'), er = pad.querySelector('.kers'), ctx = cv.getContext('2d');
-  let last = null, erase = false;
+  let last = null;
   const fitc = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); } return r; };
   const P = (e, r) => [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
   const line = (a, b) => {
-    ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
-    ctx.strokeStyle = getComputedStyle(pad).color; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = cv.height * (erase ? .16 : .055);
+        ctx.strokeStyle = getComputedStyle(pad).color; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = cv.height * .055;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); const r = fitc(); last = P(e, r); line(last, [last[0] + .01, last[1]]); });
   cv.addEventListener('pointermove', e => { if (!last) return; const q = P(e, cv.getBoundingClientRect()); line(last, q); last = q; });
   const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  // 손가락으로 쓴 직후에는 click 이 오지 않는 기기가 있어(아이폰) 누르는 순간(pointerdown)에 바로 바꾼다. click 은 키보드용
-  const tog = () => { erase = !erase; er.setAttribute('aria-pressed', erase); pad.classList.toggle('erasing', erase); };
-  er.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tog(); });
-  er.onclick = e => { if (!e.detail) tog(); };
+  // 지우개: 누르면 쓴 글씨가 한 번에 전부 지워진다(사용자 2026-12-16). 손가락으로 쓴 직후에는 click 이 오지 않는 기기가 있어(아이폰) 누르는 순간(pointerdown)에 지운다. click 은 키보드용
+  const clear = () => { ctx.clearRect(0, 0, cv.width, cv.height); last = null; er.classList.remove('hit'); void er.offsetWidth; er.classList.add('hit'); };
+  er.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); clear(); });
+  er.onclick = e => { if (!e.detail) clear(); };
 }
 function vocab(l, ci) {
   document.body.classList.add('vmode');
@@ -1629,7 +1628,7 @@ document.getElementById('search').onsubmit = e => { e.preventDefault(); location
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); } });
 if (INAPP || PREVIEW) {
   // 앱(또는 ?app=1 미리보기): 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
-  document.body.classList.add('inapp');
+  document.body.classList.add('inapp'); if (INAPP) document.body.classList.add('native'); // .native = 실제 앱: 상태바 밑까지 그리므로 위 최소 여백이 필요하다
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
