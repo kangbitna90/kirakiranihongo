@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261215s'
+V = '20261216c'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -317,7 +317,8 @@ _CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
 _JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
 
 _CHO_OF = {'ㄱ': 1, 'ㄲ': 1, 'ㅋ': 1, 'ㅂ': 17, 'ㅃ': 17, 'ㅍ': 17}
-_LONGV = ('ㅗ', 'ㅛ', 'ㅜ', 'ㅠ')
+_NOLONG = ('みずうみ', 'つつうら')   # す·つ·ず 뒤의 う 가 긴소리가 아닌 낱말 (湖·津々浦々)
+_LONGV = ('ㅗ', 'ㅛ', 'ㅜ', 'ㅠ', 'ㅡ')   # す·つ·ず 는 ㅡ: 数学 스가쿠, 交通 코츠
 
 
 def _syl(cho, jung, jong=0):
@@ -433,10 +434,12 @@ def kana_to_hangul(kana, surface='', lead=''):
     keep_u = bool(surface) and surface != kana and any(_is_kanji(c) for c in surface) \
         and surface[-1] in ('う', 'ウ') and kana[-1:] in ('う', 'ウ')
     units = _units(kana)
-    kept = []
+    keep_at = {m.start() + w.index('う', 1) for w in _NOLONG for m in re.finditer(w, kana)}
+    kept, cut = [], -1   # cut: 바로 앞에서 뺀 う 의 위치. ごうう(豪雨)·ゆううつ(憂鬱)의 둘째 う 는 남긴다
     for u in units:
-        if u[0] == 'S' and u[2] > 0 and kana[u[2]] in ('う', 'ウ') and kept and kept[-1][0] == 'S':
+        if u[0] == 'S' and u[2] > 0 and kana[u[2]] in ('う', 'ウ') and kept and kept[-1][0] == 'S' and cut != u[2] - 1 and u[2] not in keep_at:
             if _vowel(kept[-1][1]) in _LONGV and not (keep_u and u[2] == len(kana) - 1):
+                cut = u[2]
                 continue
         kept.append(u)
     out, warn = list(lead), []
@@ -835,7 +838,7 @@ ABOUT = '''
 
 <h2>숫자로 보기</h2>
 <ul>
-<li>한자 <b>2,136자</b> — N5 88자 · N4 176자 · N3 414자 · N2 430자 · N1 1,028자</li>
+<li>한자 <b>2,136자</b> — N5 88자 · N4 176자 · N3 414자 · N2 429자 · N1 1,029자</li>
 <li>단어와 예문 <b>6,006쌍</b></li>
 <li>연상 그림 <b>2,136장</b></li>
 <li>그림 조각(부품) <b>820가지</b></li>

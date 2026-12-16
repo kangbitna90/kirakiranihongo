@@ -16,6 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 급수별 기준. 2026-12-13 에 N3 2,126→2,100(덜 핵심적인 보강 단어 26개 정리), N2 2,074→2,100(새 단어 26개)으로
 # 맞춰 20단어 장 수가 105장으로 딱 떨어진다. 전체 9,000개는 그대로다.
 TARGET = {5: 800, 4: 900, 3: 2100, 2: 2100, 1: 3100}
+# 일부러 두 급수(N4·N2)에 함께 둔 단어 (2026-12-13 결정, app.js VDUP 와 개수를 맞출 것)
+DUP_OK = {'紹介|しょうかい', '招待|しょうたい'}
 KANJI = re.compile(r'[\u4e00-\u9fff]')
 KANA = re.compile(r'^[\u3041-\u309f\u30a1-\u30fa\u30fc\u309d\u309e]*$')
 LATIN = re.compile(r'[A-Za-z]')
@@ -84,7 +86,9 @@ def main():
             if KANJI.search(surf) and not han:
                 warn.append(f'{at}: 상용한자 칸이 빕니다 (앱 한자 목록에 없는 글자)')
             key = surf + '|' + read
-            if key in seen:
+            if key in seen and key in DUP_OK:
+                pass
+            elif key in seen:
                 errs.append(f'{at}: {seen[key]} 와(과) 같은 단어입니다 ({key})')
             else:
                 seen[key] = f'N{l}'
