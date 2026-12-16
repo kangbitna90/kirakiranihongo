@@ -850,8 +850,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
 /* 브라우저 미리보기(?app=1, 사파리 탭): 상태바는 브라우저 주소창 위에 있어 화면 안에 자리를 비울 필요가 없다.
    59px 를 비워 두면 주소창 밑에 빈 띠가 생겨 전체가 아래로 쏠려 보인다(사용자 캡처 2026-12-17) → 위아래를 같은 여백(20px)으로 */
-.inapp:not(.native) .vapp{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
-.inapp:not(.native) .vcover{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
+.inapp:not(.native):not(.standalone) .vapp{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
+.inapp:not(.native):not(.standalone) .vcover{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}
@@ -925,3 +925,6 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 대문 그림 카드가 아래로 쏠려 보여(사용자 2026-12-16) 카드 위 간격은 좁게, 아래 간격은 넓게 3:3:5:5 로 나눈다 */
 .vcover .vcvmid{display:grid;grid-template-columns:100%;grid-template-rows:3fr auto 3fr auto 5fr auto 5fr;justify-items:center}
 .vcover .vcvmid>.vcvh{grid-row:2}.vcover .vcvmid>.vcvp{grid-row:4}.vcover .vcvmid>.vcvf{grid-row:6}
+/* 홈 화면에 추가해 전체 화면으로 연 경우(.standalone): 상태바 바로 밑에서 시작해 실제 앱과 같은 자리에 놓인다 */
+.inapp.standalone .vapp{padding-top:env(safe-area-inset-top,0px)}
+.inapp.standalone .vcover{padding-top:calc(env(safe-area-inset-top,0px) + .55rem)}
