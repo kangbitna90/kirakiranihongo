@@ -610,7 +610,7 @@ def kanji_page(ch):
     # 그림 세 칸
     parts_svg = svg_color(ch, d.get('p') or [])
     strokes_svg = svg_strokes(ch, d.get('p') or [], strokes)
-    pic_img = f'<img class="kv" src="/img/{ord(ch):x}.webp" alt="{esc(pic)}" width="260" height="260" loading="eager" decoding="async">'
+    pic_img = f'<img class="kv" src="/img/{ord(ch):x}.webp?v={V}" alt="{esc(pic)}" width="260" height="260" loading="eager" decoding="async">'
 
     # 기본 정보
     info = ['<section class="card kinfo"><div class="ch2"><h2>기본 정보</h2></div><dl class="read">']
