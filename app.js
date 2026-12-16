@@ -304,8 +304,9 @@ const kIsHangul = c => c >= '\uAC00' && c <= '\uD7A3';
 const kIsKanji = c => (c >= '\u4e00' && c <= '\u9fff') || (c >= '\u3400' && c <= '\u4dbf') || (c >= '\uf900' && c <= '\ufaff');
 const kIsKata = c => c >= '\u30a1' && c <= '\u30ff';
 const kSetJong = (s, jong) => { const [c, u, j] = kParts(s); return j ? s : kSyl(KCHO[c], KJUNG[u], jong); };
+const K_NOLONG = ['みずうみ', 'つつうら'];   // す·つ·ず 뒤의 う 가 긴소리가 아닌 낱말 (湖·津々浦々)
 const kChoJong = { 'ㄱ': 1, 'ㄲ': 1, 'ㅋ': 1, 'ㅂ': 17, 'ㅃ': 17, 'ㅍ': 17 };
-const K_LONGV = 'ㅗㅛㅜㅠ';   // お단·う단 + う, ー 로 길게 읽는 모음
+const K_LONGV = 'ㅗㅛㅜㅠㅡ';   // お단·う단(す·つ·ず 는 ㅡ) + う, ー 로 길게 읽는 모음
 
 const KANA = {};
 [['あいうえお', '아이우에오'], ['かきくけこ', '카키쿠케코'], ['がぎぐげご', '가기구게고'],
@@ -371,11 +372,14 @@ function kanaToHangul(kana, surface, lead) {
   const keepU = !!surface && surface !== kana && [...surface].some(kIsKanji)
     && 'うウ'.includes(surface.slice(-1)) && 'うウ'.includes(kana.slice(-1));
   const units = kUnits(kana);
+  const keepAt = new Set();   // 긴소리가 아닌 う (みず+うみ 처럼 낱말 경계)
+  K_NOLONG.forEach(w => { for (let i = kana.indexOf(w); i >= 0; i = kana.indexOf(w, i + 1)) keepAt.add(i + w.indexOf('う', 1)); });
   const kept = [];
+  let cut = -1;   // 바로 앞에서 뺀 う 의 위치: ごうう(豪雨)·ゆううつ(憂鬱)의 둘째 う 는 새 낱말이라 남긴다
   units.forEach(u => {
-    if (u[0] === 'S' && u[2] > 0 && 'うウ'.includes(kana[u[2]]) && kept.length && kept[kept.length - 1][0] === 'S') {
+    if (u[0] === 'S' && u[2] > 0 && 'うウ'.includes(kana[u[2]]) && kept.length && kept[kept.length - 1][0] === 'S' && cut !== u[2] - 1 && !keepAt.has(u[2])) {
       const prev = kept[kept.length - 1][1];
-      if (K_LONGV.includes(KJUNG[kParts(prev)[1]]) && !(keepU && u[2] === kana.length - 1)) return;
+      if (K_LONGV.includes(KJUNG[kParts(prev)[1]]) && !(keepU && u[2] === kana.length - 1)) { cut = u[2]; return; }
     }
     kept.push(u);
   });
