@@ -926,5 +926,6 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcover .vcvmid{display:grid;grid-template-columns:100%;grid-template-rows:3fr auto 3fr auto 5fr auto 5fr;justify-items:center}
 .vcover .vcvmid>.vcvh{grid-row:2}.vcover .vcvmid>.vcvp{grid-row:4}.vcover .vcvmid>.vcvf{grid-row:6}
 /* 홈 화면에 추가해 전체 화면으로 연 경우(.standalone): 상태바 바로 밑에서 시작해 실제 앱과 같은 자리에 놓인다 */
-.inapp.standalone .vapp{padding-top:env(safe-area-inset-top,0px)}
-.inapp.standalone .vcover{padding-top:calc(env(safe-area-inset-top,0px) + .55rem)}
+/* 전체 화면 모드에서는 화면이 이미 상태바 밑에서 시작하므로 상태바 높이를 또 더하지 않는다(더하면 59px 내려감) */
+.inapp.standalone .vapp{padding-top:0}
+.inapp.standalone .vcover{padding-top:.55rem}
