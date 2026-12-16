@@ -268,7 +268,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AY.has(h) ? '?v=20261217d' : AX.has(h) ? '?v=20261217c' : AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AZ.has(h) ? '?v=20261217e' : AY.has(h) ? '?v=20261217d' : AX.has(h) ? '?v=20261217c' : AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -930,6 +930,8 @@ const AX = new Set([
   'taumeeo5jpyc', 'x44n5gcihbni', 'xf64wnstoze5']);
 // 2026-12-17: 단어 음성 6개(欄·硫黄·羽毛·度·匂う·傑出)를 직접 녹음한 소리로 같은 경로에 덮어썼다. AX 에 있던 것도 이쪽이 먼저다.
 const AY = new Set(['2zomagzvj04on', '1fev6q86pyrmb', '19swqtt9k9xb0', '16hclvsz8rq9s', '48i3fra5wv96', '3329byr3rag76']);
+// 2026-12-17: は·へ를 わ·え로 읽던 예문 7개(部屋の有り様·すり減る·働いています·はれて·母は·葉·花)를 같은 경로에 다시 녹음해 덮어썼다(한자 원문 기준, 읽기가 바로 서도록 표기는 조금 다듬음).
+const AZ = new Set(['1fxqshwpfekkr', '1m29r4sex5vb4', '1r1wd4pejkshr', '25kaimpaugc0', '2fr9wasyoojiq', '2jtu8rpzm2fqc', '56hb1ln4ux3g']);
 
 
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
