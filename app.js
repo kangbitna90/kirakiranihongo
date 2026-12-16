@@ -268,7 +268,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AX.has(h) ? '?v=20261217c' : AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -914,6 +914,19 @@ const AW = new Set(['1vijg2npoyggz', 'nuv5rdca4x95', '3dj6t40dvprbp', '3dj72gqzr
   '1lp8x5977el1d', '2w97t7hn4b0ck', '2w97vjoalbcfq', '2w97wbqiezggs', '3ry53zaizh25m', '2w97tzjuxz4dm',
   '3lu21e2n4x7yw', '3gc4w1z8kce5h', '2vwkrv2350mkm', 'uf5mzqlca2mb', '2w8fqlmv3s2cs', '3r7k8ecxnlzl3',
   '3t43gp0d6bywl', '2esvxixi59wee']);
+// 2026-12-17: 단어 음성 41개·예문 음성 6개를 직접 골라 새로 녹음해 같은 경로에 덮어썼다. 아이폰 사파리가
+// 예전 소리를 계속 들려주지 않도록 이 51개만 주소에 새 버전을 붙인다(AV·AW에 이미 있던 2개도 이쪽이 먼저다).
+const AX = new Set([
+  '109jgi1pxsho8', '13lttckutmemt', '13os0usshuq18', '16gkuyvglagpu', '16hclvsz8rq9s', '16hcswcxnsqja',
+  '18gp4c49pfo2v', '19swqtt9k9xb0', '1cgqp521p637q', '1fev6q86pyrmb', '1jj1bbl9qdsqd', '1jsw2t7eni2qo',
+  '1nekj19f25l5t', '1oej4b7tkf3vu', '1rnh3tdj0og1s', '1usbdrs0f9mxg', '243dvvs6fcl3j', '28wkxs1zrhyaf',
+  '2d5flqti9epae', '2fiasgcmwcf', '2hjxs91tdtrcz', '2iy9qxjs4yvnx', '2lrbl8fe8yub6', '2muxpmn8pizm4',
+  '2zoa7imlndqbw', '31n2ko6ah2l48', '31q3lzudtcv92', '3491bjnga53tw', '34idoj94kod6v', '36o7ma6o78sf1',
+  '376928rkxze8h', '37xup5k5hze4y', '3cz12gaxvdswe', '3g7965l60r992', '3gk4vgkqfu48y', '3gllpnrftwbwq',
+  '3h47yb4gy9nfr', '3kihwgkn7ocb2', '3l4k2gsxxaypo', '3qdc5ass9199c', '3rkt6jrmldf5q', '3ruiw56ouogde',
+  '3sq11yw35vcsd', '48i3fra5wv96', '6azqlx7dn15m', 'c7d6uguboz1v', 'p7wt56fchwe9', 'sp5rte54drjr',
+  'taumeeo5jpyc', 'x44n5gcihbni', 'xf64wnstoze5']);
+
 
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
 const KROWS = (() => {
