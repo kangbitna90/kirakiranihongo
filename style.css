@@ -910,13 +910,15 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kers{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:1;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:.28rem .7rem;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
 .kers:active{background:var(--accent);border-color:var(--accent);color:#fff}.kers.hit{animation:kershit .35s}
 @keyframes kershit{0%{background:var(--accent);border-color:var(--accent);color:#fff}100%{}}
-.kinfo2{display:flex;align-items:center;justify-content:center;gap:.8rem;max-width:100%;min-height:0}
+.kinfo2{display:flex;align-items:center;justify-content:center;gap:.85rem;max-width:100%;min-height:0}
 .kinfo2 .kpic{flex:0 0 auto;height:clamp(4.6rem,14dvh,7.5rem);min-height:0;border:0;border-radius:14px;background:none}
+/* 오십음도 청음 그림(2026-12-17): 왼쪽 정사각형 그림 + 오른쪽 [단어 뜻 🔊] 버튼이 한 줄 가운데에. 그림은 카드 안에서 버튼 높이와 균형이 맞는 크기로 */
+.kinfo2 .kpic.kgp{height:clamp(4.4rem,9.8dvh,5.6rem);border-radius:14px}
 .kit{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-width:0;text-align:left}
 .kinfo2>.kit:only-child{align-items:center;text-align:center}
 .vkana-on .kit .kmemo{font-size:clamp(.88rem,2.2dvh,1rem);line-height:1.4}
-.vkana-on .kex{border:0;background:none;padding:0;gap:.45rem}
-.vkana-on .kex b{font-size:clamp(1.05rem,2.7dvh,1.25rem)}.vkana-on .kex span{font-size:.88rem}.vkana-on .kex i{font-size:.85rem}
+.vkana-on .kex{border:1px solid var(--line);background:var(--bg,#FBF9F5);padding:.45rem .85rem;gap:.5rem;border-radius:12px;line-height:1.25}
+.vkana-on .kex b{font-size:clamp(1.15rem,2.8dvh,1.3rem)}.vkana-on .kex span{font-size:.9rem}.vkana-on .kex i{font-size:.9rem}
 .nokpic .kinfo2 .kit{align-items:center;text-align:center}
 /* 대문 배지(2026-12-16 사용자: 글씨 줄이 안 맞음): 숫자만 크게 하던 것을 같은 크기로 맞춰 한 줄에 가지런히 */
 .vcover .vcvbadge b{font-size:1em;font-weight:800}
