@@ -900,7 +900,12 @@ const KV = new Set();
 const AV = new Set(['3rj2ulnz0vvxg', '2w13w8uraejvw', '37juxcwhjc69e', '25kwyncsdjm8h', 'xip2k1ctjlxv',
   '3r3ofjwdy8bjj', '30tx17edj45v0', '1xporqjq099ow', '2kwvcnwhqjmqx', 'nwtvjf5jvlgm', '2buh4gzrj8w5e',
   '2c9nhyck8tfp5', '152xqtq14bjv2', '28wkxs1zrhyaf', '376928rkxze8h', '2wvkscegd5kw', '2qwjbueumsayg',
-  '153m2lz7lnq1d', '2nhlhsdpagw9m', '2xeortwg7xgoq']);
+  '153m2lz7lnq1d', '2nhlhsdpagw9m', '2xeortwg7xgoq',
+  // 같은 날: は·へ 를 わ·え 로 읽던 읽기·단어 소리 19개도 같은 경로에 다시 녹음했다
+  '2yc7u9y3s1fj', 'hzdi0k82uohd', '58cc60rciryo', '1emiug9znom4i', '38lgivk23d8g9', '2wsn4ftisb2vx',
+  '30sclc2o831q9', 'hmz9ciqg85ew', '3mznodr63jb4p', '1yljtmij6kabc', '1xzl84fn4r86k', 'aq1d0noorygl',
+  'zmb6ob4auvxa', '31f0e3ovpotdx', '13kfxs9h5ojg1', '2y463b0xh2lwq', 'eu1hdp888x00', 'spph9582kd0d',
+  '3nb9pgwz55he3']);
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
 const KROWS = (() => {
   const L = KANA_SRC.split('\n').map(x => x.split('|'));
