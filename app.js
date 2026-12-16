@@ -268,7 +268,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -534,7 +534,8 @@ function part(el) {
 
 function search(q) {
   const s = q.trim().toLowerCase();
-  const ids = s ? K.map((_, i) => i).filter(i => { const r = K[i]; return s.includes(r[0]) || r[5].includes(s) || [...r[3], ...r[4]].some(x => x.replace(/[.-]/g, '') === s) || r[6].some(x => x.includes(s)); }) : [];
+  // 그림 조각(r[7])도 검색한다: 氵 처럼 부품 이름으로 찾으면 그 조각이 든 한자가 나온다.
+  const ids = s ? K.map((_, i) => i).filter(i => { const r = K[i]; return s.includes(r[0]) || r[5].includes(s) || [...r[3], ...r[4]].some(x => x.replace(/[.-]/g, '') === s) || r[6].some(x => x.includes(s)) || r[7].includes(s); }) : [];
   app.innerHTML = `<h1>"${esc(q)}" 검색 결과 ${ids.length}자</h1>${ids.length ? grid(ids) : '<p>결과가 없습니다. 한자, 한국 한자음(예: 지), 뜻(예: 지탱), 일본어 읽기(예: シ, ささえる)로 찾아보세요.</p>'}`;
 }
 
@@ -901,6 +902,13 @@ const AV = new Set(['3rj2ulnz0vvxg', '2w13w8uraejvw', '37juxcwhjc69e', '25kwyncs
   '3r3ofjwdy8bjj', '30tx17edj45v0', '1xporqjq099ow', '2kwvcnwhqjmqx', 'nwtvjf5jvlgm', '2buh4gzrj8w5e',
   '2c9nhyck8tfp5', '152xqtq14bjv2', '28wkxs1zrhyaf', '376928rkxze8h', '2wvkscegd5kw', '2qwjbueumsayg',
   '153m2lz7lnq1d', '2nhlhsdpagw9m', '2xeortwg7xgoq']);
+// 2026-12-17: は·へ를 わ·え로 읽던 단어 음성 25개를 가타카나로 다시 녹음해 같은 경로에 덮어썼다. へや 하나는
+// 가나 카드 예시 단어(KV)와 같은 파일이라 KV보다 먼저 확인해 새 주소로 받게 한다.
+const AW = new Set(['1vijg2npoyggz', 'nuv5rdca4x95', '3dj6t40dvprbp', '3dj72gqzrr3od', '1l9wf7f9yzda1',
+  'r15wlo8jekz0', '3h320717sazgn', '27fef0j82b04m', '3hqqb9qmaf7d5', '3emz68l0cejev', '1dsor7go4v7cb',
+  '1lp8x5977el1d', '2w97t7hn4b0ck', '2w97vjoalbcfq', '2w97wbqiezggs', '3ry53zaizh25m', '2w97tzjuxz4dm',
+  '3lu21e2n4x7yw', '3gc4w1z8kce5h', '2vwkrv2350mkm', 'uf5mzqlca2mb', '2w8fqlmv3s2cs', '3r7k8ecxnlzl3',
+  '3t43gp0d6bywl', '2esvxixi59wee']);
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
 const KROWS = (() => {
   const L = KANA_SRC.split('\n').map(x => x.split('|'));
