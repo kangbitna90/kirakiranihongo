@@ -848,6 +848,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-16: 이 최소 여백은 실제 앱(.native)에서만. 브라우저 미리보기(?app=1)는 상태바가 화면 밖이라 그대로 두면 전체가 아래로 쏠려 보인다 */
 .inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
 .inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
+/* 브라우저 미리보기(?app=1)는 실제 아이폰 앱과 같은 자리에 놓이게, 상태바(59px)와 홈 막대(34px) 자리를 똑같이 비운다 (사용자 2026-12-16: 실제 앱에서 보이는 그대로) */
+.inapp:not(.native) .vapp{padding-top:max(env(safe-area-inset-top,0px),59px);padding-bottom:max(env(safe-area-inset-bottom,0px),34px)}
+.inapp:not(.native) .vcover{padding-top:calc(max(env(safe-area-inset-top,0px),59px) + .55rem);padding-bottom:max(env(safe-area-inset-bottom,0px),34px)}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}
@@ -889,7 +892,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on .vcard{padding:.8rem}
 .vkana-on .vcard.open{cursor:default}
 .vkana-on .vcard:not(.open) .kword{font-size:min(calc(92cqw / var(--n,1.15)),44dvh,20rem);line-height:1.1}
-.vkana-on .kflip{margin-top:1.1rem;padding:.6rem 1.8rem;font-size:1rem}
+.vkana-on .kflip{margin-top:1.9rem;padding:.6rem 1.8rem;font-size:1rem}
 .vkana-on .vcard.open .vfront{display:none}
 .vkana-on #vcard.open .kbk{flex:1;justify-content:space-evenly;align-items:center;gap:.5rem;padding-top:0;overflow:visible}
 .krd{border:0;background:none;font:inherit;padding:0;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
@@ -914,3 +917,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on .kex{border:0;background:none;padding:0;gap:.45rem}
 .vkana-on .kex b{font-size:clamp(1.05rem,2.7dvh,1.25rem)}.vkana-on .kex span{font-size:.88rem}.vkana-on .kex i{font-size:.85rem}
 .nokpic .kinfo2 .kit{align-items:center;text-align:center}
+/* 대문 배지(2026-12-16 사용자: 글씨 줄이 안 맞음): 숫자만 크게 하던 것을 같은 크기로 맞춰 한 줄에 가지런히 */
+.vcover .vcvbadge b{font-size:1em;font-weight:800}
+/* 대문 그림 카드가 아래로 쏠려 보여(사용자 2026-12-16) 카드 위 간격은 좁게, 아래 간격은 넓게 3:3:5:5 로 나눈다 */
+.vcover .vcvmid{display:grid;grid-template-columns:100%;grid-template-rows:3fr auto 3fr auto 5fr auto 5fr;justify-items:center}
+.vcover .vcvmid>.vcvh{grid-row:2}.vcover .vcvmid>.vcvp{grid-row:4}.vcover .vcvmid>.vcvf{grid-row:6}
