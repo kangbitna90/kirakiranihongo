@@ -1384,7 +1384,7 @@ function kmemo(c) {
 const kanaCard = w => {
   const m = kmemo(w[0]), pic = (m.match(/<img[^>]*>/) || [''])[0], txt = m.replace(/<img[^>]*>/, '').replace(/^<div class="kmn">|<\/div>$/g, '');
   const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
-  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.4, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
+  return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.15, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
   <div class="vbk kbk" id="vbk" hidden><button class="krd" id="krd" aria-label="발음 듣기"><b>${w[2]}</b></button>
     <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers">지우개</button></div>
     <div class="kinfo2">${pic}<div class="kit">${txt}${ex}</div></div></div>`;
