@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261216c'
+V = '20261216q'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -842,7 +842,7 @@ ABOUT = '''
 <li>단어와 예문 <b>6,006쌍</b></li>
 <li>연상 그림 <b>2,136장</b></li>
 <li>그림 조각(부품) <b>820가지</b></li>
-<li>음성 <b>1만 2천여 개</b></li>
+<li>음성 <b>{{AUDIO_N}}개</b></li>
 </ul>
 
 <h2>어떻게 만들었나요</h2>
@@ -867,7 +867,7 @@ ABOUT = '''
 광고는 학습 내용과 무관하게 표시될 수 있고, 광고를 눌러야 하는 의무는 없습니다.
 개인정보 처리에 대해서는 <a href="/privacy/">개인정보처리방침</a>을, 이용 조건은 <a href="/terms/">이용약관</a>을 봐 주세요.</p>
 <p class="updated">최종 수정 {{ABOUT_UPDATED}}</p>
-'''.replace('{{ABOUT_UPDATED}}', ABOUT_UPDATED)
+'''.replace('{{ABOUT_UPDATED}}', ABOUT_UPDATED).replace('{{AUDIO_N}}', f'{len(AUDIO):,}')
 
 CONTACT = '''
 <p class="crumb"><a href="/">홈</a> › <b>문의</b></p>
