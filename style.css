@@ -848,9 +848,10 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-16: 이 최소 여백은 실제 앱(.native)에서만. 브라우저 미리보기(?app=1)는 상태바가 화면 밖이라 그대로 두면 전체가 아래로 쏠려 보인다 */
 .inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
 .inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
-/* 브라우저 미리보기(?app=1)는 실제 아이폰 앱과 같은 자리에 놓이게, 상태바(59px)와 홈 막대(34px) 자리를 똑같이 비운다 (사용자 2026-12-16: 실제 앱에서 보이는 그대로) */
-.inapp:not(.native) .vapp{padding-top:max(env(safe-area-inset-top,0px),59px);padding-bottom:max(env(safe-area-inset-bottom,0px),34px)}
-.inapp:not(.native) .vcover{padding-top:calc(max(env(safe-area-inset-top,0px),59px) + .55rem);padding-bottom:max(env(safe-area-inset-bottom,0px),34px)}
+/* 브라우저 미리보기(?app=1, 사파리 탭): 상태바는 브라우저 주소창 위에 있어 화면 안에 자리를 비울 필요가 없다.
+   59px 를 비워 두면 주소창 밑에 빈 띠가 생겨 전체가 아래로 쏠려 보인다(사용자 캡처 2026-12-17) → 위아래를 같은 여백(20px)으로 */
+.inapp:not(.native) .vapp{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
+.inapp:not(.native) .vcover{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}
