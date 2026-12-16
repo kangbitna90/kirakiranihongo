@@ -902,8 +902,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kpad .kstr .kbg{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}.kpad .kstr .kfg{stroke:color-mix(in srgb,var(--ink) 20%,transparent)}
 .kink{touch-action:none;cursor:crosshair;border-radius:17px}
 .kers{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:1;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:.28rem .7rem;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
-.kers[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.kpad.erasing{border-color:var(--accent)}
+.kers:active{background:var(--accent);border-color:var(--accent);color:#fff}.kers.hit{animation:kershit .35s}
+@keyframes kershit{0%{background:var(--accent);border-color:var(--accent);color:#fff}100%{}}
 .kinfo2{display:flex;align-items:center;justify-content:center;gap:.8rem;max-width:100%;min-height:0}
 .kinfo2 .kpic{flex:0 0 auto;height:clamp(4.2rem,11dvh,5.6rem);min-height:0;border:0;border-radius:14px;background:none}
 .kit{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-width:0;text-align:left}
