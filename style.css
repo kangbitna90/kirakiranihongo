@@ -845,8 +845,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-13: 아이폰 다이내믹 아일랜드 대응 — 앱(Capacitor) 안에서 env(safe-area-inset-top)이 0으로 와도
    대문의 'JLPT 단어 9,000개' 배지가 상단 타원(11~48px)에 가리지 않게 위 여백을 최소 4.2rem(67px) 띄운다.
    safe-area가 정상(예: 59px)으로 오면 59px+0.55rem=67.8px 로 거의 같은 자리에 놓인다. */
-.inapp .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
-.inapp .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
+/* 2026-12-16: 이 최소 여백은 실제 앱(.native)에서만. 브라우저 미리보기(?app=1)는 상태바가 화면 밖이라 그대로 두면 전체가 아래로 쏠려 보인다 */
+.inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
+.inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
 /* 공부법(#/vocab/guide) 맨 아래 가나 획순 출처 */
 .vgcredit{margin:0;text-align:center;font-size:.66rem;line-height:1.35;color:var(--sub);opacity:.9}
 @media (max-height:640px){.vgcredit{font-size:.62rem}}

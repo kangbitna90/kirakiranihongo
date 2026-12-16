@@ -1624,7 +1624,7 @@ document.getElementById('search').onsubmit = e => { e.preventDefault(); location
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); } });
 if (INAPP || PREVIEW) {
   // 앱(또는 ?app=1 미리보기): 첫 화면은 단어 회독, 소개·약관 같은 웹 페이지 링크는 웹사이트로(앱 밖 브라우저에서 열림), 사이트맵은 숨긴다
-  document.body.classList.add('inapp');
+  document.body.classList.add('inapp'); if (INAPP) document.body.classList.add('native'); // .native = 실제 앱: 상태바 밑까지 그리므로 위 최소 여백이 필요하다
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
