@@ -864,21 +864,21 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcpi{display:flex;align-items:center;justify-content:center;padding:.42rem .42rem 0}
 .vcover .vcpi svg,.vcover .vcpi img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1;border-radius:15px;overflow:hidden}
 .vcover .vcvp figcaption{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.34rem;width:100%;margin:0;padding:.42rem .46rem .5rem;font-size:inherit;color:var(--ink);white-space:normal;overflow:visible;text-overflow:clip}
-.vcrow{display:flex;align-items:center;justify-content:space-between;gap:.16rem;min-width:0}
+.vcrow{display:flex;align-items:center;justify-content:center;gap:clamp(.35rem,1.8vw,.55rem);min-width:0}
 .vcover .vcvp figcaption .vck>b{font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif;font-weight:700;font-size:clamp(1.4rem,6.2vw,1.8rem);line-height:1;color:var(--ink)}
-.vcrs{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;min-width:0}
+.vcrs{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-width:0}
 .vcover .vcvp figcaption .vck .vcrs>i{font-style:normal;font-size:clamp(.7rem,3vw,.88rem);line-height:1;font-weight:800;color:var(--accent);letter-spacing:.01em}
 .vcover .vcvp figcaption .vck .vcrs>small{font-size:clamp(.54rem,2.45vw,.64rem);line-height:1.1;color:var(--sub);white-space:nowrap}
 /* 2026-12-15: 카드 아래 대표 단어 칸의 연한 컬러 바탕(日 크림·山 연두·木 연녹)은 가독성을 떨어뜨려 걷어냈다.
    카드 전체를 흰 바탕으로 통일하고, 위 한자 줄과 아래 단어 줄은 얇은 구분선 하나로만 나눈다. */
-.vcw{flex-direction:column;align-items:flex-start;gap:.2rem;border-top:1px solid var(--line);margin:0 -.46rem -.5rem;padding:.46rem .46rem .52rem;background:#fff}
+.vcw{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.2rem;border-top:1px solid var(--line);margin:0 -.46rem -.5rem;padding:.46rem .3rem .52rem;background:#fff}
 /* 대문은 밝은 바탕으로 그린 화면이라, 아이폰이 다크 모드여도 이 화면 안에서는 밝은 테마 값을 그대로 쓴다
    (다크 모드에서 제목이 흰 글씨로 사라지고 카드 한자도 안 보이던 문제) */
 .vcover{--bg:#FBF9F5;--card:#fff;--ink:#1E293B;--sub:#64748b;--line:#ece6da;--accent:#D97706;--gold:#F59E0B;--soft:#fff6e8;color:var(--ink)}
 .vcover .vcvp figcaption .vcw>b{font-family:"Yu Mincho","Noto Serif JP","KiraRareHan",serif;font-size:clamp(.85rem,3.85vw,1rem);line-height:1.05;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.vcwm{display:flex;flex-direction:row;align-items:baseline;gap:.2rem;white-space:nowrap}
-.vcwm>i{font-style:normal;font-size:clamp(.54rem,2.5vw,.64rem);font-weight:600;color:var(--sub);line-height:1.1}
-.vcwm>small{font-size:clamp(.54rem,2.5vw,.64rem);color:#8b95a8;line-height:1.1}
+.vcwm{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:.2rem;white-space:nowrap}
+.vcwm>i{font-style:normal;font-size:clamp(.52rem,2.4vw,.64rem);font-weight:600;color:var(--sub);line-height:1.1}
+.vcwm>small{font-size:clamp(.52rem,2.4vw,.64rem);color:#8b95a8;line-height:1.1}
 .vcwm>small::before{content:"·";margin-right:.18rem;color:#cbd5e1}
 /* 가나 공부 화면 단순화(2026-12-16): 머리줄 하나(‹ 제목 · 진도 숫자 · ⚙) + 가는 진행 바 + 카드 + 버튼.
    카드 앞면은 글자만. 뒷면은 읽기 → 따라 쓰는 칸(눈이 머무는 곳) → 연상 그림·문장·예시 단어 한 묶음 */
