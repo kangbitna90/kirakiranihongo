@@ -268,7 +268,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261215c' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -895,6 +895,12 @@ const kata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(
 const hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 // 가나 음성의 해시(글자 104 + 예시 단어). 이 파일들만 오디오 주소에 버전(?v=20261215c)을 붙인다
 const KV = new Set();
+// 2026-12-17: 후리가나만 고친 예문 20개를 같은 경로(글자 그대로)에 새 읽기로 다시 녹음했다. 아이폰 사파리가
+// 예전 mp3 를 계속 들려주지 않도록 이 20개만 주소에 버전을 붙인다(새 문장 33개는 경로가 새로 생겨 그대로 둔다).
+const AV = new Set(['3rj2ulnz0vvxg', '2w13w8uraejvw', '37juxcwhjc69e', '25kwyncsdjm8h', 'xip2k1ctjlxv',
+  '3r3ofjwdy8bjj', '30tx17edj45v0', '1xporqjq099ow', '2kwvcnwhqjmqx', 'nwtvjf5jvlgm', '2buh4gzrj8w5e',
+  '2c9nhyck8tfp5', '152xqtq14bjv2', '28wkxs1zrhyaf', '376928rkxze8h', '2wvkscegd5kw', '2qwjbueumsayg',
+  '153m2lz7lnq1d', '2nhlhsdpagw9m', '2xeortwg7xgoq']);
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
 const KROWS = (() => {
   const L = KANA_SRC.split('\n').map(x => x.split('|'));
