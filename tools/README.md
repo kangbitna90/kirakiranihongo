@@ -44,3 +44,20 @@ python tools/build_static.py kanji 枠
 - 저장소 전체 파일 수가 20,000개를 넘지 않게 하세요(Cloudflare Pages 상한).
   지금은 약 19,200개입니다.
 - `sitemap.xml`은 맨 마지막에 올리면 아직 없는 주소가 잠깐 노출되는 일이 없습니다.
+
+# tools/fix_particles.py — 예문 한글 독음의 조사 は·へ 바로잡기
+
+한글 독음은 「は」 한 글자짜리 조각을 조사(와)로 읽습니다. `["たちはブラジルから",""]` 처럼 조사가
+가나 덩어리 한가운데 있으면 규칙만으로는 알 수 없어 "하"로 나옵니다. 이 스크립트는 사전(UniDic)으로
+조사를 확인해 `data/k/*.js` 의 덩어리를 `["たち",""],["は",""],["ブラジルから",""]` 로 나눕니다.
+문장 글자는 바꾸지 않으므로 음성 파일은 그대로 씁니다.
+
+**예문을 새로 넣거나 고친 뒤에 한 번 돌리세요.**
+
+```
+pip install fugashi
+pip download unidic-lite --no-binary :all: --no-deps   # 받은 tar.gz 를 풀면 unidic_lite/dicdir 이 있습니다
+python tools/fix_particles.py <dicdir 경로>            # 검사만
+python tools/fix_particles.py <dicdir 경로> --write    # 고치기
+python tools/build_static.py kanji                     # 정적 페이지 다시 만들기
+```

@@ -12,7 +12,7 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261215s'
+V = '20261216c'
 TODAY = '2026-12-03'
 
 # ---------- 데이터 적재 ----------
@@ -835,7 +835,7 @@ ABOUT = '''
 
 <h2>숫자로 보기</h2>
 <ul>
-<li>한자 <b>2,136자</b> — N5 88자 · N4 176자 · N3 414자 · N2 430자 · N1 1,028자</li>
+<li>한자 <b>2,136자</b> — N5 88자 · N4 176자 · N3 414자 · N2 429자 · N1 1,029자</li>
 <li>단어와 예문 <b>6,006쌍</b></li>
 <li>연상 그림 <b>2,136장</b></li>
 <li>그림 조각(부품) <b>820가지</b></li>
