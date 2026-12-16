@@ -906,7 +906,9 @@ const AV = new Set(['3rj2ulnz0vvxg', '2w13w8uraejvw', '37juxcwhjc69e', '25kwyncs
   '2yc7u9y3s1fj', 'hzdi0k82uohd', '58cc60rciryo', '1emiug9znom4i', '38lgivk23d8g9', '2wsn4ftisb2vx',
   '30sclc2o831q9', 'hmz9ciqg85ew', '3mznodr63jb4p', '1yljtmij6kabc', '1xzl84fn4r86k', 'aq1d0noorygl',
   'zmb6ob4auvxa', '31f0e3ovpotdx', '13kfxs9h5ojg1', '2y463b0xh2lwq', 'eu1hdp888x00', 'spph9582kd0d',
-  '3nb9pgwz55he3']);
+  '3nb9pgwz55he3',
+  // 끊어 읽기가 어색하던 예문(発電) 1개를 한자 문장으로 다시 녹음
+  '2sgnfd33weo3e']);
 // 2026-12-17: は·へ를 わ·え로 읽던 단어 음성 25개를 가타카나로 다시 녹음해 같은 경로에 덮어썼다. へや 하나는
 // 가나 카드 예시 단어(KV)와 같은 파일이라 KV보다 먼저 확인해 새 주소로 받게 한다.
 const AW = new Set(['1vijg2npoyggz', 'nuv5rdca4x95', '3dj6t40dvprbp', '3dj72gqzrr3od', '1l9wf7f9yzda1',
