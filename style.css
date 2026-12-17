@@ -847,7 +847,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
    safe-area가 정상(예: 59px)으로 오면 59px+0.55rem=67.8px 로 거의 같은 자리에 놓인다. */
 /* 2026-12-16: 이 최소 여백은 실제 앱(.native)에서만. 브라우저 미리보기(?app=1)는 상태바가 화면 밖이라 그대로 두면 전체가 아래로 쏠려 보인다 */
 .inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
-.inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .55rem),4.2rem)}
+.inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .95rem),4.6rem)}
 /* 브라우저 미리보기(?app=1, 사파리 탭): 상태바는 브라우저 주소창 위에 있어 화면 안에 자리를 비울 필요가 없다.
    59px 를 비워 두면 주소창 밑에 빈 띠가 생겨 전체가 아래로 쏠려 보인다(사용자 캡처 2026-12-17) → 위아래를 같은 여백(20px)으로 */
 .inapp:not(.native):not(.standalone) .vapp{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
@@ -925,9 +925,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 배지 살짝 작게(사용자 2026-12-16): 글씨 약 10% 줄이고 안쪽 여백도 같이 */
 .vcover .vcvbadge{font-size:clamp(.84rem,2.05dvh,1.1rem);padding:.42rem 1.15rem}
 /* 대문 그림 카드가 아래로 쏠려 보여(사용자 2026-12-16) 카드 위 간격은 좁게, 아래 간격은 넓게 3:3:5:5 로 나눈다 */
-.vcover .vcvmid{display:grid;grid-template-columns:100%;grid-template-rows:3fr auto 3fr auto 5fr auto 5fr;justify-items:center}
+.vcover .vcvmid{display:grid;grid-template-columns:100%;grid-template-rows:2fr auto 2fr auto 3fr auto 3fr;justify-items:center}
 .vcover .vcvmid>.vcvh{grid-row:2}.vcover .vcvmid>.vcvp{grid-row:4}.vcover .vcvmid>.vcvf{grid-row:6}
 /* 홈 화면에 추가해 전체 화면으로 연 경우(.standalone): 상태바 바로 밑에서 시작해 실제 앱과 같은 자리에 놓인다 */
 /* 전체 화면 모드에서는 화면이 이미 상태바 밑에서 시작하므로 상태바 높이를 또 더하지 않는다(더하면 59px 내려감) */
 .inapp.standalone .vapp{padding-top:0}
-.inapp.standalone .vcover{padding-top:.55rem}
+.inapp.standalone .vcover{padding-top:.95rem}
