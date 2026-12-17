@@ -1336,11 +1336,11 @@ function vocabCover() {
     <p class="cveye cvrise d2">KIRAKIRA NIHONGO</p>
     <h1 class="cvh cvrise d3">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
     <p class="cvsub cvrise d4">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
-    <div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
+    <div class="cvgrp"><div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
       <div class="cvcards">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="cvcard" data-c="${c}"><div class="cvart">${vcpic(c)}</div>
         <div class="cvrow"><b lang="ja">${c}</b><span><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
         <div class="cvrow w${w[0].length > 2 ? ' l3' : ''}"><b lang="ja">${esc(w[0])}</b><span><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figure>`; }).join('')}</div></div>
-    <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul>
+    <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul></div>
     <i class="cvgap" aria-hidden="true"></i><div class="cvcta cvrise d6">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
       <a class="cvhow" href="#/vocab/guide">공부법 보기<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div></div>`;
