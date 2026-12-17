@@ -1327,18 +1327,23 @@ function vocabCover() {
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
   // 한 번이라도 공부한 사람에게는 '시작하기' 대신 마지막으로 공부한 장과 회독 수가 보이는 버튼(2026-12-17 사용자 결정)
   const cvL = localStorage.getItem('vlast') ? vlastGet() : null, cvOk = cvL && (isK(cvL.l) || (cvL.l >= 1 && cvL.l <= 5));
-  const cvGo = cvOk ? `<a class="btn main vcvcont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기</a>` : `<a class="btn main" href="#/vocab">시작하기</a>`;
-  app.innerHTML = `<div class="vapp vcover">
-    <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
-    <div class="vcvmid">
-      <div class="vcvh"><p class="vcvname"><span aria-hidden="true">✨</span> 키라키라 니홍고</p><h1>한자는 <em>그림</em>으로<br>외워요</h1></div>
-      <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="vc" data-c="${c}"><div class="vcpi">${vcpic(c)}</div><figcaption>
-        <div class="vcrow vck"><b lang="ja">${c}</b><span class="vcrs"><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
-        <div class="vcrow vcw"><b lang="ja">${esc(w[0])}</b><span class="vcwm"><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figcaption></figure>`; }).join('')}</div>
-      <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
-    </div>
-    <div class="vcvb">${cvGo}<a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
-  vtight(app.querySelector('.vcover'), 3);
+  const cvSp = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c1.2 7.4 4.6 10.8 12 12-7.4 1.2-10.8 4.6-12 12C10.8 16.6 7.4 13.2 0 12 7.4 10.8 10.8 7.4 12 0Z"/></svg>`;
+  const cvCk = `<i class="cvck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.8 9 10 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
+  const cvAr = `<i class="cvar" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13M11 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
+  // 2026-12-17 사용자가 준 시안(대문2.html)대로 다시 만든 대문. 그림은 앱의 연상 그림을 그대로 쓴다
+  app.innerHTML = `<div class="vapp vcv2"><i class="cvwash tr" aria-hidden="true"></i><i class="cvwash bl" aria-hidden="true"></i><div class="cvin">
+    <div class="cvtop"><span class="cvlogo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path fill="#fff" d="M13 3.5c1 6.3 4.2 9.5 10.5 10.5-6.3 1-9.5 4.2-10.5 10.5C12 18.2 8.8 15 2.5 14 8.8 13 12 9.8 13 3.5Z"/><path fill="#FFE3A3" d="M25.2 1.8c.4 2.8 1.9 4.3 4.7 4.7-2.8.4-4.3 1.9-4.7 4.7-.4-2.8-1.9-4.3-4.7-4.7 2.8-.4 4.3-1.9 4.7-4.7Z"/><path fill="#FFE3A3" d="M25 20.4c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4Z"/></svg></span><b class="cvname">키라키라 니홍고</b><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
+    <p class="cveye">KIRAKIRA NIHONGO</p>
+    <h1 class="cvh">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
+    <p class="cvsub">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
+    <div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
+      <div class="cvcards">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="cvcard" data-c="${c}"><div class="cvart">${vcpic(c)}</div>
+        <div class="cvrow"><b lang="ja">${c}</b><span><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
+        <div class="cvrow w${w[0].length > 2 ? ' l3' : ''}"><b lang="ja">${esc(w[0])}</b><span><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figure>`; }).join('')}</div></div>
+    <ul class="cvpills"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul>
+    <div class="cvcta">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
+      <a class="cvhow" href="#/vocab/guide">공부법 보기<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  </div></div>`;
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = (Object.values(cnt).reduce((a, x) => a + (+x || 0), 0) - VDUP).toLocaleString();
   });
