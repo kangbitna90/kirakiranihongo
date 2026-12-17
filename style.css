@@ -1027,3 +1027,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 @media (max-width:380px){.vcv2 .cvpills li{min-height:28px}}
 .vcv2 .cvpills li{padding:7px 6px 3px}
 @media (max-width:380px){.vcv2 .cvpills li{padding:5px 5px 3px}}
+/* 2026-12-17 사용자: 기울어진 양쪽 카드의 바깥 끝을 알약 줄 양 끝 세로선에 맞춤 → 바깥 위 모서리를 축으로 돌린다 */
+.vcv2 .cvcard:nth-child(1){transform-origin:0 0;transform:translateY(13px) rotate(-4deg)}
+.vcv2 .cvcard:nth-child(3){transform-origin:100% 0;transform:translateY(13px) rotate(4deg)}
+.vcv2 .cvcard:nth-child(1){transform:translate(-1.7px,13px) rotate(-4deg)}
+.vcv2 .cvcard:nth-child(3){transform:translate(1.7px,13px) rotate(4deg)}
+@media (min-height:701px){.vcv2 .cvcards{justify-content:space-between}}
