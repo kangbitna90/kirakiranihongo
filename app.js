@@ -1336,16 +1336,46 @@ function vocabCover() {
     <p class="cveye cvrise d2">KIRAKIRA NIHONGO</p>
     <h1 class="cvh cvrise d3">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
     <p class="cvsub cvrise d4">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
-    <div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
+    <div class="cvgrp"><div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
       <div class="cvcards">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="cvcard" data-c="${c}"><div class="cvart">${vcpic(c)}</div>
         <div class="cvrow"><b lang="ja">${c}</b><span><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
         <div class="cvrow w${w[0].length > 2 ? ' l3' : ''}"><b lang="ja">${esc(w[0])}</b><span><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figure>`; }).join('')}</div></div>
-    <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul>
-    <div class="cvcta cvrise d6">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
+    <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul></div>
+    <i class="cvgap" aria-hidden="true"></i><div class="cvcta cvrise d6">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
       <a class="cvhow" href="#/vocab/guide">공부법 보기<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div></div>`;
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = (Object.values(cnt).reduce((a, x) => a + (+x || 0), 0) - VDUP).toLocaleString();
+  });
+  cvAlign(); setTimeout(cvAlign, 400); setTimeout(cvAlign, 1700);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cvAlign);
+}
+// 대문 그림 카드 글자 정렬(2026-12-17 사용자가 그림으로 준 위치): 한자·단어는 왼쪽 칸 가운데(줄 폭의 30% 지점), 읽기와 뜻은 오른쪽 칸 가운데(70% 지점)에
+// 서로 가운데 맞춤, 왼쪽 글자의 세로 가운데 = 읽기 위 끝~뜻 아래 끝의 가운데. 글자마다 글꼴 안쪽 빈틈이 달라 상자가 아니라 잉크를 기기의 실제 글꼴로 재서 맞춘다.
+// 글자가 길어 서로 닿으면(木曜日) 사이 5px 가 되도록 양쪽으로 똑같이 벌린다.
+const CV_L = .3, CV_R = .7, CV_GAP = 5;
+function cvAlign() {
+  const rows = document.querySelectorAll('.vcv2 .cvrow'); if (!rows.length) return;
+  const cx = document.createElement('canvas').getContext('2d');
+  // 잉크 상자 [왼쪽, 오른쪽, 위, 아래] (화면 좌표)
+  const ink = el => { const cs = getComputedStyle(el), t = [...el.textContent], ls = parseFloat(cs.letterSpacing) || 0; cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    const f = cx.measureText(t[0]), l = cx.measureText(t[t.length - 1]), all = cx.measureText(el.textContent), r = document.createRange(); r.selectNodeContents(el); const q = r.getBoundingClientRect();
+    const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove();
+    return [q.left - f.actualBoundingBoxLeft, q.right - ls - (l.width - l.actualBoundingBoxRight), y - all.actualBoundingBoxAscent, y + all.actualBoundingBoxDescent]; };
+  rows.forEach(row => {
+    const b = row.querySelector('b'), i = row.querySelector('i'), s = row.querySelector('small'); if (!b || !i || !s) return;
+    [b, i, s].forEach(e => { e.style.transform = ''; });
+    const cs = getComputedStyle(row), rr = row.getBoundingClientRect(), L = rr.left + parseFloat(cs.paddingLeft), R = rr.right - parseFloat(cs.paddingRight), W = R - L;
+    const kb = ink(b), ki = ink(i), ks = ink(s), wb = kb[1] - kb[0], wi = ki[1] - ki[0], ws = ks[1] - ks[0], wr = Math.max(wi, ws);
+    const wd = row.classList.contains('w') ? .02 : 0; // 단어 줄은 글자가 길어 28%·72% 지점
+    let cl = L + W * (CV_L - wd), cr = L + W * (CV_R + wd);
+    // 2026-12-17 사용자: 山 카드의 やま·뫼 산만 오른쪽으로 한 칸(3px)
+    const yama = !wd && row.closest('.cvcard') && row.closest('.cvcard').dataset.c === '山'; if (yama) cr += 3;
+    const lack = (cl + wb / 2 + CV_GAP) - (cr - wr / 2); if (lack > 0) { cl -= lack / 2; cr += lack / 2; }
+    if (cl - wb / 2 < L) cl = L + wb / 2; if (cr + wr / 2 > R) cr = R - wr / 2;
+    const dy = (ki[2] + ks[3]) / 2 - (kb[2] + kb[3]) / 2, v = [cl - (kb[0] + kb[1]) / 2, cr - (ki[0] + ki[1]) / 2, cr - (ks[0] + ks[1]) / 2 + (yama ? 1 : 0)]; // 뫼 산만 1px 더 오른쪽(사용자 요청)
+    if (![dy, ...v].every(isFinite)) return;
+    b.style.transform = `translate(${v[0].toFixed(2)}px,${dy.toFixed(2)}px)`; i.style.transform = `translateX(${v[1].toFixed(2)}px)`; s.style.transform = `translateX(${v[2].toFixed(2)}px)`;
   });
 }
 
