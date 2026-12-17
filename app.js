@@ -59,7 +59,7 @@ function home() {
     <h1>일본어 상용한자 <em>2,136자</em><br>그림으로 머릿속에 반짝!</h1>
     <p class="lead"><b class="first">무작정 외우지 마세요!</b><br><b>그림 조각별 색 구분</b>, <b>직관적인 연상 그림</b>,<br>그리고 <b>획순 애니메이션</b>으로 한자의 모양과 뜻이 자연스럽게 연결됩니다.</p>
     <form class="hsearch" role="search"><label class="sr" for="hq">한자 검색</label>
-     <input id="hq" type="search" placeholder="한자, 음독, 훈독, 그림 조각으로 검색 (예: 毎, 東, 밝을 명)" autocomplete="off"><button>검색</button></form>
+     <input id="hq" type="search" placeholder="한자, 음독·훈독, 그림 조각으로 검색 (예: 毎, にち, 밝을 명)" autocomplete="off"><button>검색</button></form>
     <p class="often">자주 찾는 검색: ${['明', '東', '影'].map(c => `<a href="#/k/${c}"><span lang="ja">${c}</span> (${m(c)})</a>`).join('')}</p></div>
    <aside class="combo"><p class="cap">그림 조각 조합 &amp; 연상 예시</p>
     <div class="eq">${box('日')}<span>+</span>${box('月')}<span>=</span><a class="kbox big2" href="#/k/明" lang="ja">日月</a></div>
@@ -532,11 +532,27 @@ function part(el) {
     <div class="meta">이 그림 조각이 들어간 한자 ${ids.length}자${byChar.has(el) ? ` · <a href="#/k/${el}">한자 페이지</a>` : ''}</div></div></div>${grid(ids)}`;
 }
 
+// 검색: 한자를 글자·한국 한자음·한국어 훈음·일본어 읽기(음독·훈독)·그림 조각에서 찾는다.
+// 히라가나와 가타카나는 같은 글자로 보고(ニチ = にち), 점(.)·하이픈(-)·띄어쓰기는 무시한다.
+// 결과 순서(같은 순위 안에서는 data 순서):
+//   0 글자 그대로(山 → 山) · 1 한국 한자음·훈음(산, 뫼 산) · 2 일본어 읽기(にち, シ, ささえる)
+//   3 검색어에 든 글자(山田 → 山, 田) · 4 훈음 부분 일치(밝을 → 밝을 명) · 5 그림 조각(氵)
 function search(q) {
   const s = q.trim().toLowerCase();
+  const nz = t => hira(String(t).toLowerCase()).replace(/[.\-\s]/g, '');
+  const s2 = nz(s);
   // 그림 조각(r[7])도 검색한다: 氵 처럼 부품 이름으로 찾으면 그 조각이 든 한자가 나온다.
-  const ids = s ? K.map((_, i) => i).filter(i => { const r = K[i]; return s.includes(r[0]) || r[5].includes(s) || [...r[3], ...r[4]].some(x => x.replace(/[.-]/g, '') === s) || r[6].some(x => x.includes(s)) || r[7].includes(s); }) : [];
-  app.innerHTML = `<h1>"${esc(q)}" 검색 결과 ${ids.length}자</h1>${ids.length ? grid(ids) : '<p>결과가 없습니다. 한자, 한국 한자음(예: 지), 뜻(예: 지탱), 일본어 읽기(예: シ, ささえる)로 찾아보세요.</p>'}`;
+  const rank = r => {
+    if (r[0] === s) return 0;
+    if (s2 && (r[5].some(x => nz(x) === s2) || r[6].some(x => nz(x) === s2))) return 1;
+    if (s2 && [...r[3], ...r[4]].some(x => nz(x) === s2)) return 2;
+    if (s.includes(r[0])) return 3;
+    if (s2 && r[6].some(x => nz(x).includes(s2))) return 4;
+    if (r[7].includes(s)) return 5;
+    return -1;
+  };
+  const ids = s ? K.map((r, i) => [rank(r), i]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[1]) : [];
+  app.innerHTML = `<h1>"${esc(q)}" 검색 결과 ${ids.length}자</h1>${ids.length ? grid(ids) : '<p>결과가 없습니다. 한자, 한국 한자음(예: 지), 뜻(예: 지탱), 일본어 읽기(예: シ, ささえる)로 찾아보세요. 음독은 히라가나로 쳐도 찾을 수 있습니다(예: にち).</p>'}`;
 }
 
 function test(l) {
