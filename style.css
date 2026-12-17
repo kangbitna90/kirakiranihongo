@@ -858,7 +858,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-13: 공부법 — '이전' 버튼 없이 '다음' 하나(가로 꽉 차게), 카드 안 내용은 가운데보다 위쪽에(위 여백 1 : 아래 여백 2) */
 .vbtns.one{grid-template-columns:1fr}
 /* 2026-12-13: 대문 은은한 원형 배경 (오른쪽 연살구 원 + 왼쪽 연두 원) & 두 줄 문구 */
-.vcover{background-color:#fdf8f0;background-image:radial-gradient(circle 165px at 92% 34%,rgba(246,206,152,.42) 98%,transparent 100%),radial-gradient(circle 145px at 2% 76%,rgba(196,221,179,.40) 98%,transparent 100%),radial-gradient(120% 55% at 50% 0%,var(--soft),transparent 68%)}
+.vcover{background-color:#fdf8f0;background-image:radial-gradient(circle 165px at 92% 34%,rgba(246,206,152,.42) 98%,transparent 100%),radial-gradient(120% 55% at 50% 0%,var(--soft),transparent 68%)}
 .vguide .vgbody>:first-child{margin-top:0}.vguide .vgbody>:last-child{margin-bottom:0}
 .vguide .vgbody{--vgg:clamp(.9rem,3dvh,1.8rem);gap:var(--vgg)}
 .vguide .vgbody::before{content:"";flex:1 1 0;margin-bottom:calc(-1 * var(--vgg))}.vguide .vgbody::after{content:"";flex:2 1 0;margin-top:calc(-1 * var(--vgg))}
