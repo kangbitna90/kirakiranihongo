@@ -1101,3 +1101,5 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on #vcard.open .kinfo2>.kit:only-child>.kmemo{position:absolute;left:50%;bottom:calc(100% + .3rem);transform:translateX(-50%);width:max-content;max-width:min(22rem,86vw);margin:0}
 /* 2026-12-17 사용자: 예시 단어가 없는 카드의 안내 글("단어에 잘 나오지 않는 글자예요")을 설명 글에서 살짝 더 아래로(5px) */
 .vkana-on #vcard.open .kinfo2>.kit:only-child>.knone{transform:translateY(5px)}
+/* 예시 단어 알약만 5px 아래로 (사용자 2026-12-18) */
+.vkana-on #vcard.open .kinfo2 .kex{position:relative;top:5px}
