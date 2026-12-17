@@ -1014,3 +1014,16 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvl.b{animation-delay:.9s}.vcv2 .cvl.c{animation-delay:1.7s}
 @keyframes cvlogo{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.14) rotate(10deg)}}
 @media (prefers-reduced-motion:reduce){.vcv2 .cvrise,.vcv2 .cvcard{opacity:1;transform:none;animation:none}.vcv2 .cvcard:nth-child(1){transform:rotate(-4deg) translateY(13px)}.vcv2 .cvcard:nth-child(2){transform:translateY(-3px) scale(1.02)}.vcv2 .cvcard:nth-child(3){transform:rotate(4deg) translateY(13px)}.vcv2 .cvl{animation:none}}
+
+/* 2026-12-17 사용자: 아래 버튼을 위로(남는 높이를 버튼 위 5 : 아래 7로 나눔), 알약은 그림 카드처럼 테두리 없이 그림자만, 세 칸 같은 폭 */
+.vcv2 .cvgap{flex:5 0 0}
+.vcv2 .cvin::after{content:"";flex:7 0 0}
+.vcv2 .cvcta{margin-top:0}
+.vcv2 .cvpills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vcv2 .cvpills li{justify-content:center;border:0;padding-left:5px;padding-right:6px;gap:5px;font-size:13px;box-shadow:0 7px 14px rgba(146,84,20,.12),0 2px 4px rgba(146,84,20,.07)}
+.vcv2 .cvck{width:17px;height:17px;flex-basis:17px}
+@media (max-width:380px){.vcv2 .cvpills li{padding-left:4px;padding-right:5px;gap:4px;font-size:12px}.vcv2 .cvck{width:15px;height:15px;flex-basis:15px}.vcv2 .cvck svg{width:9px;height:9px}}
+.vcv2 .cvpills li{min-height:31px}
+@media (max-width:380px){.vcv2 .cvpills li{min-height:28px}}
+.vcv2 .cvpills li{padding:7px 6px 3px}
+@media (max-width:380px){.vcv2 .cvpills li{padding:5px 5px 3px}}
