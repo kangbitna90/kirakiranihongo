@@ -947,7 +947,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvlogo{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(145deg,#FF8A1E,var(--cvo) 60%,#F96700);display:grid;place-items:center;box-shadow:0 8px 16px rgba(255,115,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .vcv2 .cvlogo svg{width:25px;height:25px}
 .vcv2 .cvname{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:auto}
-.vcv2 .cvbadge{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cvod);background:rgba(255,255,255,.72);border:1.5px solid #FFD9B4;padding:5px 13px;line-height:1.3;border-radius:999px;white-space:nowrap}
+.vcv2 .cvbadge{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cvod);background:rgba(255,255,255,.72);border:1.5px solid #FFD9B4;padding:6px 13px 4px;line-height:1.3;border-radius:999px;white-space:nowrap}
 .vcv2 .cveye{margin:clamp(12px,2.6dvh,26px) 0 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--cvod)}
 .vcv2 .cveye::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--cvo)}
 .vcv2 .cvh{margin:clamp(8px,1.4dvh,14px) 0 0;font-size:clamp(30px,5.4dvh,50px);line-height:1.14;font-weight:900;letter-spacing:-.035em;color:var(--cvn);text-align:left}
@@ -975,8 +975,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvrow.w i{font-size:10.5px;font-weight:600;color:#8A97AB;letter-spacing:-.02em}
 .vcv2 .cvrow.w small{font-size:11px}
 .vcv2 .cvpills{list-style:none;padding:0;margin:clamp(14px,2.6dvh,24px) 0 0;display:flex;justify-content:center;gap:6px}
-.vcv2 .cvpills li{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #F2E2CC;border-radius:999px;padding:5px 12px 5px 8px;line-height:1.3;font-size:13.5px;font-weight:700;color:var(--cvn);white-space:nowrap;box-shadow:0 3px 8px rgba(146,84,20,.06)}
-.vcv2 .cvck{width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:#FFE7CE;display:grid;place-items:center;color:var(--cvod)}
+.vcv2 .cvpills li{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #F2E2CC;border-radius:999px;padding:6.5px 12px 3.5px 8px;line-height:1.3;font-size:13.5px;font-weight:700;color:var(--cvn);white-space:nowrap;box-shadow:0 3px 8px rgba(146,84,20,.06)}
+.vcv2 .cvck{position:relative;top:-1.5px;width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:#FFE7CE;display:grid;place-items:center;color:var(--cvod)}
 .vcv2 .cvck svg{width:11px;height:11px}
 .vcv2 .cvcta{margin-top:auto;padding-top:clamp(10px,2dvh,20px)}
 .vcv2 .cvgo{width:100%;min-height:clamp(52px,7.2dvh,62px);border-radius:20px;background:linear-gradient(180deg,#FF8214,var(--cvo) 55%,#F96A00);color:var(--cvn);font-size:20px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;box-shadow:0 16px 28px rgba(255,115,0,.34),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -986,11 +986,11 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvar svg{width:17px;height:17px}
 .vcv2 .cvhow{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:clamp(36px,5dvh,44px);margin-top:6px;font-size:16.5px;font-weight:700;color:#3D4E68;text-decoration:none}
 .vcv2 .cvhow svg{width:15px;height:15px;color:#93A2B8}
-@media (max-width:360px){.vcv2{padding-left:18px;padding-right:18px}.vcv2 .cvname{font-size:17px}.vcv2 .cvbadge{font-size:12px;padding:4px 10px}.vcv2 .cvpills li{padding:4px 9px 4px 7px;font-size:12.5px;gap:5px}}
+@media (max-width:360px){.vcv2{padding-left:18px;padding-right:18px}.vcv2 .cvname{font-size:17px}.vcv2 .cvbadge{font-size:12px;padding:5px 10px 3px}.vcv2 .cvpills li{padding:5.5px 9px 2.5px 7px;font-size:12.5px;gap:5px}}
 @media (prefers-reduced-motion:reduce){.vcv2 .cvsp{animation:none}}
 .vcv2 .cvrow.w>b{font-size:15.5px}
 .vcv2 .cvrow.w i{font-size:10px;letter-spacing:-.05em}
-@media (max-width:380px){.vcv2 .cvpills{gap:5px}.vcv2 .cvpills li{padding:4px 10px 4px 7px;font-size:12.5px;gap:5px}.vcv2 .cvrow.w>b{font-size:14.5px}.vcv2 .cvrow.w i{font-size:9.5px}}
+@media (max-width:380px){.vcv2 .cvpills{gap:5px}.vcv2 .cvpills li{padding:5.5px 10px 2.5px 7px;font-size:12.5px;gap:5px}.vcv2 .cvrow.w>b{font-size:14.5px}.vcv2 .cvrow.w i{font-size:9.5px}}
 @media (max-height:700px){.vcv2 .cvin{padding-top:8px}.vcv2 .cvcard{width:min(32%,128px,13.6dvh);padding:7px 8px 9px}.vcv2 .cvrow{margin-top:6px}.vcv2 .cvrow>b{font-size:27px}.vcv2 .cvrow.w{padding-top:6px}.vcv2 .cvstage{padding:10px 0 4px}.vcv2 .cvpills{margin-top:16px}.vcv2 .cvhow{margin-top:2px}}
 .vcv2 .cvrow.w.l3>b{font-size:13.5px;letter-spacing:-.04em}
 .vcv2 .cvrow.w.l3 i{font-size:9.5px;letter-spacing:-.07em}
