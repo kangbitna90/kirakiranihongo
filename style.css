@@ -733,7 +733,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kread{margin:0;display:flex;flex-direction:column;align-items:center;gap:.15rem}
 .kread b{font-size:clamp(2rem,7dvh,3.4rem);line-height:1.1;color:var(--accent)}.kread span{font-size:clamp(1rem,2.8dvh,1.4rem);color:var(--sub);font-weight:600;letter-spacing:.04em}
 .kex{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);background:var(--bg,#FBF9F5);border-radius:14px;padding:.6rem 1rem;font:inherit;color:var(--ink);cursor:pointer;max-width:100%}
-.kex b{font-size:clamp(1.3rem,3.6dvh,1.8rem);font-weight:600}.kex span{font-size:.95rem;color:var(--sub)}.kex i{font-style:normal;font-size:1rem}
+.kex b{font-size:clamp(1.3rem,3.6dvh,1.8rem);font-weight:600;white-space:nowrap}.kex span{font-size:.95rem;color:var(--sub)}.kex i{font-style:normal;font-size:1rem}
 .kex:active{opacity:.6}
 .knone{margin:0;font-size:.85rem;color:var(--sub)}
 /* 오십음도 */
