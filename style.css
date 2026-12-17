@@ -947,7 +947,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvlogo{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(145deg,#FF8A1E,var(--cvo) 60%,#F96700);display:grid;place-items:center;box-shadow:0 8px 16px rgba(255,115,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .vcv2 .cvlogo svg{width:25px;height:25px}
 .vcv2 .cvname{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:auto}
-.vcv2 .cvbadge{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cvod);background:rgba(255,255,255,.72);border:1.5px solid #FFD9B4;padding:8px 13px;border-radius:999px;white-space:nowrap}
+.vcv2 .cvbadge{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cvod);background:rgba(255,255,255,.72);border:1.5px solid #FFD9B4;padding:5px 13px;line-height:1.3;border-radius:999px;white-space:nowrap}
 .vcv2 .cveye{margin:clamp(12px,2.6dvh,26px) 0 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--cvod)}
 .vcv2 .cveye::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--cvo)}
 .vcv2 .cvh{margin:clamp(8px,1.4dvh,14px) 0 0;font-size:clamp(30px,5.4dvh,50px);line-height:1.14;font-weight:900;letter-spacing:-.035em;color:var(--cvn);text-align:left}
@@ -986,7 +986,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvar svg{width:17px;height:17px}
 .vcv2 .cvhow{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:clamp(36px,5dvh,44px);margin-top:6px;font-size:16.5px;font-weight:700;color:#3D4E68;text-decoration:none}
 .vcv2 .cvhow svg{width:15px;height:15px;color:#93A2B8}
-@media (max-width:360px){.vcv2{padding-left:18px;padding-right:18px}.vcv2 .cvname{font-size:17px}.vcv2 .cvbadge{font-size:12px;padding:7px 10px}.vcv2 .cvpills li{padding:7px 9px 7px 7px;font-size:12.5px;gap:5px}}
+@media (max-width:360px){.vcv2{padding-left:18px;padding-right:18px}.vcv2 .cvname{font-size:17px}.vcv2 .cvbadge{font-size:12px;padding:4px 10px}.vcv2 .cvpills li{padding:7px 9px 7px 7px;font-size:12.5px;gap:5px}}
 @media (prefers-reduced-motion:reduce){.vcv2 .cvsp{animation:none}}
 .vcv2 .cvrow.w>b{font-size:15.5px}
 .vcv2 .cvrow.w i{font-size:10px;letter-spacing:-.05em}
