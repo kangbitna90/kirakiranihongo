@@ -1089,3 +1089,5 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-17 사용자 지정: 큰 줄 읽기(ひ·やま·き) 13px, 뜻(날 일·뫼 산·나무 목) 11px */
 .vcv2 .cvrow:not(.w) i{font-size:13px}
 .vcv2 .cvrow:not(.w) small{font-size:11px}
+/* 2026-12-17 사용자: 요음(두 글자) 카드만 쓰기 칸이 반 높이라 위아래 여백이 달랐음 → 쓰기 칸은 글자 수와 상관없이 같은 정사각형, 두 글자는 그 안 가운데에 나란히 */
+.kpad{height:min(44dvh,100cqw);aspect-ratio:1/1}
