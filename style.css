@@ -1103,3 +1103,5 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on #vcard.open .kinfo2>.kit:only-child>.knone{transform:translateY(5px)}
 /* 예시 단어 알약만 5px 아래로 (사용자 2026-12-18) */
 .vkana-on #vcard.open .kinfo2 .kex{position:relative;top:5px}
+/* 그림 살짝 키움: 83.5px → 89.5px (사용자 2026-12-18) */
+.vkana-on #vcard.open .kinfo2 .kpic.kgp{height:clamp(4.7rem,10.5dvh,6rem)}
