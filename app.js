@@ -1332,16 +1332,16 @@ function vocabCover() {
   const cvAr = `<i class="cvar" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13M11 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   // 2026-12-17 사용자가 준 시안(대문2.html)대로 다시 만든 대문. 그림은 앱의 연상 그림을 그대로 쓴다
   app.innerHTML = `<div class="vapp vcv2"><i class="cvwash tr" aria-hidden="true"></i><i class="cvwash bl" aria-hidden="true"></i><div class="cvin">
-    <div class="cvtop"><span class="cvlogo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path fill="#fff" d="M13 3.5c1 6.3 4.2 9.5 10.5 10.5-6.3 1-9.5 4.2-10.5 10.5C12 18.2 8.8 15 2.5 14 8.8 13 12 9.8 13 3.5Z"/><path fill="#FFE3A3" d="M25.2 1.8c.4 2.8 1.9 4.3 4.7 4.7-2.8.4-4.3 1.9-4.7 4.7-.4-2.8-1.9-4.3-4.7-4.7 2.8-.4 4.3-1.9 4.7-4.7Z"/><path fill="#FFE3A3" d="M25 20.4c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4Z"/></svg></span><b class="cvname">키라키라 니홍고</b><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
-    <p class="cveye">KIRAKIRA NIHONGO</p>
-    <h1 class="cvh">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
-    <p class="cvsub">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
+    <div class="cvtop cvrise d1"><span class="cvlogo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path class="cvl" fill="#fff" d="M13 3.5c1 6.3 4.2 9.5 10.5 10.5-6.3 1-9.5 4.2-10.5 10.5C12 18.2 8.8 15 2.5 14 8.8 13 12 9.8 13 3.5Z"/><path class="cvl b" fill="#FFE3A3" d="M25.2 1.8c.4 2.8 1.9 4.3 4.7 4.7-2.8.4-4.3 1.9-4.7 4.7-.4-2.8-1.9-4.3-4.7-4.7 2.8-.4 4.3-1.9 4.7-4.7Z"/><path class="cvl c" fill="#FFE3A3" d="M25 20.4c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4Z"/></svg></span><b class="cvname">키라키라 니홍고</b><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
+    <p class="cveye cvrise d2">KIRAKIRA NIHONGO</p>
+    <h1 class="cvh cvrise d3">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
+    <p class="cvsub cvrise d4">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
     <div class="cvstage"><span class="cvsp s1">${cvSp}</span><span class="cvsp s2">${cvSp}</span><span class="cvsp s3">${cvSp}</span>
       <div class="cvcards">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="cvcard" data-c="${c}"><div class="cvart">${vcpic(c)}</div>
         <div class="cvrow"><b lang="ja">${c}</b><span><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
         <div class="cvrow w${w[0].length > 2 ? ' l3' : ''}"><b lang="ja">${esc(w[0])}</b><span><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figure>`; }).join('')}</div></div>
-    <ul class="cvpills"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul>
-    <div class="cvcta">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
+    <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul>
+    <div class="cvcta cvrise d6">${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
       <a class="cvhow" href="#/vocab/guide">공부법 보기<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div></div>`;
   loadVocab(0, cnt => {
