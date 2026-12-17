@@ -371,6 +371,10 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .nofuri .vcard.open .vread,.nofuri .vex rt{visibility:hidden} /* あ 끄기: 히라가나 숨김(자리는 남겨 화면이 흔들리지 않게) */
 .vtap{margin-top:.7rem;font-size:.95rem;color:var(--sub)}
 .jch{word-break:keep-all;white-space:normal;overflow-wrap:anywhere} /* 일본어 예문은 낱말 덩어리 사이에서만 줄이 바뀐다(한 줄에 드는 덩어리는 폭이 그대로라 낱말 중간에서 끊기지 않는다) */
+/* 2026-12-17: 덩어리(.jch) 안의 낱말 조각(.jsg) — app.js jaSoften 이 낱말마다 감싼다.
+   예문이 한 덩어리로 나오는 카드(カンニング·こじれる)에서 vbal 이 이 경계에서 줄을 고르게 나눠,
+   문장 끝 구두점(。)만 다음 줄로 떨어지지 않게 한다. 스스로는 모양을 바꾸지 않는다(인라인 그대로) */
+.jsg{white-space:inherit}
 /* 한 덩어리가 한 줄보다 길 때는 덩어리 안에서도 줄을 바꿔 카드 밖으로 넘치지 않게 한다. 2026-12-17 N1 こじれる(「話し合いがこじれてしまいました。」)·カンニング(「カンニングをしてはいけません。」) 카드 뒷면:
    Intl.Segmenter 가 こ·じ·れ·て처럼 낱말을 잘게 나누고, 1~2글자 가나를 앞 덩어리에 붙이는 규칙(app.js jaChunks)이 문장 전체를 한 덩어리로 합쳐 white-space:nowrap 으로는 줄이 바뀌지 않고 카드 오른쪽으로 삐져나왔다.
    keep-all 로 낱말 중간 끊김을 막고, anywhere(사파리 15.4+·크롬) 로 한 줄보다 긴 덩어리만 예외적으로 끊는다 */
