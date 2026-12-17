@@ -938,6 +938,11 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcover .vcvf li+li{border-left:1px solid var(--line)}
 
 /* ---------- 대문 새 디자인 (.vcv2, 2026-12-17 사용자 시안 대문2.html) ---------- */
+/* 아주 작은 화면(320×568 등)에서는 대문 내용이 화면보다 길어 맨 아래 '공부법 보기'가 잘린다.
+   대문 컨테이너(.vapp.vcv2)의 세로 스크롤만 풀어 아래로 스크롤해 끝까지 볼 수 있게 한다.
+   한 화면에 들어가는 보통 화면(375×667, 375×812, 393×852 등)에서는 스크롤 영역이 생기지 않아 보이는 것이 그대로다. */
+.vapp.vcv2{overflow-y:auto;overflow-x:hidden}
+.vapp.vcv2>.cvin{min-height:auto}
 .vcv2{--cvo:#FF7300;--cvod:#E85D00;--cvn:#17233B;--cvns:#5A6B84;position:relative;gap:0;padding-left:22px;padding-right:22px;background:#FFF8EF;color:var(--cvn)}
 .vcv2 .cvwash{position:absolute;border-radius:50%;pointer-events:none}
 .vcv2 .cvwash.tr{width:350px;height:350px;right:-175px;top:-135px;background:radial-gradient(circle at 38% 38%,#FFE6C8,#FFE1BC 78%)}
