@@ -1350,21 +1350,30 @@ function vocabCover() {
   cvAlign(); setTimeout(cvAlign, 400); setTimeout(cvAlign, 1700);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(cvAlign);
 }
-// 대문 그림 카드 글자 정렬(2026-12-17 사용자 선택: 한자는 왼쪽, 읽기는 오른쪽이되 양 끝에서 안쪽으로 들임. 들이는 양은 style.css 의 .cvrow 좌우 padding).
-// 글자마다 글꼴 안쪽 빈틈이 달라(日은 좁고 木은 넓음) 상자만 맞추면 잉크가 어긋나 보이므로, 기기의 실제 글꼴로 잉크 위치를 재서 맞춘다:
-// 왼쪽 글자 잉크는 줄 안쪽 왼쪽 선, 오른쪽 글자 잉크는 줄 안쪽 오른쪽 선, 큰 글자 바닥은 뜻(한글) 바닥.
+// 대문 그림 카드 글자 정렬(2026-12-17 사용자가 그림으로 준 위치): 한자·단어는 왼쪽 칸 가운데(줄 폭의 30% 지점), 읽기와 뜻은 오른쪽 칸 가운데(70% 지점)에
+// 서로 가운데 맞춤, 왼쪽 글자의 세로 가운데 = 읽기 위 끝~뜻 아래 끝의 가운데. 글자마다 글꼴 안쪽 빈틈이 달라 상자가 아니라 잉크를 기기의 실제 글꼴로 재서 맞춘다.
+// 글자가 길어 서로 닿으면(木曜日) 사이 3px 가 되도록 양쪽으로 똑같이 벌린다.
+const CV_L = .3, CV_R = .7, CV_GAP = 3;
 function cvAlign() {
   const rows = document.querySelectorAll('.vcv2 .cvrow'); if (!rows.length) return;
   const cx = document.createElement('canvas').getContext('2d');
-  const m = (el, t) => { const cs = getComputedStyle(el); cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; return [cx.measureText(t), parseFloat(cs.letterSpacing) || 0]; };
-  const base = el => { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; };
+  // 잉크 상자 [왼쪽, 오른쪽, 위, 아래] (화면 좌표)
+  const ink = el => { const cs = getComputedStyle(el), t = [...el.textContent], ls = parseFloat(cs.letterSpacing) || 0; cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    const f = cx.measureText(t[0]), l = cx.measureText(t[t.length - 1]), all = cx.measureText(el.textContent), r = document.createRange(); r.selectNodeContents(el); const q = r.getBoundingClientRect();
+    const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove();
+    return [q.left - f.actualBoundingBoxLeft, q.right - ls - (l.width - l.actualBoundingBoxRight), y - all.actualBoundingBoxAscent, y + all.actualBoundingBoxDescent]; };
   rows.forEach(row => {
     const b = row.querySelector('b'), i = row.querySelector('i'), s = row.querySelector('small'); if (!b || !i || !s) return;
     [b, i, s].forEach(e => { e.style.transform = ''; });
-    const tb = [...b.textContent], [mb0] = m(b, tb[0]), [mbA] = m(b, b.textContent), [msA] = m(s, s.textContent);
-    const dx = mb0.actualBoundingBoxLeft, dy = (base(s) + msA.actualBoundingBoxDescent) - (base(b) + mbA.actualBoundingBoxDescent);
-    if (isFinite(dx) && isFinite(dy)) b.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`;
-    [i, s].forEach(e => { const t = [...e.textContent], [me, ls] = m(e, t[t.length - 1]), rx = me.width - me.actualBoundingBoxRight + ls; if (isFinite(rx)) e.style.transform = `translateX(${rx.toFixed(2)}px)`; });
+    const cs = getComputedStyle(row), rr = row.getBoundingClientRect(), L = rr.left + parseFloat(cs.paddingLeft), R = rr.right - parseFloat(cs.paddingRight), W = R - L;
+    const kb = ink(b), ki = ink(i), ks = ink(s), wb = kb[1] - kb[0], wi = ki[1] - ki[0], ws = ks[1] - ks[0], wr = Math.max(wi, ws);
+    const wd = row.classList.contains('w') ? .02 : 0; // 단어 줄은 글자가 길어 28%·72% 지점
+    let cl = L + W * (CV_L - wd), cr = L + W * (CV_R + wd);
+    const lack = (cl + wb / 2 + CV_GAP) - (cr - wr / 2); if (lack > 0) { cl -= lack / 2; cr += lack / 2; }
+    if (cl - wb / 2 < L) cl = L + wb / 2; if (cr + wr / 2 > R) cr = R - wr / 2;
+    const dy = (ki[2] + ks[3]) / 2 - (kb[2] + kb[3]) / 2, v = [cl - (kb[0] + kb[1]) / 2, cr - (ki[0] + ki[1]) / 2, cr - (ks[0] + ks[1]) / 2];
+    if (![dy, ...v].every(isFinite)) return;
+    b.style.transform = `translate(${v[0].toFixed(2)}px,${dy.toFixed(2)}px)`; i.style.transform = `translateX(${v[1].toFixed(2)}px)`; s.style.transform = `translateX(${v[2].toFixed(2)}px)`;
   });
 }
 
