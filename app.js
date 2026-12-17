@@ -1350,6 +1350,21 @@ function vocabCover() {
   cvAlign(); setTimeout(cvAlign, 400); setTimeout(cvAlign, 1700);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(cvAlign);
 }
+// 가나 카드 예시 단어 알약(.kex): 뜻(한글)과 스피커가 일본어 글자보다 위로 떠 보인다(글꼴마다 글자가 줄 안에서 앉는 높이가 달라서).
+// 기기의 실제 글꼴로 잉크 높이를 재서 뜻과 스피커의 세로 가운데를 일본어 글자의 세로 가운데에 맞춘다(2026-12-17 사용자 요청)
+function kexAlign() {
+  const cx = document.createElement('canvas').getContext('2d');
+  const mid = el => { const cs = getComputedStyle(el); cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; cx.textBaseline = 'alphabetic'; const m = cx.measureText(el.textContent);
+    const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove();
+    return y - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; };
+  document.querySelectorAll('.kex').forEach(k => {
+    const b = k.querySelector('b'), s = k.querySelector('span:not(.khl)'), i = k.querySelector('i'); if (!b || !b.getClientRects().length) return;
+    [s, i].forEach(e => { if (e) e.style.transform = ''; });
+    const c = mid(b);
+    if (s) { const d = c - mid(s); if (isFinite(d)) s.style.transform = `translateY(${d.toFixed(2)}px)`; }
+    if (i) { const r = i.getBoundingClientRect(), d = c - (r.top + r.bottom) / 2; if (isFinite(d)) i.style.transform = `translateY(${d.toFixed(2)}px)`; }
+  });
+}
 // 대문 그림 카드 글자 정렬(2026-12-17 사용자가 그림으로 준 위치): 한자·단어는 왼쪽 칸 가운데(줄 폭의 30% 지점), 읽기와 뜻은 오른쪽 칸 가운데(70% 지점)에
 // 서로 가운데 맞춤, 왼쪽 글자의 세로 가운데 = 읽기 위 끝~뜻 아래 끝의 가운데. 글자마다 글꼴 안쪽 빈틈이 달라 상자가 아니라 잉크를 기기의 실제 글꼴로 재서 맞춘다.
 // 글자가 길어 서로 닿으면(木曜日) 사이 5px 가 되도록 양쪽으로 똑같이 벌린다.
@@ -1763,6 +1778,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       document.getElementById('vbk').hidden = false;
       document.getElementById('vcard').classList.add('open');
       vfit();
+      if (KA) kexAlign();
       KA ? ksay(cur) : vSay(cur[1]);
       if (KA && vOn('kstroke')) { const kw = document.getElementById('kguide'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };

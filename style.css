@@ -1091,3 +1091,11 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvrow:not(.w) small{font-size:11px}
 /* 2026-12-17 사용자: 요음(두 글자) 카드만 쓰기 칸이 반 높이라 위아래 여백이 달랐음 → 쓰기 칸은 글자 수와 상관없이 같은 정사각형, 두 글자는 그 안 가운데에 나란히 */
 .kpad{height:min(44dvh,100cqw);aspect-ratio:1/1}
+/* 2026-12-17 사용자: 한글 읽기 알약 높이와 쓰기 칸 위치·크기를 모든 가나 카드에서 똑같이. 전에는 세 덩어리를 고르게 벌려(space-evenly) 아래 내용 높이에 따라 위 두 개가 밀렸음 → 위에서부터 고정 간격으로 놓고, 남는 높이는 아래 설명 칸이 가운데로 씀 */
+.vkana-on #vcard.open .kbk{justify-content:flex-start;gap:0;--kg:clamp(.4rem,calc((100dvh - 640px)*.25),3.2rem)}
+.vkana-on #vcard.open .kbk>.krd{margin-top:var(--kg);margin-bottom:var(--kg)}
+.vkana-on #vcard.open .kbk>.kpad{margin-bottom:0}
+.vkana-on #vcard.open .kbk>.kinfo2{flex:1 1 0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center}
+/* 아래 칸: 예시 단어 알약은 모든 카드에서 같은 높이(남는 칸의 세로 가운데). 탁음·요음의 설명 글은 알약 바로 위에 얹어 알약 자리를 밀지 않는다 */
+.vkana-on #vcard.open .kinfo2>.kit:only-child{position:relative}
+.vkana-on #vcard.open .kinfo2>.kit:only-child>.kmemo{position:absolute;left:50%;bottom:calc(100% + .3rem);transform:translateX(-50%);width:max-content;max-width:min(22rem,86vw);margin:0}
