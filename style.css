@@ -1077,3 +1077,6 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvrow.w>b,.vcv2 .cvrow.w.l3>b{font-size:13px;letter-spacing:-.04em}
 .vcv2 .cvrow.w i,.vcv2 .cvrow.w.l3 i{font-size:8.5px;letter-spacing:-.07em}
 @media (max-width:380px),(max-height:700px){.vcv2 .cvrow.w>b,.vcv2 .cvrow.w.l3>b{font-size:12px}.vcv2 .cvrow.w i,.vcv2 .cvrow.w.l3 i{font-size:8px}}
+/* 2026-12-17 사용자 지정: 큰 줄 읽기(ひ·やま·き) 13px, 뜻(날 일·뫼 산·나무 목) 11px */
+.vcv2 .cvrow:not(.w) i{font-size:13px}
+.vcv2 .cvrow:not(.w) small{font-size:11px}
