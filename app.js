@@ -1482,6 +1482,11 @@ function kstroke(el, c) {
 }
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
+// 단어 글자 크기의 기준 수(--n): 2026-12-18 빛나님 — 1~3글자는 글자 수 그대로의 크게 보이는 크기를 유지하고,
+// 4~5글자만 같은 크기(5 기준 = 56.55px)로 보여 준다. 전에는 글자 수를 그대로 나눠(4글자 84cqw/4, 5글자 84cqw/5)
+// カンニング이 こじれる보다 20% 작게 나왔고, 5글자로 다 맞추니 名札 같은 2글자까지 절반 가까이 작아졌다.
+// 5글자가 카드 폭을 넘지 않는 최대치이므로, 6글자 이상은 글자 수 그대로 그보다 조금씩 작아진다.
+const VWN = n => n < 4 ? n : Math.max(5, n);
 // 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
 const vSnd = () => localStorage.getItem('vsnd') !== '0';
 const vSay = (t, k) => { if (vSnd()) say(t, k); };
@@ -1510,7 +1515,15 @@ const jaSoft = s => jaChunks(s).map(c => `<span class="jch">${esc(c)}</span>`).j
 const jaSoften = (segs, ch) => {
   const txt = segs.map(g => g[0]).join(''), chunks = jaChunks(txt), out = [];
   let buf = [], len = 0, ci = 0, need = chunks.length ? chunks[0].length : txt.length;
-  const push = () => { if (buf.length) out.push(`<span class="jch">${rb(buf, ch)}</span>`); buf = []; };
+  // 낱말 조각(.jsg): 예문이 한 덩어리(.jch 1개)로 나오는 카드에서도 줄을 낱말 경계에서 고르게 나누고,
+  // 문장 끝 구두점(。)만 다음 줄로 떨어지지 않게 하기 위해서다(vbal). 읽기(후리가나)가 붙은 조각은 통째로 두어 ruby 를 깨지 않는다
+  const piece = ([t, r]) => {
+    if (r || !VSEG) return `<span class="jsg">${rb([[t, r]], ch)}</span>`;
+    const parts = [...VSEG.segment(t)].map(s => s.segment);
+    return parts.length < 2 ? `<span class="jsg">${rb([[t, r]], ch)}</span>`
+      : parts.map(p => `<span class="jsg">${rb([[p, '']], ch)}</span>`).join('');
+  };
+  const push = () => { if (buf.length) out.push(`<span class="jch">${buf.map(piece).join('')}</span>`); buf = []; };
   for (const [t, r] of segs) {
     let rest = t, r0 = r;
     while (rest.length) {
@@ -1559,8 +1572,12 @@ function vbal(sel) {
   const el = document.querySelector(sel);
   if (!el || !el.offsetParent) return;
   el.querySelectorAll('br.vbr').forEach(b => b.remove());
-  const sp = [...el.querySelectorAll('.jch')];
-  if (sp.length < 2) return;
+  let sp = [...el.querySelectorAll('.jch')];
+  // 예문이 한 덩어리로 나온 카드(Intl.Segmenter 가 こ·じ·れ·て처럼 잘게 나눠 1~2글자 가나가 모두 앞에 붙는 경우)는
+  // 낱말 조각(.jsg) 경계에서 끊는다. 예전에는 덩어리가 하나라 여기서 그냥 돌아갔고, 줄바꿈을 브라우저(overflow-wrap:anywhere)에
+  // 맡겨 낱말 중간에서 끊기거나 문장 끝 。만 다음 줄로 떨어졌다(2026-12-17 カンニング 카드).
+  const single = sp.length < 2;
+  if (single) { sp = [...el.querySelectorAll('.jsg')]; if (sp.length < 2) return; }
   const cs = getComputedStyle(el);
   const avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
   const w = sp.map(x => x.getBoundingClientRect().width);
@@ -1569,10 +1586,16 @@ function vbal(sel) {
   let best = 1, bestW = Infinity, acc = 0;
   for (let k = 1; k < sp.length; k++) {
     acc += w[k - 1];
+    if (single) { // 한 덩어리 예문: 끊을 만한 자리만 고른다(첫 줄에 들어가고, 다음 줄이 구두점으로 시작하지 않는 곳)
+      const t = sp[k].textContent;
+      if (acc > avail + 1 || /^[、。，．！？!?」』）]/.test(t)) continue;
+      if ([...t].length < 2 && !/[はがをにでとものへや]$/.test(sp[k - 1].textContent)) continue; // 2글자 낱말 앞이나 조사 뒤에서만
+    }
     const m = Math.max(acc, total - acc);
     if (m < bestW) { bestW = m; best = k; }
   }
-  if (bestW > avail) {
+  if (single && bestW === Infinity) return; // 끊을 자리가 없으면 브라우저에 맡긴다(글씨를 줄이지 않는다)
+  if (!single && bestW > avail) {
     const fs = parseFloat(cs.fontSize);
     el.style.fontSize = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10) + 'px';
   }
@@ -1717,7 +1740,7 @@ ${kanaCard(w)}</div>
       <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>` : `<div class="vprog"><span>${phase === 1 ? `${h.seen + 1} / ${rows.length}` : `다시 · 남은 ${h.wrong}`}</span><i class="bar"><i style="width:${Math.max(2, (phase === 1 ? h.seen : h.ok) / rows.length * 100)}%"></i></i>${freeTag}</div>
       <div class="card vcard" id="vcard">
         <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${KA || w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
-${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${Math.max(2, [...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
+${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${VWN([...w[0]].length)}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
         <div class="vbk" id="vbk" hidden>
           <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
