@@ -1570,10 +1570,18 @@ function kmemo(c) {
   const pic = KPIC.has(c) ? `<img class="kpic" src="img/kana/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt="">` : '';
   return `<div class="kmn">${pic}<p class="kmemo">${esc(m)}</p></div>`;
 }
+// 예시 단어에서 지금 배우는 글자(w[0])만 적색으로 강조한다. 한 단어에 그 글자가 두 번 나오면(みみ·ぺらぺら·トマト) 둘 다 강조한다(사용자 2026-12-17)
+const khl = (s, c) => {
+  const t = String(s || '');
+  if (!c || !t.includes(c)) return esc(t);
+  const o = []; let i = 0;
+  for (let j = t.indexOf(c); j >= 0; j = t.indexOf(c, i)) { o.push(esc(t.slice(i, j)), `<span class="khl">${esc(c)}</span>`); i = j + c.length; }
+  return o.join('') + esc(t.slice(i));
+};
 // 왕초보 카드(2026-12-16): 앞면은 글자 하나만. 뒤집으면 한글 읽기 → 따라 쓰는 칸(획순 가이드 위에 손으로 쓰고, 지우개 토글로 지운다) → 연상 그림·문장·예시 단어 한 묶음
 const kanaCard = w => {
   const m = kmemo(w[0]), pic = (m.match(/<img[^>]*>/) || [''])[0], txt = m.replace(/<img[^>]*>/, '').replace(/^<div class="kmn">|<\/div>$/g, '');
-  const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${esc(w[3])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
+  const ex = w[3] ? `<button class="kex" data-say="${esc(w[3])}" data-key="${esc(w[3])}" aria-label="예시 단어 듣기"><b lang="ja">${khl(w[3], w[0])}</b><span>${escKo(w[4])}</span><i aria-hidden="true">🔊</i></button>` : `<p class="knone">${w[0] === 'を' || w[0] === 'ヲ' ? '「~을/를」 뜻의 조사로만 써요' : '단어에 잘 나오지 않는 글자예요'}</p>`;
   return `<div class="vfront kfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vword kword" lang="ja" style="--n:${Math.max(1.15, [...w[0]].length)}">${w[0]}</span></button><button class="vflip kflip" id="vflip">공부하기</button></div>
   <div class="vbk kbk" id="vbk" hidden><button class="krd" id="krd" aria-label="발음 듣기"><b>${w[2]}</b><i aria-hidden="true">🔊</i></button>
     <div class="kpad" id="kpad" style="--k:${[...w[0]].length}"><div class="kguide" id="kguide" lang="ja"></div><canvas class="kink" id="kink"></canvas><button class="kers" id="kers">지우개</button></div>

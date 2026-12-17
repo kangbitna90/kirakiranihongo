@@ -735,6 +735,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .kex{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);background:var(--bg,#FBF9F5);border-radius:14px;padding:.6rem 1rem;font:inherit;color:var(--ink);cursor:pointer;max-width:100%}
 .kex b{font-size:clamp(1.3rem,3.6dvh,1.8rem);font-weight:600;white-space:nowrap}.kex span{font-size:.95rem;color:var(--sub)}.kex i{font-style:normal;font-size:1rem}
 .kex:active{opacity:.6}
+/* 예시 단어에서 지금 배우는 글자만 적색으로 (2026-12-17). .kex span(뜻) 규칙에 걸려 작아지지 않도록 font-size:inherit */
+.kex b .khl,.vkana-on .kex b .khl{color:#DC2626;font-weight:800;font-size:inherit}
+@media (prefers-color-scheme:dark){.kex b .khl,.vkana-on .kex b .khl{color:#EF4444}}
 .knone{margin:0;font-size:.85rem;color:var(--sub)}
 /* 오십음도 */
 .kchart{gap:.55rem}
