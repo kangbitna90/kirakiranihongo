@@ -1064,3 +1064,5 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvcard:nth-child(2){transform:translateY(-3px)}
 @media (prefers-reduced-motion:reduce){.vcv2 .cvcard:nth-child(1),.vcv2 .cvcard:nth-child(3){transform:translateY(13px)}.vcv2 .cvcard:nth-child(2){transform:translateY(-3px)}}
 @media (max-width:380px),(max-height:700px){.vcv2 .cvcard{width:min(calc(100% - 3.4px),128px,15.2dvh);padding-left:4px;padding-right:4px}}
+/* 2026-12-17 나무 카드 옆 반짝이를 2시 방향 바깥으로(카드에 가려지지 않게) */
+.vcv2 .cvsp.s2{right:-17px;top:23px}

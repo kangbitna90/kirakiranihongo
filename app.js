@@ -1347,6 +1347,24 @@ function vocabCover() {
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = (Object.values(cnt).reduce((a, x) => a + (+x || 0), 0) - VDUP).toLocaleString();
   });
+  cvAlign(); setTimeout(cvAlign, 400); setTimeout(cvAlign, 1700);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cvAlign);
+}
+// 대문 그림 카드 글자 정렬(2026-12-17 사용자 요청). 글자마다 글꼴 안쪽 빈틈이 달라(日은 좁고 木은 넓음) 상자만 맞추면 잉크가 어긋나 보인다.
+// 기기의 실제 글꼴로 잉크 위치를 재서: 왼쪽 글자는 그림 왼쪽 선 + 3px, 오른쪽 글자는 그림 오른쪽 선 - 3px, 큰 글자 바닥은 뜻(한글) 바닥에 맞춘다.
+function cvAlign() {
+  const rows = document.querySelectorAll('.vcv2 .cvrow'); if (!rows.length) return;
+  const cx = document.createElement('canvas').getContext('2d'), IN = 1; // 줄 안쪽 여백 2px + 1px = 그림 선에서 3px
+  const m = (el, t) => { const cs = getComputedStyle(el); cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; return [cx.measureText(t), parseFloat(cs.letterSpacing) || 0]; };
+  const base = el => { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; };
+  rows.forEach(row => {
+    const b = row.querySelector('b'), i = row.querySelector('i'), s = row.querySelector('small'); if (!b || !i || !s) return;
+    [b, i, s].forEach(e => { e.style.transform = ''; });
+    const tb = [...b.textContent], [mb0] = m(b, tb[0]), [mbA] = m(b, b.textContent), [msA] = m(s, s.textContent);
+    const dx = 1 * IN + mb0.actualBoundingBoxLeft, dy = (base(s) + msA.actualBoundingBoxDescent) - (base(b) + mbA.actualBoundingBoxDescent);
+    if (isFinite(dx) && isFinite(dy)) b.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`;
+    [i, s].forEach(e => { const t = [...e.textContent], [me, ls] = m(e, t[t.length - 1]), rx = me.width - me.actualBoundingBoxRight + ls - IN; if (isFinite(rx)) e.style.transform = `translateX(${rx.toFixed(2)}px)`; });
+  });
 }
 
 // ---------- 공부법 (#/vocab/guide) ----------
