@@ -370,7 +370,11 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vread{font-size:clamp(1rem,2.6dvh,1.4rem);color:var(--sub);visibility:hidden}.vcard.open .vread{visibility:visible}
 .nofuri .vcard.open .vread,.nofuri .vex rt{visibility:hidden} /* あ 끄기: 히라가나 숨김(자리는 남겨 화면이 흔들리지 않게) */
 .vtap{margin-top:.7rem;font-size:.95rem;color:var(--sub)}
-.jch{white-space:nowrap} /* 일본어 예문은 낱말 덩어리 사이에서만 줄이 바뀐다 */
+.jch{word-break:keep-all;white-space:normal;overflow-wrap:anywhere} /* 일본어 예문은 낱말 덩어리 사이에서만 줄이 바뀐다(한 줄에 드는 덩어리는 폭이 그대로라 낱말 중간에서 끊기지 않는다) */
+/* 한 덩어리가 한 줄보다 길 때는 덩어리 안에서도 줄을 바꿔 카드 밖으로 넘치지 않게 한다. 2026-12-17 N1 こじれる(「話し合いがこじれてしまいました。」)·カンニング(「カンニングをしてはいけません。」) 카드 뒷면:
+   Intl.Segmenter 가 こ·じ·れ·て처럼 낱말을 잘게 나누고, 1~2글자 가나를 앞 덩어리에 붙이는 규칙(app.js jaChunks)이 문장 전체를 한 덩어리로 합쳐 white-space:nowrap 으로는 줄이 바뀌지 않고 카드 오른쪽으로 삐져나왔다.
+   keep-all 로 낱말 중간 끊김을 막고, anywhere(사파리 15.4+·크롬) 로 한 줄보다 긴 덩어리만 예외적으로 끊는다 */
+.vex,.vex .ja,.vex .kor{min-width:0;max-width:100%;box-sizing:border-box}
 .vfex{display:block;width:100%;margin-top:.75rem;color:var(--sub);line-height:1.7;text-align:center;font-size:clamp(1rem,calc((84cqw - 4rem) / var(--m,20)),1.28rem)}
 .vcard.open .vfront{flex:0 0 auto;padding:.15rem 0 .5rem}.vcard.open .vword{font-size:min(calc(84cqw / var(--n,2)),14dvh,6.6rem)}.vcard.open .vtop .vsum,.vcard.open .vtop .vst{display:none} /* 뒷면은 상태 표시를 접고 설정 버튼만 남긴다 */.vcard.open .vtap,.vcard.open .vfex{display:none} /* 뒷면에는 예문이 상자 안에 한 번만 */
 .vbk[hidden]{display:none}
@@ -494,7 +498,8 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vex .ja,.nomean .vex .ja{padding-right:0}
 .vex .kor{font-size:1rem}
 /* 문장 듣기: 문장 끝에 붙는 작은 버튼 */
-.vex .ja .vjspk{position:static;display:inline-block;vertical-align:.15em;margin-left:.35em;font-size:.7rem;line-height:1;padding:.25rem .35rem;translate:none}
+/* position:relative — 문장 끝 버튼을 그 자리에 그대로 두면서(자리·크기·줄바꿈 그대로) 크롬이 이 인라인블록 버튼 오른쪽에 남기던 6px 유령 넘침만 없앤다. static 이면 카드 뒷면 예문 문단의 scrollWidth 가 늘 6px 크게 나온다(2026-12-17 확인) */
+.vex .ja .vjspk{position:relative;display:inline-block;vertical-align:.15em;margin-left:.35em;font-size:.7rem;line-height:1;padding:.25rem .35rem;translate:none}
 @media (max-height:720px){.vfex,.vex .ja{font-size:clamp(1rem,calc((190cqw - 6rem) / var(--m,20)),1.2rem)}.vex .kor{font-size:.92rem}}
 @media (max-height:640px){.vex .kor{font-size:.85rem}}
 @media (max-height:600px){.vpk img{height:6dvh;max-width:6dvh}.vsec{gap:.15rem}.vbk{gap:.3rem}}
