@@ -931,3 +931,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 전체 화면 모드에서는 화면이 이미 상태바 밑에서 시작하므로 상태바 높이를 또 더하지 않는다(더하면 59px 내려감) */
 .inapp.standalone .vapp{padding-top:0}
 .inapp.standalone .vcover{padding-top:clamp(.95rem,4.7dvh,2.5rem)}
+
+/* 대문 특징 세 가지: 상자 없이 글씨만, 사이에 가는 세로줄 (2026-12-17 사용자 요청) */
+.vcover .vcvf{gap:0}
+.vcover .vcvf li,.vcover .vcvf li:first-child{background:none;border:0;border-radius:0;padding-top:.1rem;padding-bottom:.1rem}
+.vcover .vcvf li+li{border-left:1px solid var(--line)}

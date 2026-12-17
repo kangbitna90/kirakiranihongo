@@ -1319,7 +1319,7 @@ function vocabCover() {
       <div class="vcvp">${pics.map(c => { const r = K[byChar.get(c)][6][0] || '', w = VCW[c] || ['', '', '']; return `<figure class="vc" data-c="${c}"><div class="vcpi">${vcpic(c)}</div><figcaption>
         <div class="vcrow vck"><b lang="ja">${c}</b><span class="vcrs"><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
         <div class="vcrow vcw"><b lang="ja">${esc(w[0])}</b><span class="vcwm"><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figcaption></figure>`; }).join('')}</div>
-      <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
+      <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>반복해서 익히기</li><li><b>실전 대비</b>단어·예문 청취</li></ul>
     </div>
     <div class="vcvb">${cvGo}<a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'), 3);
