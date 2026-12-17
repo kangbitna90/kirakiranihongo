@@ -1352,8 +1352,8 @@ function vocabCover() {
 }
 // 대문 그림 카드 글자 정렬(2026-12-17 사용자가 그림으로 준 위치): 한자·단어는 왼쪽 칸 가운데(줄 폭의 30% 지점), 읽기와 뜻은 오른쪽 칸 가운데(70% 지점)에
 // 서로 가운데 맞춤, 왼쪽 글자의 세로 가운데 = 읽기 위 끝~뜻 아래 끝의 가운데. 글자마다 글꼴 안쪽 빈틈이 달라 상자가 아니라 잉크를 기기의 실제 글꼴로 재서 맞춘다.
-// 글자가 길어 서로 닿으면(木曜日) 사이 3px 가 되도록 양쪽으로 똑같이 벌린다.
-const CV_L = .3, CV_R = .7, CV_GAP = 3;
+// 글자가 길어 서로 닿으면(木曜日) 사이 5px 가 되도록 양쪽으로 똑같이 벌린다.
+const CV_L = .3, CV_R = .7, CV_GAP = 5;
 function cvAlign() {
   const rows = document.querySelectorAll('.vcv2 .cvrow'); if (!rows.length) return;
   const cx = document.createElement('canvas').getContext('2d');
