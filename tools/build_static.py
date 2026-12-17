@@ -51,10 +51,26 @@ def fnv36(text: str) -> str:
         out = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + out
     return out
 
+def _audio_versions():
+    """app.js 가 같은 경로에 덮어쓴 음성에 붙이는 캐시 버전(AV·AW·AX… 세트)을 그대로 읽어 온다.
+    고정 페이지도 같은 ?v= 를 붙여야 예전에 들은 기기가 옛 소리를 계속 내지 않는다."""
+    js = open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()
+    ver = {}
+    # 앞에 나온 조건이 먼저 적용되므로 뒤에서부터 채워 앞의 것이 덮어쓰게 한다
+    for name, v in reversed(re.findall(r"(\w+)\.has\(h\) \? '\?v=(\w+)'", js)):
+        m = re.search(r'const %s = new Set\(\[(.*?)\]\)' % name, js, re.S)
+        for h in re.findall(r"'(\w+)'", m.group(1)) if m else []:
+            ver[h] = v
+    return ver
+
+AUDIO_VER = _audio_versions()
+
 def audio_path(key):
     h = fnv36(key)
     path = f'audio/{h[:2]}/{h}.mp3'
-    return path if path in AUDIO else None
+    if path not in AUDIO:
+        return None
+    return path + ('?v=' + AUDIO_VER[h] if h in AUDIO_VER else '')
 
 # ---------- 텍스트 도우미 ----------
 def esc(s):
