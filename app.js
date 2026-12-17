@@ -1369,6 +1369,8 @@ function cvAlign() {
     const kb = ink(b), ki = ink(i), ks = ink(s), wb = kb[1] - kb[0], wi = ki[1] - ki[0], ws = ks[1] - ks[0], wr = Math.max(wi, ws);
     const wd = row.classList.contains('w') ? .02 : 0; // 단어 줄은 글자가 길어 28%·72% 지점
     let cl = L + W * (CV_L - wd), cr = L + W * (CV_R + wd);
+    // 2026-12-17 사용자: 山 카드의 やま·뫼 산만 오른쪽으로 한 칸(3px)
+    if (!wd && (row.closest('.cvcard') || {}).dataset && row.closest('.cvcard').dataset.c === '山') cr += 3;
     const lack = (cl + wb / 2 + CV_GAP) - (cr - wr / 2); if (lack > 0) { cl -= lack / 2; cr += lack / 2; }
     if (cl - wb / 2 < L) cl = L + wb / 2; if (cr + wr / 2 > R) cr = R - wr / 2;
     const dy = (ki[2] + ks[3]) / 2 - (kb[2] + kb[3]) / 2, v = [cl - (kb[0] + kb[1]) / 2, cr - (ki[0] + ki[1]) / 2, cr - (ks[0] + ks[1]) / 2];
