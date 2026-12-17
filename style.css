@@ -1058,3 +1058,9 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvpills li{padding:7px 12px 3px 9px;font-size:13.5px;gap:7px}
 .vcv2 .cvck{width:19px;height:19px;flex-basis:19px}
 @media (max-width:380px){.vcv2 .cvpills{gap:5px}.vcv2 .cvpills li{padding:5px 10px 3px 8px;font-size:12.5px;gap:5px}.vcv2 .cvck{width:17px;height:17px;flex-basis:17px}}
+/* 2026-12-17 사용자 선택: 양쪽 카드를 똑바로 세워 옆선 전체를 알약 줄 끝에 맞춤. 글씨는 줄이지 않고 카드를 넓힘(사이 5px) */
+.vcv2 .cvcard{width:min(calc(100% - 3.4px),128px,15.2dvh);padding-left:8px;padding-right:8px}
+.vcv2 .cvcard:nth-child(1),.vcv2 .cvcard:nth-child(3){transform:translateY(13px)}
+.vcv2 .cvcard:nth-child(2){transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.vcv2 .cvcard:nth-child(1),.vcv2 .cvcard:nth-child(3){transform:translateY(13px)}.vcv2 .cvcard:nth-child(2){transform:translateY(-3px)}}
+@media (max-width:380px),(max-height:700px){.vcv2 .cvcard{width:min(calc(100% - 3.4px),128px,15.2dvh);padding-left:4px;padding-right:4px}}
