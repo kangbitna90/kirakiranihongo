@@ -12,8 +12,30 @@ import json, glob, os, re, sys, html, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kirakiranihongo.com'
-V = '20261216q'
 TODAY = '2026-12-03'
+
+
+def style_v():
+    """정적 페이지가 가리킬 style.css 캐시 표기.
+
+    정본은 대문(index.html)의 `style.css?v=` 값이다. 여기에 날짜를 직접 적어 두면
+    대문만 새 표기로 올라간 뒤 이 스크립트를 다시 돌릴 때 2,136장이 한꺼번에 옛 표기로
+    되돌아가, 이용자 브라우저에 옛 디자인이 남는다. 그래서 대문에서 읽어 온다.
+    """
+    try:
+        s = open(f'{ROOT}/index.html', encoding='utf-8').read()
+    except FileNotFoundError:
+        return '20261217v'
+    m = re.search(r'style\.css\?v=([0-9A-Za-z]+)', s)
+    return m.group(1) if m else '20261217v'
+
+
+V = style_v()
+
+# 연상 그림을 새 그림으로 바꾼 글자만 그림 주소에 캐시 표기를 붙인다.
+# 그림 파일 이름이 글자 코드(img/67a0.webp)라 그대로 두면 브라우저 캐시에 옛 그림이 남는다.
+# 그림을 바꾼 날 여기에 한 줄 추가하고 스크립트를 다시 돌린다.  예) '枠': '20261217l'
+IMG_V = {'枠': '20261217l'}
 
 # ---------- 데이터 적재 ----------
 def load():
@@ -626,7 +648,7 @@ def kanji_page(ch):
     # 그림 세 칸
     parts_svg = svg_color(ch, d.get('p') or [])
     strokes_svg = svg_strokes(ch, d.get('p') or [], strokes)
-    pic_img = f'<img class="kv" src="/img/{ord(ch):x}.webp?v={V}" alt="{esc(pic)}" width="260" height="260" loading="eager" decoding="async">'
+    pic_img = f'<img class="kv" src="/img/{ord(ch):x}.webp{("?v=" + IMG_V[ch]) if ch in IMG_V else ""}" alt="{esc(pic)}" width="260" height="260" loading="eager" decoding="async">'
 
     # 기본 정보
     info = ['<section class="card kinfo"><div class="ch2"><h2>기본 정보</h2></div><dl class="read">']
