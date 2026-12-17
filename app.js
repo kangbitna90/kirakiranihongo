@@ -1309,6 +1309,9 @@ const vcrd = c => VCRD[c] || [K[byChar.get(c)][4][0], K[byChar.get(c)][3][0]].ma
 function vocabCover() {
   document.body.classList.add('vmode');
   const pics = ['日', '山', '木'].filter(c => byChar.has(c));
+  // 한 번이라도 공부한 사람에게는 '시작하기' 대신 마지막으로 공부한 장과 회독 수가 보이는 버튼(2026-12-17 사용자 결정)
+  const cvL = localStorage.getItem('vlast') ? vlastGet() : null, cvOk = cvL && (isK(cvL.l) || (cvL.l >= 1 && cvL.l <= 5));
+  const cvGo = cvOk ? `<a class="btn main vcvcont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기</a>` : `<a class="btn main" href="#/vocab">시작하기</a>`;
   app.innerHTML = `<div class="vapp vcover">
     <p class="vcvbadge">JLPT 단어 <b id="vcvn">9,000</b>개</p>
     <div class="vcvmid">
@@ -1318,7 +1321,7 @@ function vocabCover() {
         <div class="vcrow vcw"><b lang="ja">${esc(w[0])}</b><span class="vcwm"><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figcaption></figure>`; }).join('')}</div>
       <ul class="vcvf"><li><b>연상 그림</b>한자마다 그림</li><li><b>누적 회독</b>앞 단어도 복습</li><li><b>원어민 발음</b>단어·예문 녹음</li></ul>
     </div>
-    <div class="vcvb"><a class="btn main" href="#/vocab">시작하기</a><a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
+    <div class="vcvb">${cvGo}<a class="btn" href="#/vocab/guide">공부법 보기</a></div></div>`;
   vtight(app.querySelector('.vcover'), 3);
   loadVocab(0, cnt => {
     const n = document.getElementById('vcvn'); if (n) n.textContent = (Object.values(cnt).reduce((a, x) => a + (+x || 0), 0) - VDUP).toLocaleString();
