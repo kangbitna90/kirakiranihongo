@@ -995,3 +995,17 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvrow.w.l3>b{font-size:13.5px;letter-spacing:-.04em}
 .vcv2 .cvrow.w.l3 i{font-size:9.5px;letter-spacing:-.07em}
 @media (max-width:380px),(max-height:700px){.vcv2 .cvrow.w.l3>b{font-size:12.5px}.vcv2 .cvrow.w.l3 i{font-size:9px}}
+
+/* 대문 움직임(시안 대문2.html): 차례로 떠오르기, 카드 올라오기, 로고 반짝임 */
+.vcv2 .cvrise{opacity:0;transform:translateY(16px);animation:cvrise .65s cubic-bezier(.2,.8,.3,1) forwards}
+.vcv2 .cvrise.d1{animation-delay:.05s}.vcv2 .cvrise.d2{animation-delay:.14s}.vcv2 .cvrise.d3{animation-delay:.24s}.vcv2 .cvrise.d4{animation-delay:.34s}.vcv2 .cvrise.d5{animation-delay:.5s}.vcv2 .cvrise.d6{animation-delay:.62s}
+@keyframes cvrise{to{opacity:1;transform:none}}
+.vcv2 .cvcard{opacity:0;animation:cvcardin .7s cubic-bezier(.2,.9,.3,1.25) forwards}
+.vcv2 .cvcard:nth-child(1){animation-delay:.42s}.vcv2 .cvcard:nth-child(2){animation-delay:.54s}.vcv2 .cvcard:nth-child(3){animation-delay:.66s}
+@keyframes cvcardin{from{opacity:0;top:26px}to{opacity:1;top:0}}
+.vcv2 .cvcard{position:relative}
+.vcv2 .cvlogo svg{overflow:visible}
+.vcv2 .cvl{transform-box:fill-box;transform-origin:center;animation:cvlogo 2.8s ease-in-out infinite}
+.vcv2 .cvl.b{animation-delay:.9s}.vcv2 .cvl.c{animation-delay:1.7s}
+@keyframes cvlogo{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.14) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.vcv2 .cvrise,.vcv2 .cvcard{opacity:1;transform:none;animation:none}.vcv2 .cvcard:nth-child(1){transform:rotate(-4deg) translateY(13px)}.vcv2 .cvcard:nth-child(2){transform:translateY(-3px) scale(1.02)}.vcv2 .cvcard:nth-child(3){transform:rotate(4deg) translateY(13px)}.vcv2 .cvl{animation:none}}
