@@ -529,6 +529,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 #vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
 #vcard .vpics,#vcard .vsec{flex-shrink:0}
 #vcard.open .vbk{justify-content:space-evenly;overflow:hidden}
+#vcard .vpd,#vcard .vpx{display:contents}#vcard .vbig,#vcard .vpt{display:none}
 /* 2026-12-17: 연상 그림 타일이 없는 단어 카드(가나로만 된 カンニング·こじれる 같은 단어)의 뒷면 비율.
    전에는 단어+뜻이 위에 붙고 예문 상자가 남는 자리 가운데에 떠서, 단어 아래와 상자 아래에 텅 빈 흰 여백이 크게 남았다.
    남는 높이를 '단어+뜻'과 '예문 상자'가 나눠 갖고 예문 상자가 아래 영역을 채우게 해서 상자 밑에 흰 여백이 남지 않게 한다.
@@ -1122,3 +1123,43 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-18 사용자: 앱에서 카드 바깥 여백을 빠르게 두 번 누르면 화면이 확대됨(아이폰 두 번 눌러 확대). 앱 화면만 막는다(두 손가락 확대는 tools/build_app.sh 가 앱 viewport 에 user-scalable=no 를 넣어 막는다).
    html·body 에만 걸어, 카드(pan-y)·쓰기 칸(none) 같은 안쪽 설정은 그대로 유지된다 */
 html:has(body.inapp),body.inapp{touch-action:manipulation}
+
+/* ===== 2026-12-19 카드 뒷면 새 디자인 시안 (.vd, 주소에 ?card=a|b) =====
+   사용자: 단어 크기가 카드마다 다름, 한자 타일 크기 들쭉날쭉, 기준선 없음(가운데·왼쪽 정렬 섞임), 빈 곳이 한데 몰림, 후리가나 줄이 빽빽함.
+   규칙: ① 왼쪽 기준선 하나에 전부 맞춤 ② 단어 글씨는 한 크기(6글자부터만 줄어듦) ③ 한자 칸·그림은 장수와 상관없이 한 크기
+   ④ 색 상자 대신 가는 선으로 구역 나눔 ⑤ 단어 구역은 위, 한자 구역은 아래에 고정 */
+.vd #vcard.open{--W:min(19cqw,8.2dvh);--g:clamp(.4rem,1.7dvh,1.15rem);justify-content:flex-start}
+.vd #vcard.open .vfront{flex:0 0 auto;align-items:flex-start;justify-content:flex-start;padding:0 0 var(--g)}
+.vd #vcard.open .vsayw{align-items:flex-start}
+.vd #vcard.open .vread{text-align:left;font-size:clamp(.8rem,2dvh,.95rem);line-height:1.3}
+.vd #vcard.open .vword{text-align:left;font-size:min(var(--W),calc(98cqw / var(--len,2)));height:calc(var(--W) * 1.22);line-height:calc(var(--W) * 1.22);display:block;font-weight:700}
+.vd #vcard.open .vfront .vmean{text-align:left;width:100%;font-size:clamp(1.05rem,2.7dvh,1.3rem);line-height:1.35;height:1.35em;white-space:nowrap;overflow:hidden;margin:0}
+.vd #vcard.open .vbk{flex:1 1 0;justify-content:flex-start;gap:0;padding:0;border:0;min-height:0}
+.vd #vcard.open .vsec{display:block;flex:0 0 auto;background:none;border-radius:0;padding:var(--g) 0;border-top:1px solid var(--line)}
+.vd #vcard.open .vex .ja{font-size:clamp(.95rem,2.3dvh,1.06rem);line-height:2.2;padding-right:2.3rem;text-align:left}
+.vd #vcard.open .vex .ja rt{font-size:.5em}
+.vd #vcard.open .vex .ja .vjspk{top:.75em}
+.vd #vcard.open .vex .kor{font-size:clamp(.8rem,1.9dvh,.9rem);line-height:1.5;margin-top:.25rem}
+.vd #vcard.open .vpics{flex:0 0 auto;margin-top:auto;background:none;border-radius:0;padding:var(--g) 0 0;border-top:1px solid var(--line);gap:clamp(.4rem,1.2dvh,.7rem)}
+.vd #vcard.open .vpks{justify-content:flex-start;gap:.5rem}
+.vd #vcard.open .vpd{display:flex;gap:.8rem;align-items:flex-start}
+.vd #vcard.open .vpx{display:block;min-width:0;flex:1}
+.vd #vcard.open .vpd{overflow:hidden}
+.vd #vcard.open .vps{text-align:left;text-wrap:wrap;margin:0;font-size:clamp(.8rem,1.9dvh,.9rem);line-height:1.5;min-height:0}
+/* 안 B: 한자는 같은 크기의 네모 단추, 고른 한자의 그림을 크게 한 장 */
+.vdb #vcard.open{--P:calc(min(46cqw,17.8dvh) * var(--k,1))}
+.vdb #vcard.open .vpk{width:2.6rem;height:2.6rem;padding:0;justify-content:center;border-radius:10px;background:var(--card)}
+.vdb #vcard.open .vpk img{display:none}
+.vdb #vcard.open .vpk span{max-width:none;font-size:0;line-height:1}.vdb #vcard.open .vpk b{font-size:1.35rem}
+.vdb #vcard.open .vpk.on{background:var(--soft)}
+.vdb #vcard.open .vpd{height:var(--P)}
+.vdb #vcard.open .vbig{display:block;flex:0 0 var(--P);width:var(--P);height:var(--P);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px}
+.vdb #vcard.open .vpt{display:block;color:var(--ink);font-size:clamp(.92rem,2.2dvh,1.05rem);line-height:1.3;margin-bottom:.3rem}
+/* 안 A: 그림 타일을 늘 네 칸 크기로(1장이어도 같은 크기), 풀이는 타일 아래 왼쪽 정렬 두 줄 자리 */
+.vda #vcard.open{--T:calc((100cqw - 1.5rem) / 4 * var(--k,1))}
+.vda #vcard.open .vpk{width:var(--T);padding:.2rem;box-sizing:border-box}
+.vda #vcard.open .vpk img{width:100%;height:auto;aspect-ratio:1;max-width:none;max-height:none}
+.vda #vcard.open .vpk span{max-width:100%;font-size:.68rem}
+.vda #vcard.open .vpd{display:block;min-height:3lh;height:calc(.9rem * 1.5 * 2)}
+.vda #vcard.open .vbig,.vda #vcard.open .vpt{display:none}
+@media (max-height:700px){.vd #vcard.open .vex .ja{line-height:1.95}.vdb #vcard.open .vpk{width:2.25rem;height:2.25rem}.vdb #vcard.open .vpk b{font-size:1.15rem}}
