@@ -1194,4 +1194,4 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc #vcard.open .vps{position:absolute;left:8px;right:8px;top:calc(93px * var(--k) + 22px - var(--g3,0px));margin:0;font-size:13px;line-height:20px;height:40px;text-align:center;overflow:hidden;max-height:none;text-wrap:balance}
 /* 2026-12-19 사용자: 예문 상자는 눌러서 듣기로 충분 → .vc 에서는 🔊 버튼을 숨긴다(버튼은 소리 정보용으로 남아 있고, 상자 어디를 눌러도 문장 소리) */
 .vc #vcard.open .vex .vjspk{display:none}
-.vc #vcard.open .vex{cursor:pointer}
+.vc #vcard.open .vex .ja{cursor:pointer}

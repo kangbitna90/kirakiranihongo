@@ -1867,7 +1867,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       document.getElementById('vno').onclick = () => answer(0);
       document.getElementById('vyes').onclick = () => answer(1);
       document.getElementById('vcard').onclick = e => {
-        const b = e.target.closest('.spk,.vfex,.vex,.kex'); if (b) { if (swiped) return; const s = b.dataset.say ? b : b.querySelector('.spk'); return s && vSay(s.dataset.say, s.dataset.key); } // 예문(앞면·뒷면)을 눌러도 문장 소리
+        const b = e.target.closest('.spk,.vfex,.vex .ja,.kex'); if (b) { if (swiped) return; const s = b.dataset.say ? b : b.querySelector('.spk'); return s && vSay(s.dataset.say, s.dataset.key); } // 예문(앞면·뒷면)을 눌러도 문장 소리
         const t = e.target.closest('.vpk'); if (!t) return;
         box.querySelectorAll('.vpk').forEach(x => x.classList.toggle('on', x === t)); document.getElementById('vps').innerHTML = vstory(t.dataset.c); document.getElementById('vbig').src = t.querySelector('img').src; document.getElementById('vpt').innerHTML = `<span lang="ja">${t.dataset.c}</span> ${esc(vhun(t.dataset.c))}`; vfit();
       };
