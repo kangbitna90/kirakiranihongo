@@ -1573,13 +1573,13 @@ const jaSoften = (segs, ch) => {
 // 예문이 두 줄에 들어가도록 글씨를 조금씩 줄이고(최소 14px), 낱말 덩어리 단위로 두 줄을 고르게 나눈다
 // .vc 예문: 후리가나는 한자 위에 떠 있어 폭을 차지하지 않는다(style.css). 그래서 이웃한 두 후리가나(入浴 にゅうよく + 剤 ざい)가
 // 겹칠 때만 뒤 낱말을 겹친 만큼(+1px) 띄운다. 겹치지 않으면 한자 사이는 늘 같은 간격
-function vrtGap(el) {
-  const rs = [...el.querySelectorAll('ruby')]; rs.forEach(r => { r.style.marginLeft = ''; });
+function vrtGap(el, keep) {
+  const rs = [...el.querySelectorAll('ruby')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; });
   for (let i = 1; i < rs.length; i++) {
     const a = rs[i - 1].querySelector('rt'), b = rs[i].querySelector('rt'); if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
-    const ov = ra.right + 1 - rb2.left; if (ov > 0) rs[i].style.marginLeft = ov.toFixed(1) + 'px';
+    const ov = ra.right + 1 - rb2.left; if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
   }
 }
 function vfit() {
@@ -1595,6 +1595,7 @@ function vfit() {
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, true); if (lines() <= 2 || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
@@ -1608,13 +1609,15 @@ function vcLayout(card) {
   st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
-  if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
+  const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
+  const hun = () => { card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
+    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+  if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
   take('--g2', 40); take('--g1', 30); take('--y0', 30); take('--g3', 14); // 한자 칸 위 간격 → 예문 상자 위 간격 → 머리를 아이콘 옆으로
   if (d > 0) st('--k', Math.max(.5, (93 - d) / 93).toFixed(3)); // 그래도 모자라면 한자 칸만 줄인다
-  // 뜻이 한 줄 자리보다 길면 그 뜻만 줄인다(드묾)
-  const mn = card.querySelector('.vfront .vmean'); if (mn) { mn.style.fontSize = ''; let f = 20; while (mn.scrollWidth > mn.clientWidth + .5 && f > 12) { f -= .5; mn.style.fontSize = f + 'px'; } }
+  hun();
 }
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
@@ -1672,18 +1675,21 @@ function vbal(sel) {
   const w = sp.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
   const total = w.reduce((a, b) => a + b, 0);
   // 레퍼런스(.vc): 한 줄에 들어가도 문장 가운데 쉼표(、)가 있으면 쉼표 뒤에서 줄을 바꾼다(天気予報によると、/ 明日は雪です。)
-  if (el.closest('.vc') && total <= avail + 1) {
+  if (el.closest('.vc') && total <= avail - 3) { // 딱 맞는 길이(299/299)는 실제로는 넘쳐 끝 글자만 떨어진다(靴下 寝/た。) → 3px 여유
     const cut = [];
     for (const list of [sp, [...el.querySelectorAll('.jsg')]]) { let acc = 0; list.forEach((x, k) => { if (k && /、$/.test(list[k - 1].textContent)) cut.push([Math.abs(acc - total / 2), x]); acc += [...x.getClientRects()].reduce((a, r) => a + r.width, 0); }); if (cut.length) break; }
     if (cut.length) { cut.sort((a, b) => a[0] - b[0]); const br = document.createElement('br'); br.className = 'vbr'; cut[0][1].before(br); }
     return;
   }
-  if (total <= avail + 1) return;
+  if (total <= (el.closest('.vc') ? avail - 3 : avail + 1)) return;
   // 끊을 자리 찾기: 두 줄 중 긴 쪽이 가장 짧아지는 곳. fine = 낱말 조각(.jsg) 경계에서 찾을 때는 끊을 만한 자리만 고른다
-  const pick = (sp, w, fine) => {
-    let best = 0, bestW = Infinity, acc = 0;
+  const pick = (sp, w, fine, loose) => {
+    let best = 0, bestW = Infinity, acc = 0, pre = '';
     for (let k = 1; k < sp.length; k++) {
-      acc += w[k - 1];
+      acc += w[k - 1]; pre += sp[k - 1].textContent;
+      // 괄호 안에서는 끊지 않는다(「おまちどお / さまでした」, 「 / どういたしまして」). 끊을 곳이 그것뿐이면 loose 로 다시 찾는다
+      if (!loose && (pre.match(/[「『（(]/g) || []).length > (pre.match(/[」』）)]/g) || []).length) continue;
+      if (/^[、。，．！？!?」』）]/.test(sp[k].textContent)) continue; // 줄 머리에 구두점이 오지 않게(四日 "/ 、旅行に")
       if (fine) { // 첫 줄에 들어가고, 다음 줄이 구두점으로 시작하지 않는 곳
         const t = sp[k].textContent;
         if (acc > avail + 1 || /^[、。，．！？!?」』）]/.test(t)) continue;
@@ -1694,12 +1700,12 @@ function vbal(sel) {
     }
     return [best, bestW];
   };
-  let [best, bestW] = pick(sp, w, single);
+  let [best, bestW] = pick(sp, w, single); if (bestW === Infinity) [best, bestW] = pick(sp, w, single, true);
   if (single && bestW === Infinity) return; // 끊을 자리가 없으면 브라우저에 맡긴다(글씨를 줄이지 않는다)
   // 2026-12-19: 덩어리 경계로는 두 줄에 안 들어가면(白い "コーヒーをこぼしてしまいました。"가 한 덩어리) 글씨를 줄이기 전에 낱말 조각 경계에서 다시 찾는다
   if (!single && bestW > avail + 1) {
     const sg = [...el.querySelectorAll('.jsg')], wg = sg.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
-    if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { const [b2, w2] = pick(sg, wg, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
+    if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
   let fs = parseFloat(cs.fontSize);
   if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
