@@ -1619,7 +1619,18 @@ function vcLayout(card) {
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
   const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
-  const hun = () => { card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
+  const hun = () => {
+    // 2026-12-19 사용자: 짧은 예문(お世話になりました 한 줄+번역 한 줄)이 상자 위에 붙어 보임 → 예문·번역 묶음을 상자 위아래 가운데에
+    const ex = card.querySelector('.vex'), ja = ex && ex.querySelector('.ja'), ko = ex && ex.querySelector('.kor'), bx = card.querySelector('.vsec');
+    if (ja && bx) {
+      // 줄 상자가 아니라 글자 자체(후리가나 위 끝 ~ 번역 마지막 줄 아래 끝)가 상자 가운데 오게: 글자 범위로 재서 옮긴다
+      ex.style.setProperty('--exy', '14px');
+      const rg = document.createRange(); let t = Infinity, b = -Infinity;
+      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
+      const br = bx.getBoundingClientRect();
+      if (t < b) ex.style.setProperty('--exy', Math.max(4, Math.round(14 + (br.top + br.bottom) / 2 - (t + b) / 2)) + 'px');
+    }
+    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
     const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
