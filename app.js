@@ -1332,7 +1332,7 @@ function vocabCover() {
   const cvAr = `<i class="cvar" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13M11 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   // 2026-12-17 사용자가 준 시안(대문2.html)대로 다시 만든 대문. 그림은 앱의 연상 그림을 그대로 쓴다
   app.innerHTML = `<div class="vapp vcv2"><i class="cvwash tr" aria-hidden="true"></i><i class="cvwash bl" aria-hidden="true"></i><div class="cvin">
-    <div class="cvtop cvrise d1"><span class="cvlogo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path class="cvl" fill="#fff" d="M13 3.5c1 6.3 4.2 9.5 10.5 10.5-6.3 1-9.5 4.2-10.5 10.5C12 18.2 8.8 15 2.5 14 8.8 13 12 9.8 13 3.5Z"/><path class="cvl b" fill="#FFE3A3" d="M25.2 1.8c.4 2.8 1.9 4.3 4.7 4.7-2.8.4-4.3 1.9-4.7 4.7-.4-2.8-1.9-4.3-4.7-4.7 2.8-.4 4.3-1.9 4.7-4.7Z"/><path class="cvl c" fill="#FFE3A3" d="M25 20.4c.3 2 1.4 3.1 3.4 3.4-2 .3-3.1 1.4-3.4 3.4-.3-2-1.4-3.1-3.4-3.4 2-.3 3.1-1.4 3.4-3.4Z"/></svg></span><b class="cvname">키라키라 니홍고</b><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
+    <div class="cvtop cvrise d1"><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
     <p class="cveye cvrise d2">KIRAKIRA NIHONGO</p>
     <h1 class="cvh cvrise d3">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
     <p class="cvsub cvrise d4">한자 그림으로 뜻을 떠올리고,<br>단어와 예문까지 한 번에 외워요.</p>
