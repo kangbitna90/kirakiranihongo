@@ -1359,15 +1359,28 @@ function kexAlign() {
     return y - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; };
   document.querySelectorAll('.kex').forEach(k => {
     const b = k.querySelector('b'), s = k.querySelector('span:not(.khl)'), i = k.querySelector('i'); if (!b || !b.getClientRects().length) return;
-    [s, i].forEach(e => { if (e) e.style.transform = ''; });
-    // 긴 예시 단어(ショートケーキ·ちょこれーと)가 알약 밖으로 넘치면 단어 글씨만 1px씩 줄여 한 줄에 담는다(2026-12-18)
-    [s, i].forEach(e => { if (e) { e.style.whiteSpace = 'nowrap'; e.style.flex = '0 0 auto'; } });
-    b.style.fontSize = '';
-    // 뒤집히는 중에는 화면 좌표가 눌려 보이므로 배치 폭(offsetWidth)으로 잰다. 알약 높이는 줄기 전 높이로 묶어 다른 카드와 같게 둔다
-    k.style.minHeight = ''; b.style.fontSize = '';
-    if (i && s) { const kc = getComputedStyle(k), room = k.clientWidth - parseFloat(kc.paddingLeft) - parseFloat(kc.paddingRight) - 2 * (parseFloat(kc.columnGap) || 0), out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room + .5;
+    [s, i].forEach(e => { if (e) { e.style.transform = ''; e.style.whiteSpace = 'nowrap'; e.style.flex = '0 0 auto'; } });
+    // 창 크기를 바꿔 다시 부를 때도 처음 상태부터 재도록, 앞서 좁은 화면용으로 넣은 인라인 크기·여백을 모두 지운다(2026-12-18)
+    k.style.minHeight = ''; k.style.paddingLeft = ''; k.style.paddingRight = ''; k.style.columnGap = '';
+    b.style.fontSize = ''; if (s) s.style.fontSize = ''; if (i) i.style.fontSize = '';
+    if (i && s) {
+      // 뒤집히는 중에는 화면 좌표가 눌려 보이므로 배치 폭(offsetWidth)으로 잰다. 알약 높이는 줄이기 전 높이(h0)로 묶어 다른 카드와 같게 둔다
+      const maxCW = k.clientWidth, room = () => { const c = getComputedStyle(k); return maxCW - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2 * (parseFloat(c.columnGap) || 0); };
+      const out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() + .5;
       const h0 = k.offsetHeight;
-      for (let z = parseFloat(getComputedStyle(b).fontSize); out() && z > 13; ) { b.style.fontSize = (z -= 1) + 'px'; k.style.minHeight = h0 + 'px'; } }
+      // 긴 예시 단어(ショートケーキ·ちょこれーと)가 알약 밖으로 넘치면 단어 글씨만 1px씩 줄여 한 줄에 담는다(2026-12-18). 일본어 글씨는 12px 아래로 줄이지 않는다(가장 작은 카드 12.4px)
+      for (let z = parseFloat(getComputedStyle(b).fontSize); out() && z > 13; ) { b.style.fontSize = (z -= 1) + 'px'; k.style.minHeight = h0 + 'px'; }
+      // 그래도 넘치면(320×568 ショートケーキ·ギョロギョロ): 알약 좌우 padding과 간격을 조금 줄이고, 뜻(한글) 글씨를 0.5px씩 12px까지, 그래도 모자라면 스피커도 12px까지 줄인다.
+      // 알약 높이·위치는 h0 로 묶어 다른 카드와 같게 두고, 글꼴이 조금 달라도 넘치지 않게 6px 여유를 남긴다
+      if (out()) {
+        k.style.minHeight = h0 + 'px'; k.style.paddingLeft = k.style.paddingRight = '.5rem'; k.style.columnGap = '.25rem';
+        const tight = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() - 6 + .5;
+        let zs = parseFloat(getComputedStyle(s).fontSize);
+        while (tight() && zs > 12) s.style.fontSize = (zs = Math.max(12, zs - .5)) + 'px';
+        let zi = parseFloat(getComputedStyle(i).fontSize);
+        while (tight() && zi > 12) i.style.fontSize = (zi = Math.max(12, zi - .5)) + 'px';
+      }
+    }
     const c = mid(b);
     if (s) { const d = c - mid(s); if (isFinite(d)) s.style.transform = `translateY(${d.toFixed(2)}px)`; }
     if (i) { const r = i.getBoundingClientRect(), d = c - (r.top + r.bottom) / 2; if (isFinite(d)) i.style.transform = `translateY(${d.toFixed(2)}px)`; }
@@ -1486,7 +1499,8 @@ const vOn = k => localStorage.getItem(k) !== '0';
 // 4~5글자만 같은 크기(5 기준 = 56.55px)로 보여 준다. 전에는 글자 수를 그대로 나눠(4글자 84cqw/4, 5글자 84cqw/5)
 // カンニング이 こじれる보다 20% 작게 나왔고, 5글자로 다 맞추니 名札 같은 2글자까지 절반 가까이 작아졌다.
 // 5글자가 카드 폭을 넘지 않는 최대치이므로, 6글자 이상은 글자 수 그대로 그보다 조금씩 작아진다.
-const VWN = n => n < 4 ? n : Math.max(5, n);
+// 1글자 단어는 2글자와 같은 크기(--n=2)로 보여 준다(2026-12-18: --n=1이 되어 224px로 커졌던 #68 회귀를 되돌림)
+const VWN = n => n < 4 ? Math.max(2, n) : Math.max(5, n);
 // 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
 const vSnd = () => localStorage.getItem('vsnd') !== '0';
 const vSay = (t, k) => { if (vSnd()) say(t, k); };
@@ -1549,6 +1563,8 @@ function vfit() {
   }
   vbal('#vcard .vex .ja'); vbal('#vcard .vfex');
   vfitPics();
+  // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
+  if (document.querySelector('#vcard.open .kex')) kexAlign();
 }
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
 function vfitPics() {
