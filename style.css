@@ -1117,3 +1117,6 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vkana-on #vcard.open .kinfo2 .kex{position:relative;top:9px}
 /* 그림 살짝 키움: 83.5px → 89.5px (사용자 2026-12-18) */
 .vkana-on #vcard.open .kinfo2 .kpic.kgp{height:clamp(4.7rem,10.5dvh,6rem)}
+/* 2026-12-18 사용자: 앱에서 카드 바깥 여백을 빠르게 두 번 누르면 화면이 확대됨(아이폰 두 번 눌러 확대). 앱 화면만 막는다. 두 손가락 확대는 그대로 둔다.
+   html·body 에만 걸어, 카드(pan-y)·쓰기 칸(none) 같은 안쪽 설정은 그대로 유지된다 */
+html:has(body.inapp),body.inapp{touch-action:manipulation}
