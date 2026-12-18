@@ -12,4 +12,7 @@ for d in about privacy terms contact; do [ -d "$root/$d" ] && cp -r "$root/$d" "
 sed -i.bak -e '/google-site-verification\|naver-site-verification\|rel="canonical"\|property="og:\|name="twitter:\|adsbygoogle\.js/d' "$www/index.html" && rm "$www/index.html.bak"
 # 아이폰 노치·홈 막대 영역까지 그리고 env(safe-area-inset-*) 로 피한다
 sed -i.bak 's/width=device-width,initial-scale=1"/width=device-width,initial-scale=1,viewport-fit=cover"/' "$www/index.html" && rm "$www/index.html.bak"
+# 2026-12-18 사용자: 앱에서는 터치로 화면이 확대되지 않게(두 번 누르기·두 손가락 모두). 웹사이트 index.html 은 확대 그대로 둔다
+sed -i.bak 's/viewport-fit=cover"/viewport-fit=cover,maximum-scale=1,user-scalable=no"/' "$www/index.html" && rm "$www/index.html.bak"
+grep -q 'user-scalable=no' "$www/index.html" || { echo "viewport 확대 막기 실패" >&2; exit 1; }
 echo "app/www: $(du -sh "$www" | cut -f1)"
