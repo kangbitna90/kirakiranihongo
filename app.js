@@ -758,60 +758,60 @@ const KANA_SRC = `あ|아|a|あし|발|アイロン|다리미
 ん|응|n|ほん|책|ウォン|원
 が|가|ga|がっこう|학교|ガム|껌
 ぎ|기|gi|ぎんこう|은행|ギター|기타
-ぐ|구|gu|ぐみ|젤리|グラス|유리잔
+ぐ|구|gu|ぐるぐる|빙글빙글|グラス|유리잔
 げ|게|ge|げた|나막신|ゲーム|게임
-ご|고|go|ごりら|고릴라|ゴルフ|골프
-ざ|자|za|ざっし|잡지|ザル|소쿠리
+ご|고|go|ごはん|밥|ゴルフ|골프
+ざ|자|za|ざっし|잡지|ピザ|피자
 じ|지|ji|じてんしゃ|자전거|ジーンズ|청바지
 ず|즈|zu|ずぼん|바지|ズーム|줌(확대)
-ぜ|제|ze|ぜりー|젤리|ゼロ|영(0)
+ぜ|제|ze|ぜんざい|단팥죽|ゼロ|영(0)
 ぞ|조|zo|ぞう|코끼리|ゾンビ|좀비
 だ|다|da|だいこん|무|ダンス|댄스
 ぢ|지|ji (di)|はなぢ|코피|チヂミ|부침개
-づ|즈|zu (du)|こづかい|용돈|カンヅメ|통조림
+づ|즈|zu (du)|こづかい|용돈|ミカヅキ|초승달
 で|데|de|でんわ|전화|デパート|백화점
-ど|도|do|どーなつ|도넛|ドア|문
-ば|바|ba|ばなな|바나나|バス|버스
+ど|도|do|どんぐり|도토리|ドア|문
+ば|바|ba|ばった|메뚜기|バス|버스
 び|비|bi|びん|병|ビデオ|비디오
 ぶ|부|bu|ぶた|돼지|ブランコ|그네
-べ|베|be|べっど|침대|ベルト|벨트
+べ|베|be|べんとう|도시락|ベルト|벨트
 ぼ|보|bo|ぼうし|모자|ボール|공
 ぱ|파|pa|ぱん|빵|パンダ|판다
-ぴ|피|pi|ぴーまん|피망|ピアノ|피아노
+ぴ|피|pi|ぴかぴか|반짝반짝|ピアノ|피아노
 ぷ|푸|pu|ぷりん|푸딩|プール|수영장
-ぺ|페|pe|ぺんぎん|펭귄|ペン|펜
-ぽ|포|po|ぽけっと|주머니|ポスト|우체통
+ぺ|페|pe|ぺこぺこ|꼬르륵(배고픔)|ペン|펜
+ぽ|포|po|ぽかぽか|따뜻함|ポスト|우체통
 きゃ|캬|kya|きゃべつ|양배추|キャンディ|사탕
 きゅ|큐|kyu|きゅうり|오이|キューブ|큐브
-きょ|쿄|kyo|きょうりゅう|공룡|キョウダイ|형제
+きょ|쿄|kyo|きょうりゅう|공룡|ホッキョクグマ|북극곰
 しゃ|샤|sha|しゃしん|사진|シャワー|샤워
 しゅ|슈|shu|しゅくだい|숙제|シューズ|신발
 しょ|쇼|sho|しょくじ|식사|ショートケーキ|쇼트케이크
 ちゃ|차|cha|ちゃいろ|갈색|チャーハン|볶음밥
-ちゅ|추|chu|ちゅーりっぷ|튤립|チューブ|튜브
-ちょ|초|cho|ちょこれーと|초콜릿|チョーク|분필
+ちゅ|추|chu|ちゅうしゃ|주사|チューブ|튜브
+ちょ|초|cho|ちょきちょき|싹둑싹둑|チョーク|분필
 にゃ|냐|nya|にゃー|야옹|ニャー|야옹
-にゅ|뉴|nyu|にゅーす|뉴스|ニューヨーク|뉴욕
+にゅ|뉴|nyu|にゅうぎゅう|젖소|ニューヨーク|뉴욕
 にょ|뇨|nyo|にょきにょき|쑥쑥|ニョッキ|뇨키
 ひゃ|햐|hya|ひゃくえん|백 엔|ヒャッホー|야호
 ひゅ|휴|hyu|ひゅーひゅー|휙휙|ヒューマン|인간
 ひょ|효|hyo|ひょう|표범|ヒョウ|표범
 みゃ|먀|mya|みゃー|야옹|ミャンマー|미얀마
 みゅ|뮤|myu|みゅーじっく|음악|ミュージカル|뮤지컬
-みょ|묘|myo|みょーん|쭈욱|ミョウガ|양하
-りゃ|랴|rya|りゃくず|약도|リャクズ|약도
+みょ|묘|myo|みょうじ|성씨|ミョウガ|양하
+りゃ|랴|rya|りゃくず|약도|リャマ|라마
 りゅ|류|ryu|りゅう|용|リュート|류트
-りょ|료|ryo|りょうり|요리|リョコウ|여행
+りょ|료|ryo|りょうり|요리|マトリョーシカ|마트료시카 인형
 ぎゃ|갸|gya|ぎゃー|으악|ギャップ|틈(갭)
-ぎゅ|규|gyu|ぎゅうどん|소고기덮밥|ギュウニュウ|우유
+ぎゅ|규|gyu|ぎゅうどん|소고기덮밥|フィギュア|피규어
 ぎょ|교|gyo|ぎょうざ|만두|ギョロギョロ|두리번두리번
 じゃ|자|ja|じゃがいも|감자|ジャム|잼
-じゅ|주|ju|じゅーす|주스|ジュエリー|보석
+じゅ|주|ju|じゅうたん|양탄자|ジュエリー|보석
 じょ|조|jo|じょおう|여왕|ジョギング|조깅
-びゃ|뱌|bya|びゃっこ|백호|ビャッコ|백호
+びゃ|뱌|bya|びゃっこ|백호|サンビャクエン|300엔
 びゅ|뷰|byu|びゅーん|슝|ビュー|전망(뷰)
-びょ|뵤|byo|びょうき|병|ビョウイン|병원
-ぴゃ|퍄|pya|ぴゃー|삐약|ピャー|삐약
+びょ|뵤|byo|びょうき|병|ガビョウ|압정
+ぴゃ|퍄|pya|はっぴゃく|800|ハッピャクエン|800엔
 ぴゅ|퓨|pyu|ぴゅー|삐익|ピューマ|퓨마
 ぴょ|표|pyo|ぴょんぴょん|깡충깡충|ピョコピョコ|아장아장`;
 // 연상 문장(청음 46자씩): 글자|문장. 그림은 img/kana/{코드포인트}.webp, 그림이 들어온 글자만 KPIC 에 적는다
@@ -1359,14 +1359,22 @@ function kexAlign() {
     return y - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; };
   document.querySelectorAll('.kex').forEach(k => {
     const b = k.querySelector('b'), s = k.querySelector('span:not(.khl)'), i = k.querySelector('i'); if (!b || !b.getClientRects().length) return;
+    const wrap = k.closest('.kinfo2'); if (wrap) wrap.style.gap = '';
     [s, i].forEach(e => { if (e) { e.style.transform = ''; e.style.whiteSpace = 'nowrap'; e.style.flex = '0 0 auto'; } });
     // 창 크기를 바꿔 다시 부를 때도 처음 상태부터 재도록, 앞서 좁은 화면용으로 넣은 인라인 크기·여백을 모두 지운다(2026-12-18)
     k.style.minHeight = ''; k.style.paddingLeft = ''; k.style.paddingRight = ''; k.style.columnGap = '';
-    b.style.fontSize = ''; if (s) s.style.fontSize = ''; if (i) i.style.fontSize = '';
+    b.style.fontSize = ''; b.style.letterSpacing = ''; if (s) s.style.fontSize = ''; if (i) i.style.fontSize = '';
     if (i && s) {
       // 뒤집히는 중에는 화면 좌표가 눌려 보이므로 배치 폭(offsetWidth)으로 잰다. 알약 높이는 줄이기 전 높이(h0)로 묶어 다른 카드와 같게 둔다
-      const maxCW = k.clientWidth, room = () => { const c = getComputedStyle(k); return maxCW - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2 * (parseFloat(c.columnGap) || 0); };
-      const out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() + .5;
+      // 알약은 내용에 맞춰 줄어드는 버튼이라 k.clientWidth 대신 그림 옆에 남는 최대 폭(kinfo2 폭 - 그림 - 간격)을 기준으로 삼는다(2026-12-18)
+      const room = () => {
+        const c = getComputedStyle(k), bw = parseFloat(c.borderLeftWidth) || 0, im = wrap && wrap.querySelector('.kpic');
+        const ws = wrap ? getComputedStyle(wrap) : null, wg = wrap ? (parseFloat(ws.columnGap) || parseFloat(ws.gap) || 0) : 0;
+        const avail = wrap ? wrap.clientWidth - (im ? im.offsetWidth : 0) - wg - 2 * bw : k.clientWidth;
+        return avail - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2 * (parseFloat(c.columnGap) || 0);
+      };
+      // offsetWidth 는 정수로 반올림되어 실제 폭보다 1.5px까지 작게 나올 수 있으므로 2px 여유를 두고 넘침을 판단한다(2026-12-18: 0.2~0.5px 넘침 방지)
+      const out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() - 2 + .5;
       const h0 = k.offsetHeight;
       // 긴 예시 단어(ショートケーキ·ちょこれーと)가 알약 밖으로 넘치면 단어 글씨만 1px씩 줄여 한 줄에 담는다(2026-12-18). 일본어 글씨는 12px 아래로 줄이지 않는다(가장 작은 카드 12.4px)
       for (let z = parseFloat(getComputedStyle(b).fontSize); out() && z > 13; ) { b.style.fontSize = (z -= 1) + 'px'; k.style.minHeight = h0 + 'px'; }
@@ -1379,6 +1387,14 @@ function kexAlign() {
         while (tight() && zs > 12) s.style.fontSize = (zs = Math.max(12, zs - .5)) + 'px';
         let zi = parseFloat(getComputedStyle(i).fontSize);
         while (tight() && zi > 12) i.style.fontSize = (zi = Math.max(12, zi - .5)) + 'px';
+        // 2026-12-18 320×568 マトリョーシカ: 단어(7자)·뜻(8자)이 둘 다 길면 그림과 알약 사이 간격을 .4rem으로 줄여 알약 폭을 넓히고,
+        // 알약 좌우 여백·안쪽 간격을 한 번 더 줄인다. 그래도 모자라면 뜻 글씨를 11px까지 줄여 본다. 일본어 단어는 12.4px 아래로 줄이지 않는다
+        if (tight()) {
+          if (wrap) wrap.style.gap = '.4rem';
+          k.style.paddingLeft = k.style.paddingRight = '.25rem'; k.style.columnGap = '3px';
+          const tight2 = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() - 2 + .5;
+          while (tight2() && zs > 11) s.style.fontSize = (zs = Math.max(11, zs - .5)) + 'px';
+        }
       }
     }
     const c = mid(b);
