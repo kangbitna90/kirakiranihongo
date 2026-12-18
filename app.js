@@ -604,7 +604,8 @@ const VDUP = 2;
 // 검수용 링크(?app=1&full=1): 브라우저 미리보기에서만 전부 열어 보여 준다. 앱(Capacitor) 안에서는 절대 켜지지 않고, 탭을 닫으면 사라진다(sessionStorage)
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
-const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || ''; } catch (e) { return ''; } })();
+// 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
+const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'c'; } catch (e) { return 'c'; } })();
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
 
