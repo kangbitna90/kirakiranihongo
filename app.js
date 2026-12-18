@@ -1359,14 +1359,22 @@ function kexAlign() {
     return y - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; };
   document.querySelectorAll('.kex').forEach(k => {
     const b = k.querySelector('b'), s = k.querySelector('span:not(.khl)'), i = k.querySelector('i'); if (!b || !b.getClientRects().length) return;
+    const wrap = k.closest('.kinfo2'); if (wrap) wrap.style.gap = '';
     [s, i].forEach(e => { if (e) { e.style.transform = ''; e.style.whiteSpace = 'nowrap'; e.style.flex = '0 0 auto'; } });
     // 창 크기를 바꿔 다시 부를 때도 처음 상태부터 재도록, 앞서 좁은 화면용으로 넣은 인라인 크기·여백을 모두 지운다(2026-12-18)
     k.style.minHeight = ''; k.style.paddingLeft = ''; k.style.paddingRight = ''; k.style.columnGap = '';
-    b.style.fontSize = ''; if (s) s.style.fontSize = ''; if (i) i.style.fontSize = '';
+    b.style.fontSize = ''; b.style.letterSpacing = ''; if (s) s.style.fontSize = ''; if (i) i.style.fontSize = '';
     if (i && s) {
       // 뒤집히는 중에는 화면 좌표가 눌려 보이므로 배치 폭(offsetWidth)으로 잰다. 알약 높이는 줄이기 전 높이(h0)로 묶어 다른 카드와 같게 둔다
-      const maxCW = k.clientWidth, room = () => { const c = getComputedStyle(k); return maxCW - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2 * (parseFloat(c.columnGap) || 0); };
-      const out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() + .5;
+      // 알약은 내용에 맞춰 줄어드는 버튼이라 k.clientWidth 대신 그림 옆에 남는 최대 폭(kinfo2 폭 - 그림 - 간격)을 기준으로 삼는다(2026-12-18)
+      const room = () => {
+        const c = getComputedStyle(k), bw = parseFloat(c.borderLeftWidth) || 0, im = wrap && wrap.querySelector('.kpic');
+        const ws = wrap ? getComputedStyle(wrap) : null, wg = wrap ? (parseFloat(ws.columnGap) || parseFloat(ws.gap) || 0) : 0;
+        const avail = wrap ? wrap.clientWidth - (im ? im.offsetWidth : 0) - wg - 2 * bw : k.clientWidth;
+        return avail - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2 * (parseFloat(c.columnGap) || 0);
+      };
+      // offsetWidth 는 정수로 반올림되어 실제 폭보다 1.5px까지 작게 나올 수 있으므로 2px 여유를 두고 넘침을 판단한다(2026-12-18: 0.2~0.5px 넘침 방지)
+      const out = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() - 2 + .5;
       const h0 = k.offsetHeight;
       // 긴 예시 단어(ショートケーキ·ちょこれーと)가 알약 밖으로 넘치면 단어 글씨만 1px씩 줄여 한 줄에 담는다(2026-12-18). 일본어 글씨는 12px 아래로 줄이지 않는다(가장 작은 카드 12.4px)
       for (let z = parseFloat(getComputedStyle(b).fontSize); out() && z > 13; ) { b.style.fontSize = (z -= 1) + 'px'; k.style.minHeight = h0 + 'px'; }
@@ -1379,6 +1387,14 @@ function kexAlign() {
         while (tight() && zs > 12) s.style.fontSize = (zs = Math.max(12, zs - .5)) + 'px';
         let zi = parseFloat(getComputedStyle(i).fontSize);
         while (tight() && zi > 12) i.style.fontSize = (zi = Math.max(12, zi - .5)) + 'px';
+        // 2026-12-18 320×568 マトリョーシカ: 단어(7자)·뜻(8자)이 둘 다 길면 그림과 알약 사이 간격을 .4rem으로 줄여 알약 폭을 넓히고,
+        // 알약 좌우 여백·안쪽 간격을 한 번 더 줄인다. 그래도 모자라면 뜻 글씨를 11px까지 줄여 본다. 일본어 단어는 12.4px 아래로 줄이지 않는다
+        if (tight()) {
+          if (wrap) wrap.style.gap = '.4rem';
+          k.style.paddingLeft = k.style.paddingRight = '.25rem'; k.style.columnGap = '3px';
+          const tight2 = () => b.offsetWidth + s.offsetWidth + i.offsetWidth > room() - 2 + .5;
+          while (tight2() && zs > 11) s.style.fontSize = (zs = Math.max(11, zs - .5)) + 'px';
+        }
       }
     }
     const c = mid(b);
