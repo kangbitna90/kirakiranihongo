@@ -1572,7 +1572,8 @@ function vfit() {
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
     el.querySelectorAll('br.vbr').forEach(b => b.remove());
-    el.style.fontSize = '';
+    el.style.fontSize = ''; el.style.lineHeight = '';
+    el.style.lineHeight = getComputedStyle(el).lineHeight; // 글씨를 줄여도 줄 높이(px)는 그대로: 칸 높이가 카드마다 달라지지 않게
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
@@ -1587,16 +1588,28 @@ function vfit() {
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
+  const wd = card && card.querySelector('.vword'), ja = card && card.querySelector('.vex .ja'), ko = card && card.querySelector('.vex .kor');
+  // 2026-12-19 사용자: "단어의 위치는 고정". 단어 칸 높이를 가장 큰 글씨(두 글자 단어) 기준으로 잡아, 글자 수가 달라도 읽기·단어·뜻이 같은 자리에 온다
+  if (wd && card.classList.contains('open') && !card.querySelector('.kbk')) {
+    wd.style.fontSize = ''; const n0 = wd.style.getPropertyValue('--n');
+    wd.style.setProperty('--n', 2); const mx = parseFloat(getComputedStyle(wd).fontSize); wd.style.setProperty('--n', n0);
+    card.style.setProperty('--wh', Math.ceil(mx * 1.15) + 'px');
+    // 뜻은 한 줄 자리: 길어서 안 들어가면 글씨를 줄인다
+    const mn = card.querySelector('.vfront .vmean'); if (mn && mn.offsetParent) { mn.style.fontSize = ''; mn.style.lineHeight = ''; mn.style.lineHeight = getComputedStyle(mn).lineHeight; let f = parseFloat(getComputedStyle(mn).fontSize); while (mn.scrollWidth > mn.clientWidth && f > 10) { f -= .5; mn.style.fontSize = f + 'px'; } }
+  }
   if (!pk || !card.classList.contains('open') || !pk.offsetParent) return;
-  const wd = card.querySelector('.vword'), ja = card.querySelector('.vex .ja'), ko = card.querySelector('.vex .kor');
-  [wd, ko].forEach(e => { if (e) e.style.fontSize = ''; }); // 예문(.ja) 글씨는 vfit 이 먼저 되돌린다
+  if (ko) { ko.style.fontSize = ''; ko.style.lineHeight = ''; ko.style.lineHeight = getComputedStyle(ko).lineHeight; } // 예문(.ja) 글씨는 vfit 이 먼저 되돌린다
   const n = pk.children.length, cs = getComputedStyle(card);
   const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const bottom = () => card.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
   const last = card.querySelector('.vbk').lastElementChild;
+  const pics = card.querySelector('.vpics'), tail = pics.lastElementChild, pb = parseFloat(getComputedStyle(pics).paddingBottom);
   let size = Math.min(170, Math.floor((inner - 24 - (n - 1) * 8) / n - 10));
-  const over = () => last.getBoundingClientRect().bottom > bottom() + .5;
+  // 그림 칸이 남은 높이를 다 쓰는 고정 배치에서는 칸 자체는 넘치지 않으므로, 칸 안의 내용(그림 줄 + 풀이)이 칸을 넘는지도 본다
+  const over = () => last.getBoundingClientRect().bottom > bottom() + .5 || tail.getBoundingClientRect().bottom > pics.getBoundingClientRect().bottom - pb + .5 || pk.getBoundingClientRect().top < pics.getBoundingClientRect().top - .5;
   card.style.setProperty('--pk', size + 'px');
+  { // 풀이는 두 줄 자리에 맞춘다(세 줄이면 글씨를 줄인다): 그림 크기가 풀이 줄 수에 따라 달라지지 않게
+    const p0 = card.querySelector('#vps'); if (p0) { p0.style.fontSize = ''; let f = parseFloat(getComputedStyle(p0).fontSize); const ln = () => Math.round(p0.scrollHeight / parseFloat(getComputedStyle(p0).lineHeight)); while (ln() > 2 && f > 10) { f -= .5; p0.style.fontSize = f + 'px'; } } }
   // 훈음 칸은 그림보다 넓어질 수 있지만, 그림 줄 전체가 카드 너비를 넘지는 않게 한 칸 몫까지만(테두리·안쪽 여백 12px 뺌)
   card.style.setProperty('--lw', Math.floor((inner - parseFloat(getComputedStyle(pk).columnGap || 0) * (n - 1)) / n - 12) + 'px');
   while (over() && size > 36) { size -= 4; card.style.setProperty('--pk', size + 'px'); }
@@ -1604,7 +1617,7 @@ function vfitPics() {
   for (const sp of pk.querySelectorAll('.vpk span')) { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth && f > 8) { f -= .5; sp.style.fontSize = f + 'px'; } }
   // 그림을 다 줄여도 넘치면 연상 문장 글씨를 줄인다
   const ps = card.querySelector('#vps');
-  if (ps) { ps.style.fontSize = ''; let fs = parseFloat(getComputedStyle(ps).fontSize); while (over() && fs > 11) { fs -= .5; ps.style.fontSize = fs + 'px'; } }
+  if (ps) { let fs = parseFloat(getComputedStyle(ps).fontSize); while (over() && fs > 10) { fs -= .5; ps.style.fontSize = fs + 'px'; } }
   // 2026-12-18 사용자: 작은 화면(320×568)에서 그림·설명을 다 줄여도 설명 끝줄이 잘리던 712장(+375×667 金属). 그래도 넘치면
   // 뒷면 큰 단어 글씨를 30px까지, 그다음 예문을 14px·번역을 12px까지 줄인다. 넘치지 않는 카드는 그대로다
   for (const [e, min, st] of [[wd, 30, 2], [ja, 14, .5], [ko, 12, .5]]) {
