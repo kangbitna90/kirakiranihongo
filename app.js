@@ -1590,12 +1590,12 @@ function vfit() {
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
-  if (card && card.closest('.vd')) { // 새 디자인: 크기는 전부 CSS 로 고정. 여기서는 넘칠 때만 글씨를 줄인다(뜻 한 줄, 풀이)
+  if (card && card.closest('.vd,.vc')) { // 새 디자인: 크기는 전부 CSS 로 고정. 여기서는 넘칠 때만 글씨를 줄인다(뜻 한 줄, 풀이)
     if (!card.classList.contains('open')) return;
     const mn = card.querySelector('.vfront .vmean'); if (mn) { mn.style.fontSize = ''; let f = parseFloat(getComputedStyle(mn).fontSize); while (mn.scrollWidth > mn.clientWidth && f > 11) { f -= .5; mn.style.fontSize = f + 'px'; } }
     const pc = card.querySelector('.vpics'); card.style.removeProperty('--k');
     if (pc) { const lim = () => card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom) + .5; let k = 1; while (pc.getBoundingClientRect().bottom > lim() && k > .35) { k -= .05; card.style.setProperty('--k', k.toFixed(2)); } } // 아주 작은 화면에서만: 그림 크기를 줄여 카드 안에 넣는다
-    const ps = card.querySelector('#vps'), box = card.querySelector('.vpd'); if (ps && box) { ps.style.fontSize = ''; let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.parentElement.scrollHeight > box.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }
+    const ps = card.querySelector('#vps'), box = card.querySelector('.vpd'); if (ps && box) { ps.style.fontSize = ''; let f = parseFloat(getComputedStyle(ps).fontSize); while ((card.closest('.vc') ? ps.scrollHeight > ps.clientHeight + 1 : ps.parentElement.scrollHeight > box.clientHeight + 1) && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }
     return;
   }
   if (!pk || !card.classList.contains('open') || !pk.offsetParent) return;
@@ -1731,7 +1731,7 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>

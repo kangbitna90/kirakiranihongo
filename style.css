@@ -1163,3 +1163,29 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vda #vcard.open .vpd{display:block;min-height:3lh;height:calc(.9rem * 1.5 * 2)}
 .vda #vcard.open .vbig,.vda #vcard.open .vpt{display:none}
 @media (max-height:700px){.vd #vcard.open .vex .ja{line-height:1.95}.vdb #vcard.open .vpk{width:2.25rem;height:2.25rem}.vdb #vcard.open .vpk b{font-size:1.15rem}}
+
+/* ===== 2026-12-19 사용자가 직접 그린 시안(.vc, 주소에 ?card=c) =====
+   가운데 정렬 머리(읽기·단어·뜻) + 구분선 → 늘 같은 높이의 예문 상자(🔊는 상자 오른쪽 아래) → 늘 같은 크기의 한자 칸(연상 그림 포함) → 풀이 두 줄.
+   구역 높이가 전부 고정이라 모든 카드에서 같은 자리에 온다. 그림 없는 카드는 한자 자리만 비운다 */
+.vc #vcard.open{--W:min(17cqw,7.4dvh);--T:calc((100cqw - 1.5rem) / 4 * var(--k,1));--lj:clamp(1.75rem,4.1dvh,2.15rem);--lp:clamp(1.1rem,2.6dvh,1.3rem);--PH:calc(var(--T) + 1.55rem + .6rem + var(--lp) * 2);justify-content:flex-start}
+.vc #vcard.open .vfront{flex:0 0 auto;justify-content:flex-start;padding:0 0 clamp(.5rem,1.6dvh,.9rem);border-bottom:1px solid var(--line)}
+.vc #vcard.open .vread{font-size:clamp(.85rem,2.1dvh,1rem);line-height:1.3}
+.vc #vcard.open .vword{font-size:min(var(--W),calc(96cqw / var(--len,2)));height:calc(var(--W) * 1.25);line-height:calc(var(--W) * 1.25);display:block;font-weight:700}
+.vc #vcard.open .vfront .vmean{font-size:clamp(1.05rem,2.7dvh,1.3rem);line-height:1.35;height:1.35em;white-space:nowrap;overflow:hidden;max-width:100%;margin:0}
+.vc #vcard.open .vbk{flex:1 1 0;justify-content:space-evenly;gap:0;padding:0;border:0;min-height:0}
+.vc #vcard.open .vbk:not(:has(.vpics))::after{content:"";flex:0 0 auto;height:var(--PH)}
+.vc #vcard.open .vsec{display:block;flex:0 0 auto;position:relative;border-radius:16px;padding:clamp(.5rem,1.5dvh,.8rem) 1rem}
+.vc #vcard.open .vex,.vc #vcard.open .vex .ja{position:static}
+.vc #vcard.open .vex .ja{font-size:clamp(.95rem,2.3dvh,1.06rem);line-height:var(--lj);padding-right:0;text-align:left}
+.vc #vcard.open .vex{height:calc(var(--lj) * 2 + .15rem + clamp(.8rem,1.9dvh,.9rem) * 3)} /* 예문 두 줄 + 번역 두 줄 자리. 예문이 한 줄이면 번역이 바로 밑으로 올라온다 */
+.vc #vcard.open .vex .ja rt{font-size:.5em}
+.vc #vcard.open .vex .kor{font-size:clamp(.8rem,1.9dvh,.9rem);line-height:1.5;margin-top:.15rem;padding-right:2.4rem}
+.vc #vcard.open .vex .ja .vjspk{top:auto;right:.7rem;bottom:.7rem;font-size:.8rem;padding:.3rem .4rem;background:var(--card)}
+.vc #vcard.open .vpics{flex:0 0 auto;height:var(--PH);background:none;border-radius:0;padding:0;gap:.6rem;justify-content:flex-start}
+.vc #vcard.open .vpks{justify-content:center;gap:.5rem}
+.vc #vcard.open .vpk{width:var(--T);box-sizing:border-box;padding:.2rem .2rem .25rem;border:1.5px solid var(--accent);border-radius:12px;background:var(--card);gap:.1rem}
+.vc #vcard.open .vpk.on{background:var(--soft)}
+.vc #vcard.open .vpk img{width:100%;height:auto;aspect-ratio:1;max-width:none;max-height:none;border-radius:8px}
+.vc #vcard.open .vpk span{max-width:100%;font-size:.66rem;line-height:1.25rem;height:1.25rem}
+.vc #vcard.open .vpk b{font-size:1rem}
+.vc #vcard.open .vps{text-align:center;margin:0;font-size:clamp(.76rem,1.8dvh,.86rem);line-height:var(--lp);height:calc(var(--lp) * 2);overflow:hidden}
