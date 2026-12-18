@@ -498,14 +498,15 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vapp [lang=ja],.vapp .ja{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
 /* 예문 크기: 앞면·뒷면 같은 크기, 번역은 그보다 한 단계 작게. 줄 나누기는 vbal(JS)만 쓴다 —
    아이폰 WebKit 은 후리가나 문장에 text-wrap:balance 를 주면 줄을 하나 더 만든다 */
-.vfex,.vex .ja,.nopic .vex .ja{font-size:clamp(1.05rem,calc((190cqw - 6rem) / var(--m,20)),1.3rem);text-wrap:wrap}
-.vex .ja,.nomean .vex .ja{padding-right:0}
-.vex .kor{font-size:1rem}
-/* 문장 듣기: 문장 끝에 붙는 작은 버튼 */
-/* position:relative — 문장 끝 버튼을 그 자리에 그대로 두면서(자리·크기·줄바꿈 그대로) 크롬이 이 인라인블록 버튼 오른쪽에 남기던 6px 유령 넘침만 없앤다. static 이면 카드 뒷면 예문 문단의 scrollWidth 가 늘 6px 크게 나온다(2026-12-17 확인) */
-.vex .ja .vjspk{position:relative;display:inline-block;vertical-align:.15em;margin-left:.35em;font-size:.7rem;line-height:1;padding:.25rem .35rem;translate:none}
-@media (max-height:720px){.vfex,.vex .ja{font-size:clamp(1rem,calc((190cqw - 6rem) / var(--m,20)),1.2rem)}.vex .kor{font-size:.92rem}}
-@media (max-height:640px){.vex .kor{font-size:.85rem}}
+/* 2026-12-19 사용자: "예문 글씨가 너무 커" → 20.8px(작은 폰 19.2px)에서 16.8px(16px)로. 번역도 한 단계씩 작게.
+   🔊는 문장 끝을 따라다니지 않고 예문 칸 오른쪽 위 한자리에 둔다 */
+.vfex,.vex .ja,.nopic .vex .ja{font-size:clamp(.9rem,calc((190cqw - 6rem) / var(--m,20)),1.05rem);text-wrap:wrap}
+.vex .ja,.nomean .vex .ja{position:relative;padding-right:2.3rem}
+.vex .kor{font-size:.9rem}
+/* 문장 듣기: 예문 칸 오른쪽 위에 고정된 작은 버튼 */
+.vex .ja .vjspk{position:absolute;right:0;top:.62em;display:inline-block;margin:0;font-size:.7rem;line-height:1;padding:.25rem .35rem;translate:none}
+@media (max-height:720px){.vfex,.vex .ja{font-size:clamp(.9rem,calc((190cqw - 6rem) / var(--m,20)),1rem)}.vex .kor{font-size:.85rem}}
+@media (max-height:640px){.vex .kor{font-size:.8rem}}
 @media (max-height:600px){.vpk img{height:6dvh;max-width:6dvh}.vsec{gap:.15rem}.vbk{gap:.3rem}}
 /* 2026-12-10: 글자를 누르면 소리, 뜻 보기는 아래 가운데 버튼(토글), 🔊 는 소리 켜기/끄기. 한글 뜻은 단어 바로 밑에 */
 .vfront{cursor:default}
@@ -524,7 +525,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 #vcard .vpk{flex:0 0 auto;max-width:none;padding:.25rem}
 #vcard .vpk img{width:var(--pk,5rem);height:var(--pk,5rem);max-width:none;max-height:none}
 /* 2026-12-18 사용자: 작은 화면에서 그림이 34px까지 줄면 훈음이 "出 …"로 잘렸다. 훈음 칸을 그림 너비에 묶지 않는다 */
-#vcard .vpk span{max-width:max(var(--pk,5rem),var(--lw,0px))}
+#vcard .vpk span{max-width:max(var(--pk,5rem),var(--lw,0px))}#vcard .vpk b{font-size:1.32em} /* 훈음 글씨를 줄일 때 한자도 같이 줄게(.95rem ÷ .72rem) */
 #vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
 #vcard .vpics,#vcard .vsec{flex-shrink:0}
 #vcard.open .vbk{justify-content:space-evenly;overflow:hidden}

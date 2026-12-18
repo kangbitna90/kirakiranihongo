@@ -1480,7 +1480,7 @@ function vocabGuide() {
 // 뒷면 '그림으로 기억하기': 단어에 든 상용한자마다 연상 그림 타일을 한 줄로 놓고, 고른 한자 하나의 연상 문장만 아래에 보여 준다
 // (한자가 여러 개여도 한 화면에 들어가게). 그림은 사이트의 img/{코드포인트}.webp 그대로 → 앱에 같이 넣으면 오프라인 동작
 const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
-  `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</span></button>`).join('')}</div>
+  `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0].replace(/\s*[（(].*$/, ''))}</span></button>`).join('')}</div>
   <p class="vps" id="vps">${vstory(cs[0])}</p></div>` : ''; };
 const vstory = c => window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''; // 회독 카드에서는 사이트 한자 페이지로 넘어가지 않는다('자세히' 없음, 사용자 결정 2026-12-10)
 
@@ -1569,15 +1569,17 @@ const jaSoften = (segs, ch) => {
 // 예문이 두 줄에 들어가도록 글씨를 조금씩 줄이고(최소 14px), 낱말 덩어리 단위로 두 줄을 고르게 나눈다
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
-  for (const [sel, min] of [['#vcard .vex .ja', 14], ['#vcard .vfex', 13], ['#vcard #vps', 12]]) {
+  for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
     el.querySelectorAll('br.vbr').forEach(b => b.remove());
     el.style.fontSize = '';
+    // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
+    // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
+    if (sel !== '#vcard #vps') vbal(sel);
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
   }
-  vbal('#vcard .vex .ja'); vbal('#vcard .vfex');
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
   if (document.querySelector('#vcard.open .kex')) kexAlign();
@@ -1598,6 +1600,8 @@ function vfitPics() {
   // 훈음 칸은 그림보다 넓어질 수 있지만, 그림 줄 전체가 카드 너비를 넘지는 않게 한 칸 몫까지만(테두리·안쪽 여백 12px 뺌)
   card.style.setProperty('--lw', Math.floor((inner - parseFloat(getComputedStyle(pk).columnGap || 0) * (n - 1)) / n - 12) + 'px');
   while (over() && size > 36) { size -= 4; card.style.setProperty('--pk', size + 'px'); }
+  // 2026-12-19 사용자: 작은 화면에서도 훈음이 "…"로 잘리지 않게, 칸에 안 들어가는 훈음은 글씨를 줄인다(가장 작게 8px)
+  for (const sp of pk.querySelectorAll('.vpk span')) { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth && f > 8) { f -= .5; sp.style.fontSize = f + 'px'; } }
   // 그림을 다 줄여도 넘치면 연상 문장 글씨를 줄인다
   const ps = card.querySelector('#vps');
   if (ps) { ps.style.fontSize = ''; let fs = parseFloat(getComputedStyle(ps).fontSize); while (over() && fs > 11) { fs -= .5; ps.style.fontSize = fs + 'px'; } }
@@ -1623,38 +1627,40 @@ function vbal(sel) {
   if (single) { sp = [...el.querySelectorAll('.jsg')]; if (sp.length < 2) return; }
   const cs = getComputedStyle(el);
   const avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-  // 문장 끝 🔊 버튼 너비도 마지막 줄에 넣어 잰다. 빼고 재면 버튼만 다음 줄로 떨어졌다(2026-12-18 사용자, 発汗 카드).
-  // 버튼은 마지막 덩어리 안에 있으므로 글자 너비는 버튼을 잠깐 숨기고 잰다
-  const bt = el.querySelector('.vjspk'), bw = bt ? bt.getBoundingClientRect().width + parseFloat(getComputedStyle(bt).marginLeft) + 6 : 0; // +6: 반올림·글자 사이 틈 여유
-  if (bt) bt.style.display = 'none';
+  // 2026-12-19 사용자: 🔊는 문장 끝이 아니라 예문 칸 오른쪽 위 같은 자리에 둔다(CSS 로 고정). 줄 나누기에서 버튼 너비를 셈하지 않는다.
   // 덩어리가 두 줄에 걸치면 getBoundingClientRect 는 두 줄을 감싼 상자라 너비가 틀린다: 줄마다 너비를 더한다
   const w = sp.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
-  if (bt) bt.style.display = '';
   const total = w.reduce((a, b) => a + b, 0);
-  if (total + bw <= avail + 1) return;
-  let best = 1, bestW = Infinity, bestA = 0, acc = 0;
-  for (let k = 1; k < sp.length; k++) {
-    acc += w[k - 1];
-    if (single) { // 한 덩어리 예문: 끊을 만한 자리만 고른다(첫 줄에 들어가고, 다음 줄이 구두점으로 시작하지 않는 곳)
-      const t = sp[k].textContent;
-      if (acc > avail + 1 || /^[、。，．！？!?」』）]/.test(t)) continue;
-      if ([...t].length < 2 && !/[はがをにでとものへや]$/.test(sp[k - 1].textContent)) continue; // 2글자 낱말 앞이나 조사 뒤에서만
+  if (total <= avail + 1) return;
+  // 끊을 자리 찾기: 두 줄 중 긴 쪽이 가장 짧아지는 곳. fine = 낱말 조각(.jsg) 경계에서 찾을 때는 끊을 만한 자리만 고른다
+  const pick = (sp, w, fine) => {
+    let best = 0, bestW = Infinity, acc = 0;
+    for (let k = 1; k < sp.length; k++) {
+      acc += w[k - 1];
+      if (fine) { // 첫 줄에 들어가고, 다음 줄이 구두점으로 시작하지 않는 곳
+        const t = sp[k].textContent;
+        if (acc > avail + 1 || /^[、。，．！？!?」』）]/.test(t)) continue;
+        if ([...t].length < 2 && !/[はがをにでとものへや]$/.test(sp[k - 1].textContent)) continue; // 2글자 낱말 앞이나 조사 뒤에서만
+      }
+      const m = Math.max(acc, total - acc);
+      if (m < bestW) { bestW = m; best = k; }
     }
-    const m = Math.max(acc, total - acc + bw);
-    if (m < bestW) { bestW = m; best = k; bestA = acc; }
-  }
+    return [best, bestW];
+  };
+  let [best, bestW] = pick(sp, w, single);
   if (single && bestW === Infinity) return; // 끊을 자리가 없으면 브라우저에 맡긴다(글씨를 줄이지 않는다)
-  if (!single && bestW > avail) {
-    const fs = parseFloat(cs.fontSize);
-    // 버튼 글씨 크기는 예문과 따로라 줄지 않으므로, 둘째 줄은 버튼 자리를 빼고 비율을 구한다
-    el.style.fontSize = Math.max(12, Math.floor(fs * Math.min(avail / bestA, (avail - bw) / (total - bestA)) * 10) / 10) + 'px';
+  // 2026-12-19: 덩어리 경계로는 두 줄에 안 들어가면(白い "コーヒーをこぼしてしまいました。"가 한 덩어리) 글씨를 줄이기 전에 낱말 조각 경계에서 다시 찾는다
+  if (!single && bestW > avail + 1) {
+    const sg = [...el.querySelectorAll('.jsg')], wg = sg.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
+    if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { const [b2, w2] = pick(sg, wg, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
+  let fs = parseFloat(cs.fontSize);
+  if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
   sp[best].before(br);
-  // 어림셈(괄호·후리가나는 글씨 크기에 딱 비례하지 않음)이 빗나가 🔊만 떨어졌으면 0.5px씩 줄여 붙인다
-  const pv = bt && bt.previousElementSibling;
-  if (pv) { let f = parseFloat(getComputedStyle(el).fontSize); const lb = () => Math.max(...[...pv.getClientRects()].map(r => r.bottom));
-    while (bt.getBoundingClientRect().top > lb() - 4 && f > 12) { f -= .5; el.style.fontSize = f + 'px'; } }
+  // 어림셈이 빗나가 세 줄이 되면(후리가나·괄호는 글씨 크기에 딱 비례하지 않음) 두 줄이 될 때까지 0.5px씩 줄인다
+  const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
+  while (lines() > 2 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; }
 }
 addEventListener('resize', () => vfit());
 
@@ -1801,10 +1807,6 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
         </div>`}</div>
       <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;
       head(); // 카드 안 맞힘/틀림(✓0/20 ✗0)을 채운다
-      { // 문장 듣기 버튼은 문장 마지막 낱말 덩어리에 붙인다: 버튼만 다음 줄로 떨어지지 않고, 줄 나누기(vbal)도 버튼 폭까지 셈한다
-        const ja = box.querySelector('.vex .ja'), b = ja && ja.querySelector('.vjspk'), c = ja && ja.querySelectorAll('.jch');
-        if (b && c.length) c[c.length - 1].append(b);
-      }
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
