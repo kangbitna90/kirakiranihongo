@@ -1169,7 +1169,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
    모든 요소는 카드 위 끝에서 고정 px 위치(absolute). 글씨 크기도 고정 px(단어 56px, 글자 수로 줄이지 않음).
    카드가 600px 보다 크면(아이패드) 내용 덩어리를 가운데로(--oy), 작으면(작은 폰) 사이 간격부터 줄인다(--y0·--g1·--g2·--k, JS vcLayout) */
 .vc #vcard.open{padding:0;--oy:0px;--y0:0px;--g1:0px;--g2:0px;--g3:0px;--k:1}
-.vc #vcard.open>.vtop{position:absolute;top:14px;right:14px;left:14px;margin:0}
+.vc #vcard.open>.vtop{position:absolute;top:14px;right:14px;left:14px;margin:0;z-index:2}/* 2026-12-19: 뒷면에서 단어 구역(.vfront)이 🔊·⚙ 위를 덮어 눌리지 않던 것 고침 */
 .vc #vcard.open .vfront{position:absolute;left:16px;right:16px;width:auto;top:calc(var(--oy) - var(--y0));height:191px;padding:0;border-bottom:1px solid var(--line);box-sizing:border-box;display:block}
 .vc #vcard.open .vsayw{display:block;position:static}
 .vc #vcard.open .vread{position:absolute;left:0;right:0;top:40px;height:24px;font-size:16px;line-height:24px;text-align:center}
