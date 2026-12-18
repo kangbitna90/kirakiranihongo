@@ -1586,6 +1586,8 @@ function vfit() {
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
   if (!pk || !card.classList.contains('open') || !pk.offsetParent) return;
+  const wd = card.querySelector('.vword'), ja = card.querySelector('.vex .ja'), ko = card.querySelector('.vex .kor');
+  [wd, ko].forEach(e => { if (e) e.style.fontSize = ''; }); // 예문(.ja) 글씨는 vfit 이 먼저 되돌린다
   const n = pk.children.length, cs = getComputedStyle(card);
   const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const bottom = () => card.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
@@ -1597,6 +1599,13 @@ function vfitPics() {
   // 그림을 다 줄여도 넘치면 연상 문장 글씨를 줄인다
   const ps = card.querySelector('#vps');
   if (ps) { ps.style.fontSize = ''; let fs = parseFloat(getComputedStyle(ps).fontSize); while (over() && fs > 11) { fs -= .5; ps.style.fontSize = fs + 'px'; } }
+  // 2026-12-18 사용자: 작은 화면(320×568)에서 그림·설명을 다 줄여도 설명 끝줄이 잘리던 712장(+375×667 金属). 그래도 넘치면
+  // 뒷면 큰 단어 글씨를 30px까지, 그다음 예문을 14px·번역을 12px까지 줄인다. 넘치지 않는 카드는 그대로다
+  for (const [e, min, st] of [[wd, 30, 2], [ja, 14, .5], [ko, 12, .5]]) {
+    if (!e) continue;
+    let f = parseFloat(getComputedStyle(e).fontSize);
+    while (over() && f > min) { f = Math.max(min, f - st); e.style.fontSize = f + 'px'; }
+  }
 }
 // 예문을 낱말 덩어리 사이에서 두 줄로 고르게 나눈다(브라우저의 text-wrap:balance 는 <span> 덩어리를 고르게 나누지 못한다).
 // 한 줄에 들어가면 그대로 두고, 두 줄로도 넘치면 글씨를 줄인다.
