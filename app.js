@@ -1574,12 +1574,20 @@ const jaSoften = (segs, ch) => {
 // .vc 예문: 후리가나는 한자 위에 떠 있어 폭을 차지하지 않는다(style.css). 그래서 이웃한 두 후리가나(入浴 にゅうよく + 剤 ざい)가
 // 겹칠 때만 뒤 낱말을 겹친 만큼(+1px) 띄운다. 겹치지 않으면 한자 사이는 늘 같은 간격
 function vrtGap(el, keep) {
-  const rs = [...el.querySelectorAll('ruby')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; });
+  // 겹치면 먼저 두 후리가나를 각자 한자 끝에 맞을 때까지 좌우로 밀고(앞 것은 왼쪽, 뒤 것은 오른쪽), 그래도 겹치는 만큼만 뒤 한자를 띄운다
+  const rs = [...el.querySelectorAll('ruby')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('rt'); if (t) t.style.removeProperty('--dx'); });
+  const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
   for (let i = 1; i < rs.length; i++) {
     const a = rs[i - 1].querySelector('rt'), b = rs[i].querySelector('rt'); if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
-    const ov = ra.right + 1 - rb2.left; if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
+    let ov = ra.right + 1 - rb2.left; if (ov <= .1) continue;
+    const ba = rs[i - 1].getBoundingClientRect(), bb = rs[i].getBoundingClientRect();
+    const p = i > 1 && rs[i - 2].querySelector('rt'), rp = p && p.getBoundingClientRect();
+    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) - 5))); // 줄 앞으로 5px 넘게 삐져나가지 않게
+    const mA = Math.min(roomA, ov / 2), mB = Math.min(Math.max(0, bb.left - rb2.left), ov - mA), mA2 = Math.min(roomA, ov - mB);
+    a.style.setProperty('--dx', (dx(a) - mA2).toFixed(1) + 'px'); b.style.setProperty('--dx', (dx(b) + mB).toFixed(1) + 'px'); ov -= mA2 + mB;
+    if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
   }
 }
 function vfit() {
@@ -1595,7 +1603,8 @@ function vfit() {
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
-    if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, true); if (lines() <= 2 || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, t > 0); // 처음엔 다시 재기: 글씨를 줄였으면 예전 간격이 남아 벌어져 보인다(諸君 校長 先生)
+      if (lines() <= 2 || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
