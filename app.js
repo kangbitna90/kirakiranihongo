@@ -1588,9 +1588,25 @@ function vfit() {
   if (document.querySelector('#vcard.open .kex')) kexAlign();
 }
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
+// 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
+function vcLayout(card) {
+  const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
+  const st = (k, v) => card.style.setProperty(k, v);
+  st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
+  // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
+  const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
+  if (H >= N - 14) { st('--oy', Math.max(0, Math.round((H - N) / 2)) + 'px'); return; }
+  let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
+  const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
+  take('--g2', 40); take('--g1', 30); take('--y0', 30); take('--g3', 14); // 한자 칸 위 간격 → 예문 상자 위 간격 → 머리를 아이콘 옆으로
+  if (d > 0) st('--k', Math.max(.5, (93 - d) / 93).toFixed(3)); // 그래도 모자라면 한자 칸만 줄인다
+  // 뜻이 한 줄 자리보다 길면 그 뜻만 줄인다(드묾)
+  const mn = card.querySelector('.vfront .vmean'); if (mn) { mn.style.fontSize = ''; let f = 20; while (mn.scrollWidth > mn.clientWidth + .5 && f > 12) { f -= .5; mn.style.fontSize = f + 'px'; } }
+}
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
-  if (card && card.closest('.vd,.vc')) { // 새 디자인: 크기는 전부 CSS 로 고정. 여기서는 넘칠 때만 글씨를 줄인다(뜻 한 줄, 풀이)
+  if (card && card.closest('.vc')) { if (card.classList.contains('open')) vcLayout(card); return; }
+  if (card && card.closest('.vd')) { // 새 디자인: 크기는 전부 CSS 로 고정. 여기서는 넘칠 때만 글씨를 줄인다(뜻 한 줄, 풀이)
     if (!card.classList.contains('open')) return;
     const mn = card.querySelector('.vfront .vmean'); if (mn) { mn.style.fontSize = ''; let f = parseFloat(getComputedStyle(mn).fontSize); while (mn.scrollWidth > mn.clientWidth && f > 11) { f -= .5; mn.style.fontSize = f + 'px'; } }
     const pc = card.querySelector('.vpics'); card.style.removeProperty('--k');
@@ -1642,6 +1658,13 @@ function vbal(sel) {
   // 덩어리가 두 줄에 걸치면 getBoundingClientRect 는 두 줄을 감싼 상자라 너비가 틀린다: 줄마다 너비를 더한다
   const w = sp.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
   const total = w.reduce((a, b) => a + b, 0);
+  // 레퍼런스(.vc): 한 줄에 들어가도 문장 가운데 쉼표(、)가 있으면 쉼표 뒤에서 줄을 바꾼다(天気予報によると、/ 明日は雪です。)
+  if (el.closest('.vc') && total <= avail + 1) {
+    const cut = [];
+    for (const list of [sp, [...el.querySelectorAll('.jsg')]]) { let acc = 0; list.forEach((x, k) => { if (k && /、$/.test(list[k - 1].textContent)) cut.push([Math.abs(acc - total / 2), x]); acc += [...x.getClientRects()].reduce((a, r) => a + r.width, 0); }); if (cut.length) break; }
+    if (cut.length) { cut.sort((a, b) => a[0] - b[0]); const br = document.createElement('br'); br.className = 'vbr'; cut[0][1].before(br); }
+    return;
+  }
   if (total <= avail + 1) return;
   // 끊을 자리 찾기: 두 줄 중 긴 쪽이 가장 짧아지는 곳. fine = 낱말 조각(.jsg) 경계에서 찾을 때는 끊을 만한 자리만 고른다
   const pick = (sp, w, fine) => {

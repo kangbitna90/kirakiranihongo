@@ -1164,29 +1164,30 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vda #vcard.open .vbig,.vda #vcard.open .vpt{display:none}
 @media (max-height:700px){.vd #vcard.open .vex .ja{line-height:1.95}.vdb #vcard.open .vpk{width:2.25rem;height:2.25rem}.vdb #vcard.open .vpk b{font-size:1.15rem}}
 
-/* ===== 2026-12-19 사용자가 직접 그린 시안(.vc, 주소에 ?card=c) =====
-   가운데 정렬 머리(읽기·단어·뜻) + 구분선 → 늘 같은 높이의 예문 상자(🔊는 상자 오른쪽 아래) → 늘 같은 크기의 한자 칸(연상 그림 포함) → 풀이 두 줄.
-   구역 높이가 전부 고정이라 모든 카드에서 같은 자리에 온다. 그림 없는 카드는 한자 자리만 비운다 */
-.vc #vcard.open{--W:min(17cqw,7.4dvh);--T:calc((100cqw - 1.5rem) / 4 * var(--k,1));--lj:clamp(1.75rem,4.1dvh,2.15rem);--lp:clamp(1.1rem,2.6dvh,1.3rem);--PH:calc(var(--T) + 1.55rem + .6rem + var(--lp) * 2);justify-content:flex-start}
-.vc #vcard.open .vfront{flex:0 0 auto;justify-content:flex-start;padding:0 0 clamp(.5rem,1.6dvh,.9rem);border-bottom:1px solid var(--line)}
-.vc #vcard.open .vread{font-size:clamp(.85rem,2.1dvh,1rem);line-height:1.3}
-.vc #vcard.open .vword{font-size:min(var(--W),calc(96cqw / var(--len,2)));height:calc(var(--W) * 1.25);line-height:calc(var(--W) * 1.25);display:block;font-weight:700}
-.vc #vcard.open .vfront .vmean{font-size:clamp(1.05rem,2.7dvh,1.3rem);line-height:1.35;height:1.35em;white-space:nowrap;overflow:hidden;max-width:100%;margin:0}
-.vc #vcard.open .vbk{flex:1 1 0;justify-content:space-evenly;gap:0;padding:0;border:0;min-height:0}
-.vc #vcard.open .vbk:not(:has(.vpics))::after{content:"";flex:0 0 auto;height:var(--PH)}
-.vc #vcard.open .vsec{display:block;flex:0 0 auto;position:relative;border-radius:16px;padding:clamp(.5rem,1.5dvh,.8rem) 1rem}
-.vc #vcard.open .vex,.vc #vcard.open .vex .ja{position:static}
-.vc #vcard.open .vex{padding-top:4px;box-sizing:border-box} /* 2026-12-19 사용자: 예문 전체를 조금 아래로(4px). 상자 높이는 그대로 */
-.vc #vcard.open .vex .ja{font-size:clamp(.95rem,2.3dvh,1.06rem);line-height:var(--lj);padding-right:0;text-align:left}
-.vc #vcard.open .vex{height:calc(var(--lj) * 2 + .15rem + clamp(.8rem,1.9dvh,.9rem) * 3)} /* 예문 두 줄 + 번역 두 줄 자리. 예문이 한 줄이면 번역이 바로 밑으로 올라온다 */
-.vc #vcard.open .vex .ja rt{font-size:.5em;position:relative;top:-2px} /* 2026-12-19 사용자: 후리가나 1px 위로 → 1px 더(2px) */
-.vc #vcard.open .vex .kor{font-size:clamp(.8rem,1.9dvh,.9rem);line-height:1.5;margin-top:.15rem;padding-right:2.4rem}
-.vc #vcard.open .vex .ja .vjspk{top:auto;right:.7rem;bottom:.7rem;font-size:.8rem;padding:.3rem .4rem;background:var(--card)}
-.vc #vcard.open .vpics{flex:0 0 auto;height:var(--PH);background:none;border-radius:0;padding:0;gap:.6rem;justify-content:flex-start}
-.vc #vcard.open .vpks{justify-content:center;gap:.5rem}
-.vc #vcard.open .vpk{width:var(--T);box-sizing:border-box;padding:.2rem .2rem .25rem;border:1.5px solid var(--accent);border-radius:12px;background:var(--card);gap:.1rem}
+/* ===== 2026-12-19 사용자 레퍼런스 그림 그대로(.vc, 주소에 ?card=c) =====
+   좌표는 레퍼런스(381×801, 안전지대 없음)를 재서 카드 위 끝 기준 px 로 옮겼다. 393×852 실기기에서 위 59px·아래 34px 를 빼면 레퍼런스와 같은 높이(758px)가 남는다.
+   모든 요소는 카드 위 끝에서 고정 px 위치(absolute). 글씨 크기도 고정 px(단어 56px, 글자 수로 줄이지 않음).
+   카드가 600px 보다 크면(아이패드) 내용 덩어리를 가운데로(--oy), 작으면(작은 폰) 사이 간격부터 줄인다(--y0·--g1·--g2·--k, JS vcLayout) */
+.vc #vcard.open{padding:0;--oy:0px;--y0:0px;--g1:0px;--g2:0px;--g3:0px;--k:1}
+.vc #vcard.open>.vtop{position:absolute;top:14px;right:14px;left:14px;margin:0}
+.vc #vcard.open .vfront{position:absolute;left:16px;right:16px;width:auto;top:calc(var(--oy) - var(--y0));height:191px;padding:0;border-bottom:1px solid var(--line);box-sizing:border-box;display:block}
+.vc #vcard.open .vsayw{display:block;position:static}
+.vc #vcard.open .vread{position:absolute;left:0;right:0;top:40px;height:24px;font-size:16px;line-height:24px;text-align:center}
+.vc #vcard.open .vword{position:absolute;left:0;right:0;top:79px;height:64px;font-size:53px;line-height:64px;font-weight:700;text-align:center;white-space:nowrap;display:block}
+.vc #vcard.open .vfront .vmean{position:absolute;left:0;right:0;top:146px;height:28px;font-size:20px;line-height:28px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;margin:0}
+.vc #vcard.open .vbk{position:static;display:block;padding:0;border:0}
+.vc #vcard.open .vsec{position:absolute;left:16px;right:16px;top:calc(var(--oy) + 228px - var(--y0) - var(--g1));height:148px;box-sizing:border-box;margin:0;padding:0;border-radius:16px;display:block}
+.vc #vcard.open .vex{position:absolute;inset:0;height:auto;padding:0}
+.vc #vcard.open .vex .ja{position:static;margin:14px 17px 0;padding:0;font-size:18.5px;line-height:30px;height:auto;max-height:60px;text-align:left;overflow:visible} /* 레퍼런스: 예문이 한 줄이면 번역이 바로 밑으로(カンニング) */
+.vc #vcard.open .vex .ja rt{font-size:9px;position:relative;top:-2px}
+.vc #vcard.open .vex .kor{position:static;margin:6px 52px 0 17px;padding:0;font-size:15px;line-height:24px;height:48px;overflow:hidden;display:block;-webkit-line-clamp:unset}
+.vc #vcard.open .vex .ja .vjspk{position:absolute;top:auto;bottom:22px;right:17px;margin:0;font-size:10px;line-height:1;padding:3px 4px;background:var(--card)}
+.vc #vcard.open .vpics{position:absolute;left:8px;right:8px;top:calc(var(--oy) + 428px - var(--y0) - var(--g1) - var(--g2));height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;display:block}
+.vc #vcard.open .vpks{display:flex;justify-content:center;gap:9px;height:calc(93px * var(--k))}
+.vc #vcard.open .vpk{flex:0 0 auto;width:calc(73px * var(--k));height:calc(93px * var(--k));box-sizing:border-box;padding:calc(5px * var(--k)) calc(5px * var(--k)) 0;border:2px solid var(--accent);border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:0;max-width:none}
 .vc #vcard.open .vpk.on{background:var(--soft)}
-.vc #vcard.open .vpk img{width:100%;height:auto;aspect-ratio:1;max-width:none;max-height:none;border-radius:8px}
-.vc #vcard.open .vpk span{max-width:100%;font-size:.66rem;line-height:1.25rem;height:1.25rem}
-.vc #vcard.open .vpk b{font-size:1rem}
-.vc #vcard.open .vps{text-align:center;margin:0;font-size:clamp(.76rem,1.8dvh,.86rem);line-height:var(--lp);height:calc(var(--lp) * 2);overflow:hidden}
+.vc #vcard.open .vpk img{width:calc(59px * var(--k));height:calc(59px * var(--k));max-width:none;max-height:none;border-radius:8px;object-fit:contain}
+.vc #vcard.open .vpk span{display:block;max-width:100%;height:calc(25px * var(--k));line-height:calc(25px * var(--k));font-size:calc(11px * var(--k));white-space:nowrap;overflow:hidden}
+.vc #vcard.open .vpk b{font-size:calc(15px * var(--k))}
+.vc #vcard.open .vpd{display:block}
+.vc #vcard.open .vps{position:absolute;left:8px;right:8px;top:calc(93px * var(--k) + 22px - var(--g3,0px));margin:0;font-size:13px;line-height:20px;height:40px;text-align:center;overflow:hidden;max-height:none;text-wrap:balance}
