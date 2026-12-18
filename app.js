@@ -1595,6 +1595,8 @@ function vfitPics() {
   let size = Math.min(170, Math.floor((inner - 24 - (n - 1) * 8) / n - 10));
   const over = () => last.getBoundingClientRect().bottom > bottom() + .5;
   card.style.setProperty('--pk', size + 'px');
+  // 훈음 칸은 그림보다 넓어질 수 있지만, 그림 줄 전체가 카드 너비를 넘지는 않게 한 칸 몫까지만(테두리·안쪽 여백 12px 뺌)
+  card.style.setProperty('--lw', Math.floor((inner - parseFloat(getComputedStyle(pk).columnGap || 0) * (n - 1)) / n - 12) + 'px');
   while (over() && size > 36) { size -= 4; card.style.setProperty('--pk', size + 'px'); }
   // 그림을 다 줄여도 넘치면 연상 문장 글씨를 줄인다
   const ps = card.querySelector('#vps');
@@ -1621,10 +1623,16 @@ function vbal(sel) {
   if (single) { sp = [...el.querySelectorAll('.jsg')]; if (sp.length < 2) return; }
   const cs = getComputedStyle(el);
   const avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-  const w = sp.map(x => x.getBoundingClientRect().width);
+  // 문장 끝 🔊 버튼 너비도 마지막 줄에 넣어 잰다. 빼고 재면 버튼만 다음 줄로 떨어졌다(2026-12-18 사용자, 発汗 카드).
+  // 버튼은 마지막 덩어리 안에 있으므로 글자 너비는 버튼을 잠깐 숨기고 잰다
+  const bt = el.querySelector('.vjspk'), bw = bt ? bt.getBoundingClientRect().width + parseFloat(getComputedStyle(bt).marginLeft) + 6 : 0; // +6: 반올림·글자 사이 틈 여유
+  if (bt) bt.style.display = 'none';
+  // 덩어리가 두 줄에 걸치면 getBoundingClientRect 는 두 줄을 감싼 상자라 너비가 틀린다: 줄마다 너비를 더한다
+  const w = sp.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
+  if (bt) bt.style.display = '';
   const total = w.reduce((a, b) => a + b, 0);
-  if (total <= avail + 1) return;
-  let best = 1, bestW = Infinity, acc = 0;
+  if (total + bw <= avail + 1) return;
+  let best = 1, bestW = Infinity, bestA = 0, acc = 0;
   for (let k = 1; k < sp.length; k++) {
     acc += w[k - 1];
     if (single) { // 한 덩어리 예문: 끊을 만한 자리만 고른다(첫 줄에 들어가고, 다음 줄이 구두점으로 시작하지 않는 곳)
@@ -1632,16 +1640,21 @@ function vbal(sel) {
       if (acc > avail + 1 || /^[、。，．！？!?」』）]/.test(t)) continue;
       if ([...t].length < 2 && !/[はがをにでとものへや]$/.test(sp[k - 1].textContent)) continue; // 2글자 낱말 앞이나 조사 뒤에서만
     }
-    const m = Math.max(acc, total - acc);
-    if (m < bestW) { bestW = m; best = k; }
+    const m = Math.max(acc, total - acc + bw);
+    if (m < bestW) { bestW = m; best = k; bestA = acc; }
   }
   if (single && bestW === Infinity) return; // 끊을 자리가 없으면 브라우저에 맡긴다(글씨를 줄이지 않는다)
   if (!single && bestW > avail) {
     const fs = parseFloat(cs.fontSize);
-    el.style.fontSize = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10) + 'px';
+    // 버튼 글씨 크기는 예문과 따로라 줄지 않으므로, 둘째 줄은 버튼 자리를 빼고 비율을 구한다
+    el.style.fontSize = Math.max(12, Math.floor(fs * Math.min(avail / bestA, (avail - bw) / (total - bestA)) * 10) / 10) + 'px';
   }
   const br = document.createElement('br'); br.className = 'vbr';
   sp[best].before(br);
+  // 어림셈(괄호·후리가나는 글씨 크기에 딱 비례하지 않음)이 빗나가 🔊만 떨어졌으면 0.5px씩 줄여 붙인다
+  const pv = bt && bt.previousElementSibling;
+  if (pv) { let f = parseFloat(getComputedStyle(el).fontSize); const lb = () => Math.max(...[...pv.getClientRects()].map(r => r.bottom));
+    while (bt.getBoundingClientRect().top > lb() - 4 && f > 12) { f -= .5; el.style.fontSize = f + 'px'; } }
 }
 addEventListener('resize', () => vfit());
 

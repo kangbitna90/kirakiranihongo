@@ -523,7 +523,8 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 /* 2026-12-10: 연상 그림 크기는 vfitPics() 가 카드에 꽉 차게 정한다(--pk). 연상 문장은 늘 상자 안에 */
 #vcard .vpk{flex:0 0 auto;max-width:none;padding:.25rem}
 #vcard .vpk img{width:var(--pk,5rem);height:var(--pk,5rem);max-width:none;max-height:none}
-#vcard .vpk span{max-width:var(--pk,5rem)}
+/* 2026-12-18 사용자: 작은 화면에서 그림이 34px까지 줄면 훈음이 "出 …"로 잘렸다. 훈음 칸을 그림 너비에 묶지 않는다 */
+#vcard .vpk span{max-width:max(var(--pk,5rem),var(--lw,0px))}
 #vcard .vps{flex-shrink:0;max-height:none;overflow:visible}
 #vcard .vpics,#vcard .vsec{flex-shrink:0}
 #vcard.open .vbk{justify-content:space-evenly;overflow:hidden}
