@@ -969,7 +969,7 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvwash{position:absolute;border-radius:50%;pointer-events:none}
 .vcv2 .cvwash.tr{width:350px;height:350px;right:-175px;top:-135px;background:radial-gradient(circle at 38% 38%,#FFE6C8,#FFE1BC 78%)}
 .vcv2 .cvwash.bl{width:300px;height:300px;left:-165px;bottom:70px;background:radial-gradient(circle at 62% 42%,#E2F1DC,#D8EDD2 78%)}
-.vcv2 .cvin{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px}
+.vcv2 .cvin{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;padding-top:24px}/* 2026-12-18 사용자: 위로 쏠려 보여 전체 10px 내림(14→24) */
 .vcv2 .cvtop{display:flex;align-items:center;gap:10px}
 .vcv2 .cvlogo{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(145deg,#FF8A1E,var(--cvo) 60%,#F96700);display:grid;place-items:center;box-shadow:0 8px 16px rgba(255,115,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .vcv2 .cvlogo svg{width:25px;height:25px}
