@@ -1547,7 +1547,7 @@ const jaSoft = s => jaChunks(s).map(c => `<span class="jch">${esc(c)}</span>`).j
 // 뒷면 예문([글자, 읽기] 조각들): 같은 덩어리 경계에서 잘라 후리가나(ruby)를 붙인다
 const jaSoften = (segs, ch) => {
   const txt = segs.map(g => g[0]).join(''), chunks = jaChunks(txt), out = [];
-  let buf = [], len = 0, ci = 0, need = chunks.length ? chunks[0].length : txt.length;
+  let buf = [], pos = 0, ci = 0; const ends = []; chunks.reduce((a, c) => (ends.push(a + c.length), a + c.length), 0);
   // 낱말 조각(.jsg): 예문이 한 덩어리(.jch 1개)로 나오는 카드에서도 줄을 낱말 경계에서 고르게 나누고,
   // 문장 끝 구두점(。)만 다음 줄로 떨어지지 않게 하기 위해서다(vbal). 읽기(후리가나)가 붙은 조각은 통째로 두어 ruby 를 깨지 않는다
   const piece = ([t, r]) => {
@@ -1560,22 +1560,35 @@ const jaSoften = (segs, ch) => {
   for (const [t, r] of segs) {
     let rest = t, r0 = r;
     while (rest.length) {
-      const room = need - len;
-      if (rest.length <= room) { buf.push([rest, r0]); len += rest.length; rest = ''; }
-      else { buf.push([rest.slice(0, room), r0]); len += room; rest = rest.slice(room); r0 = ''; }
-      if (len >= need) { push(); len = 0; ci++; need = ci < chunks.length ? chunks[ci].length : Infinity; }
+      const room = ci < ends.length ? ends[ci] - pos : Infinity;
+      // 후리가나가 붙은 조각(天気予報 てんきよほう)은 낱말 경계가 안에 있어도 자르지 않는다: 자르면 읽기가 앞 반쪽(天気)에만 붙어 글자 사이가 벌어진다
+      if (rest.length <= room || r0) { buf.push([rest, r0]); pos += rest.length; rest = ''; }
+      else { buf.push([rest.slice(0, room), r0]); pos += room; rest = rest.slice(room); r0 = ''; }
+      if (ci < ends.length && pos >= ends[ci]) { push(); while (ci < ends.length && pos >= ends[ci]) ci++; }
     }
   }
   push();
   return out.join('');
 };
 // 예문이 두 줄에 들어가도록 글씨를 조금씩 줄이고(최소 14px), 낱말 덩어리 단위로 두 줄을 고르게 나눈다
+// .vc 예문: 후리가나는 한자 위에 떠 있어 폭을 차지하지 않는다(style.css). 그래서 이웃한 두 후리가나(入浴 にゅうよく + 剤 ざい)가
+// 겹칠 때만 뒤 낱말을 겹친 만큼(+1px) 띄운다. 겹치지 않으면 한자 사이는 늘 같은 간격
+function vrtGap(el) {
+  const rs = [...el.querySelectorAll('ruby')]; rs.forEach(r => { r.style.marginLeft = ''; });
+  for (let i = 1; i < rs.length; i++) {
+    const a = rs[i - 1].querySelector('rt'), b = rs[i].querySelector('rt'); if (!a || !b) continue;
+    const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
+    if (Math.abs(ra.top - rb2.top) > 2) continue;
+    const ov = ra.right + 1 - rb2.left; if (ov > 0) rs[i].style.marginLeft = ov.toFixed(1) + 'px';
+  }
+}
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
     el.querySelectorAll('br.vbr').forEach(b => b.remove());
     el.style.fontSize = '';
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) vrtGap(el);
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
