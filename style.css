@@ -1211,8 +1211,10 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
   .vc #vcard.open .vfront .vmean{top:102px;height:24px;line-height:24px}
   .vc #vcard.open .vsec{top:calc(var(--oy,0px) + 134px);height:121px}
   .vc #vcard.open .vpics{top:calc(var(--oy,0px) + 261px)}
+  /* 예문↔번역 간격: 예문 줄간격 30→28px(후리가나·두 줄 간격은 그대로 유지), 번역 위 여백 6→0(예문 상자 맨 위 여백 21px·후리가나 자리는 그대로) → 글자 사이 실제 간격 17.5→10.5px */
+  .vc #vcard.open .vex .ja{line-height:28px;max-height:56px}
   /* 번역: 글씨 15→12px·줄간격 16.5px → 2줄(33px) 안에. 남는 자리는 그림 타일(--k 0.5→0.78)로 넘긴다 */
-  .vc #vcard.open .vex .kor{margin-right:17px;font-size:12px;line-height:16.5px;max-height:34px}
+  .vc #vcard.open .vex .kor{margin-top:0;margin-right:17px;font-size:12px;line-height:16.5px;max-height:34px}
   /* 한자 그림 타일: 아래 훈음 글자가 세로로 잘리지 않게(높이 26px×--k, 브라우저 반올림 +1px) */
   .vc #vcard.open .vpk{padding:0 1px}
   .vc #vcard.open .vpk span{height:calc(26px * var(--k) + 1px);line-height:calc(26px * var(--k));letter-spacing:-.04em}
