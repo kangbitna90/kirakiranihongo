@@ -1579,6 +1579,8 @@ const jaSoften = (segs, ch) => {
 function vrtGap(el, keep) {
   // 겹치면 먼저 두 후리가나를 각자 한자 끝에 맞을 때까지 좌우로 밀고(앞 것은 왼쪽, 뒤 것은 오른쪽), 그래도 겹치는 만큼만 뒤 한자를 띄운다
   const rs = [...el.querySelectorAll('.rb')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('.rtx'); if (t) t.style.removeProperty('--dx'); });
+  // 가운데 자리는 % 나 transform 없이 px 로 직접 넣는다(아이폰 사파리에서도 같은 자리에 오게)
+  rs.forEach(r => { const t = r.querySelector('.rtx'); if (t) t.style.setProperty('--rl', ((r.offsetWidth - t.offsetWidth) / 2).toFixed(1) + 'px'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
   for (let i = 1; i < rs.length; i++) {
     const a = rs[i - 1].querySelector('.rtx'), b = rs[i].querySelector('.rtx'); if (!a || !b) continue;
@@ -1633,7 +1635,7 @@ function vcLayout(card) {
       // 줄 상자가 아니라 글자 자체(후리가나 위 끝 ~ 번역 마지막 줄 아래 끝)가 상자 가운데 오게: 글자 범위로 재서 옮긴다
       ex.style.setProperty('--exy', '14px');
       const rg = document.createRange(); let t = Infinity, b = -Infinity;
-      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
+      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button') || getComputedStyle(n.parentElement).visibility === 'hidden') continue; /* ⚙ 에서 끈 번역·후리가나는 빼고 보이는 글자만 가운데에 */ rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
       const br = bx.getBoundingClientRect();
       if (t < b) ex.style.setProperty('--exy', Math.max(4, Math.round(14 + (br.top + br.bottom) / 2 - (t + b) / 2)) + 'px');
     }
