@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/style.css?v=20261219af">
+<link rel="stylesheet" href="/style.css?v=20261219ag">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "姓 (성)", "description": "姓은 의미부 「女(여자)」와 의미부 겸 소리부 「生(생)」이 합쳐진 형성문자입니다. 어머니(女)에게서 태어난(生) 핏줄을 나타내어 '성씨'를 뜻합니다.", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "일본 상용한자 2,136자", "url": "https://kirakiranihongo.com/"}, "url": "https://kirakiranihongo.com/k/%E5%A7%93/"}</script>
 </head>
 <body class="static">
@@ -110,13 +110,13 @@ if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListe
 addEventListener('load', function(){ balJa(); });
 balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
-// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 45% 이상·마지막 줄이 25% 이상일 때만
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
 // 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
 function fitCl(root){
   var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
   var ss=(root||document).querySelectorAll('.exp .sen');
   for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
-    if(n<2) continue;
+    if(n<2||n>12) continue;
     sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
     if(!wide) continue;
     var W=sen.clientWidth-1; if(W<200) continue;
@@ -124,10 +124,13 @@ function fitCl(root){
     for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
     sen.classList.remove('meas');
     if(tot<=W||big) continue;
-    var best=null, nat=Math.ceil(tot/W);
-    for(var m=1;m<(1<<(n-1));m++){ var cur=w[0], lines=1, minw=1e9, ok=true;
+    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
+    var best=null, nat=Math.ceil(tot/W), strong=0;
+    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
+    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
+      var cur=w[0], lines=1, minw=1e9, ok=true;
       for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
-      if(!ok||lines>nat+1||minw<W*.45||cur<W*.25) continue;
+      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
       if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
     }
     if(!best) continue;
