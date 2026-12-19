@@ -1209,6 +1209,24 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.noex #vcard.open .vsec{visibility:hidden}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
 
+/* ===== 2026-12-20 사용자 시안(카드 뒷면): 큰 단어·주홍 뜻·구분선 없음·베이지 예문 상자·큰 그림 타일 2칸·왼쪽 정렬 풀이. .vc 배치(vcLayout 변수)는 그대로 쓰고 자리·모양만 덮어쓴다. 몰라요/알아요 색은 그대로 ===== */
+.vc.vr #vcard.open .vfront{top:calc(var(--oy,0px) - var(--y0,0px));height:calc(186px - var(--hz,0px));border-bottom:0}
+.vc.vr #vcard.open .vread{top:30px;height:24px;line-height:24px;font-size:17px;color:#A29085}
+.vc.vr #vcard.open .vword{top:56px;height:calc(96px - var(--hz,0px));line-height:calc(96px - var(--hz,0px));font-size:calc(84px - var(--hz,0px) * .7);font-weight:600;color:#17120E;letter-spacing:-.02em}
+.vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px));height:32px;line-height:32px;font-size:23px;font-weight:800;color:#ED4D0C}
+.vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px));background:#E4DDCB;border:0}
+.vc.vr #vcard.open .vex .ja{margin:16px 16px 0;color:#2E2A24}
+.vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px;color:#8F8070}
+.vc.vr #vcard.open .vpics{left:16px;right:16px;top:calc(var(--oy) + 342px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
+.vc.vr #vcard.open .vpks{justify-content:flex-start;gap:10px;height:calc(176px * var(--k))}
+.vc.vr #vcard.open .vpk{flex:1 1 0;width:auto;max-width:calc(50% - 5px);height:calc(176px * var(--k));padding:calc(10px * var(--k)) 6px 0;border:1.5px solid #E6E2D8;border-radius:16px;background:#fff}
+.vc.vr #vcard.open .vpk.on{background:#fff}
+.vc.vr #vcard.open .vpk img{width:100%;height:calc(118px * var(--k));border-radius:0;object-fit:contain}
+.vc.vr #vcard.open .vpk span{height:calc(40px * var(--k));line-height:calc(40px * var(--k));font-size:calc(12px * var(--k));color:#55504A}
+.vc.vr #vcard.open .vpk b{font-size:calc(18px * var(--k));color:#17120E;margin-right:2px}
+.vc.vr #vcard.open .vps{left:2px;right:2px;top:calc(176px * var(--k) + 12px);text-align:left;font-size:14px;line-height:22px;height:44px;color:#3A3631;text-wrap:balance}
+.vc.vr #vcard.open .vps b{color:#17120E}
+
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){
   /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→138, 그림 칸 328→278(카드 위 기준)로 올려 설명(.vps)까지 카드 안에 들어오게 */

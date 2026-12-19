@@ -657,7 +657,7 @@ const VDUP = 2;
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
 // 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
-const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'c'; } catch (e) { return 'c'; } })();
+const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'r'; } catch (e) { return 'r'; } })(); // 2026-12-20 사용자 시안 뒷면(.vc.vr)이 기본, 바로 전 모양은 ?card=c
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
 
@@ -1713,6 +1713,15 @@ function vcLayout(card) {
     const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
     // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
     if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
+  const vrFit = () => { if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄인다
+  if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
+    st('--hz', '0px'); st('--bz', '0px'); const NR = 588; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    let e = NR - H; const y = Math.min(26, e); st('--y0', y + 'px'); e -= y;
+    const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
+    const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
+    const bz = Math.min(16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
+    if (e > 0) st('--k', Math.max(.3, (176 - e) / 176).toFixed(3));
+    vrFit(); hun(); return; }
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
@@ -1874,7 +1883,7 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
