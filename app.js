@@ -1582,18 +1582,36 @@ function vrtGap(el, keep) {
   // 가운데 자리는 % 나 transform 없이 px 로 직접 넣는다(아이폰 사파리에서도 같은 자리에 오게)
   rs.forEach(r => { const t = r.querySelector('.rtx'); if (t) t.style.setProperty('--rl', ((r.offsetWidth - t.offsetWidth) / 2).toFixed(1) + 'px'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
+  // 예문 글자 영역(안쪽 여백을 뺀 .ja 상자)의 왼쪽·오른쪽 끝: 후리가나는 이 안을 벗어나지 않는다
+  const cs = getComputedStyle(el), er = el.getBoundingClientRect();
+  const limL = er.left + (parseFloat(cs.paddingLeft) || 0), limR = er.right - (parseFloat(cs.paddingRight) || 0);
+  const rt = rs.map(r => r.querySelector('.rtx'));
+  // 모든 후리가나를 상자 안으로 당긴다(--dx): 한자보다 넓은 후리가나(줄 맨 앞 せんせい·わ 등)는 가운데 정렬만으로 상자 왼쪽 밖으로 나가고,
+  // 이웃을 왼쪽·오른쪽으로 밀 때도 상자 끝을 넘을 수 있어서 실제 자리를 재어 안쪽으로 맞춘다(넘친 만큼 0.1px 단위로 올려 딱 맞춤)
+  const clamp = () => {
+    for (const t of rt) {
+      if (!t) continue;
+      const r = t.getBoundingClientRect(); if (!r.width) continue;
+      const span = limR - limL;
+      if (r.width > span + .05) { t.style.setProperty('--dx', (dx(t) + (limL + limR) / 2 - (r.left + r.right) / 2).toFixed(1) + 'px'); continue; }
+      if (r.left < limL - .05) t.style.setProperty('--dx', (dx(t) + Math.ceil((limL - r.left) * 10) / 10).toFixed(1) + 'px');
+      else if (r.right > limR + .05) t.style.setProperty('--dx', (dx(t) - Math.ceil((r.right - limR) * 10) / 10).toFixed(1) + 'px');
+    }
+  };
+  clamp();
   for (let i = 1; i < rs.length; i++) {
-    const a = rs[i - 1].querySelector('.rtx'), b = rs[i].querySelector('.rtx'); if (!a || !b) continue;
+    const a = rt[i - 1], b = rt[i]; if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
     let ov = ra.right + 1 - rb2.left; if (ov <= .1) continue;
     const ba = rs[i - 1].getBoundingClientRect(), bb = rs[i].getBoundingClientRect();
-    const p = i > 1 && rs[i - 2].querySelector('.rtx'), rp = p && p.getBoundingClientRect();
-    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) - 5))); // 줄 앞으로 5px 넘게 삐져나가지 않게
+    const p = i > 1 && rt[i - 2], rp = p && p.getBoundingClientRect();
+    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - limL)); // 예문 상자 안쪽 왼쪽 끝까지만 왼쪽으로 밀 수 있다
     const mA = Math.min(roomA, ov / 2), mB = Math.min(Math.max(0, bb.left - rb2.left), ov - mA), mA2 = Math.min(roomA, ov - mB);
     a.style.setProperty('--dx', (dx(a) - mA2).toFixed(1) + 'px'); b.style.setProperty('--dx', (dx(b) + mB).toFixed(1) + 'px'); ov -= mA2 + mB;
     if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
   }
+  clamp();
 }
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
