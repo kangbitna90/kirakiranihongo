@@ -26,6 +26,25 @@ function flowHTML(text, last = 'b', atomicAll = true) {
     : `<span class="st">${escKo(tail[0])}${arr} <${last}>${escKo(tail[1])}</${last}></span>`);
   return out.join(' ');
 }
+// 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다: 한 줄에 다 안 들어가면 구절이 통째로 다음 줄로 내려간다.
+// 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
+function clauseHTML(text) {
+  const s = String(text);
+  if (/\s→/.test(s)) return flowHTML(s, 'span', false);
+  const cl = []; let buf = '', q = false, d = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; buf += c;
+    if (c === "'") q = !q; else if (c === '‘' || c === '“') q = true; else if (c === '’' || c === '”') q = false;
+    else if (c === '(' || c === '（') d++; else if (c === ')' || c === '）') d = Math.max(0, d - 1);
+    else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push(buf); buf = ''; i++; }
+  }
+  if (buf) cl.push(buf);
+  // 너무 짧은 구절('즉,' 같은 말, 낱말 나열)은 혼자 한 줄에 남지 않게 옆 구절과 합친다
+  for (let i = 0; i < cl.length - 1;) { if (cl[i].length < 10) cl.splice(i, 2, cl[i] + ' ' + cl[i + 1]); else i++; }
+  if (cl.length > 1 && cl[cl.length - 1].length < 8) cl.splice(cl.length - 2, 2, cl[cl.length - 2] + ' ' + cl[cl.length - 1]);
+  const nb = t => t.split(/('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)/).map((x, k) => k % 2 ? `<span class="nb">${escKo(x)}</span>` : escKo(x)).join('');
+  return cl.length === 1 ? nb(cl[0]) : cl.map(x => `<span class="cl">${nb(x)}</span>`).join(' ');
+}
 const cell = i => `<a href="#/k/${K[i][0]}" title="${esc(K[i][6][0] || '')}"><span class="ch" lang="ja">${K[i][0]}</span><small>${i + 1} ${esc(K[i][5][0] || '')}</small></a>`;
 const grid = ids => `<div class="grid">${ids.map(cell).join('')}</div>`;
 
@@ -225,7 +244,7 @@ function explain(e, r) {
   ['tb', 'tb2'].forEach(id => Object.assign(document.getElementById(id), { textContent: e.type + '문자', hidden: false }));
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
-    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${flowHTML(s, 'span', false)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
+    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${clauseHTML(s)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
     ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
 }
 

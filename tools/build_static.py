@@ -150,6 +150,32 @@ def flow(text, last='b'):
         out.append(f'<span class="st">{escKo(tail[0])}{arr} <{last}>{escKo(tail[1])}</{last}></span>')
     return ' '.join(out)
 
+# 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다. app.js 의 clauseHTML 과 같은 규칙.
+NBQ = re.compile("('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)")
+def clause_html(text):
+    s = str(text or '')
+    if re.search(r'\s→', s):
+        return flow(s)
+    cl, buf, q, d, i = [], '', False, 0, 0
+    while i < len(s):
+        c = s[i]; buf += c
+        if c == "'": q = not q
+        elif c in '‘“': q = True
+        elif c in '’”': q = False
+        elif c in '(（': d += 1
+        elif c in ')）': d = max(0, d - 1)
+        elif c == ',' and not q and not d and s[i + 1:i + 2] == ' ' and not (buf[-2:-1] in tuple("'’”」』") and s[i + 2:i + 3] in tuple("'‘“「『")):
+            cl.append(buf); buf = ''; i += 1
+        i += 1
+    if buf: cl.append(buf)
+    i = 0
+    while i < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다
+        if len(cl[i]) < 10: cl[i:i + 2] = [cl[i] + ' ' + cl[i + 1]]
+        else: i += 1
+    if len(cl) > 1 and len(cl[-1]) < 8: cl[-2:] = [cl[-2] + ' ' + cl[-1]]
+    nb = lambda t: ''.join(f'<span class="nb">{escKo(x)}</span>' if k % 2 else escKo(x) for k, x in enumerate(NBQ.split(t)))
+    return nb(cl[0]) if len(cl) == 1 else ' '.join(f'<span class="cl">{nb(x)}</span>' for x in cl)
+
 def jo(r, t):
     n = r[8][t-3] if r[8] else None
     return r[t][:n] if n is not None else r[t]
@@ -679,7 +705,7 @@ def kanji_page(ch):
             ety.append(f'<li><b lang="ja">{esc(p["c"])}</b> <span class="role">{esc(p.get("role",""))}</span>{nm}</li>')
         ety.append('</ul>')
     ety.append('<div class="etytxt">')
-    ety.append('<p class="exp">' + ' '.join(f'<span class="sen">{flow(s)}</span>' for s in re.split(r'(?<=[.!?])\s+', str(exp).strip())) + '</p>')  # 한 문장씩 줄을 바꾼다
+    ety.append('<p class="exp">' + ' '.join(f'<span class="sen">{clause_html(s)}</span>' for s in re.split(r'(?<=[.!?])\s+', str(exp).strip())) + '</p>')  # 한 문장씩 줄을 바꾼다
     if chain:
         ety.append(f'<p class="chain">{flow(chain)}</p>')
     if note:
