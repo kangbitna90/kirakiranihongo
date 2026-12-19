@@ -1646,12 +1646,12 @@ function vfit() {
 // 2026-12-19 v3: 빛나님 레퍼런스 3기종 비율 그리드(.vc). CSS 토큰(기종별 px)에 카드 높이 비율 --s 를 곱해 모든 크기·간격을 같은 비율로 키우거나 줄인다.
 // 카드 높이는 기기마다 다르다(아이폰 안전지대·브라우저 창·가로 회전) → 고정 px 대신 H/레퍼런스높이 비율로 맞춘다.
 function vcLayout(card, final) {
-  const H = card.clientHeight, W = innerWidth;
+  const W = innerWidth;
   const tier = W <= 359 ? 0 : (W < 600 ? 1 : 2);
-  const REFH = tier === 0 ? 387.7 : tier === 1 ? 592.2 : 749; // 레퍼런스 카드 높이(320×568 · 390×844 · 768×1024)
-  let s = Math.max(.55, Math.min(1.45, H / REFH));
-  const setS = v => { s = v; card.style.setProperty('--s', v.toFixed(4)); };
-  setS(s);
+  // 2026-12-19 빛나님 지시: --s 는 1 로 고정한다. 카드 높이 ÷ 레퍼런스 높이로 글씨·박스를 키우던 동적 배율을 쓰지 않고
+  // 레퍼런스 3기종(320→286·387.7 / 390→341.4·592.2 / 768→557.5·749)의 좌표를 그대로 1:1 로 쓴다.
+  const s = 1;
+  card.style.setProperty('--s', '1');
   // 2026-12-19 빛나님 지시: 연상 그림 타일이 없는 단어도 따로 키우거나 가운데로 옮기지 않는다(.vnp 제거) — 모든 카드가 같은 토큰×--s 규칙 하나를 쓴다
   const narrow = tier === 0;
   const fsz = e => parseFloat(getComputedStyle(e).fontSize) || 0;

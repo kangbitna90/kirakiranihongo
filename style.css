@@ -1231,7 +1231,7 @@ body.vmode .vapp.vc{padding-left:calc(10.4vw - 16.3px);padding-right:calc(10.4vw
 .vc #vcard.open .vpk img{flex:0 0 auto;width:calc(var(--tile-img)*var(--s));height:calc(var(--tile-img)*var(--s));max-width:100%;max-height:none;border-radius:calc(var(--tile-r)*var(--s)*.55);object-fit:contain}
 .vc #vcard.open .vpk span{display:flex;align-items:center;justify-content:center;gap:calc(var(--tile-bgap)*var(--s));flex:0 0 auto;max-width:100%;height:calc(var(--tile-lh)*var(--s));line-height:1;font-size:calc(var(--tile-fs)*var(--s));letter-spacing:0;word-spacing:0;white-space:nowrap;overflow:hidden}/* 캡션 안 한자(b)↔훈음 간격도 토큰 tile-bgap 으로 모든 타일이 같게(공백 문자 대신 flex gap) */
 .vc #vcard.open .vpk b{font-size:calc(var(--tile-bf)*var(--s));letter-spacing:0}
-.vc #vcard.open .vpd{display:block}
+.vc #vcard.open .vpd{display:block;margin:0}/* 2026-12-19: 일반 카드 규칙 .vpd{margin-bottom:.3rem} 이 .vc 에서도 남아 .vpics 상자가 .vps 아래로 4.8px 더 나가던 것 제거(타일→연상 설명 간격은 .vps margin-top 토큰 하나로만) */
 .vc #vcard.open .vps{position:static;left:auto;right:auto;top:auto;margin:calc(var(--ps-gap)*var(--s)) auto 0;max-width:calc(var(--ps-mw)*var(--s));font-size:calc(var(--ps-fs)*var(--s));line-height:calc(var(--ps-lh)*var(--s));height:auto;max-height:none;text-align:center;overflow:visible;text-wrap:balance}
 /* 2026-12-19 사용자: 새 카드(.vc)에서 ⚙ 보기 끄기가 안 먹었음(.vc 규칙이 ID 라 더 셈). 끈 것은 자리를 그대로 두고 보이지만 않게(다른 기준선이 안 움직이게) */
 .vc.nomean #vcard.open .vfront .vmean,.vc.nomean #vcard.open .vex .kor{visibility:hidden}
