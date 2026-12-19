@@ -1579,6 +1579,8 @@ const jaSoften = (segs, ch) => {
 function vrtGap(el, keep) {
   // 겹치면 먼저 두 후리가나를 각자 한자 끝에 맞을 때까지 좌우로 밀고(앞 것은 왼쪽, 뒤 것은 오른쪽), 그래도 겹치는 만큼만 뒤 한자를 띄운다
   const rs = [...el.querySelectorAll('.rb')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('.rtx'); if (t) t.style.removeProperty('--dx'); });
+  // 가운데 자리는 % 나 transform 없이 px 로 직접 넣는다(아이폰 사파리에서도 같은 자리에 오게)
+  rs.forEach(r => { const t = r.querySelector('.rtx'); if (t) t.style.setProperty('--rl', ((r.offsetWidth - t.offsetWidth) / 2).toFixed(1) + 'px'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
   for (let i = 1; i < rs.length; i++) {
     const a = rs[i - 1].querySelector('.rtx'), b = rs[i].querySelector('.rtx'); if (!a || !b) continue;
