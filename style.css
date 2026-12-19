@@ -1178,7 +1178,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc #vcard.open .vbk{position:static;display:block;padding:0;border:0}
 .vc #vcard.open .vsec{position:absolute;left:16px;right:16px;top:calc(var(--oy) + 228px - var(--y0) - var(--g1));height:148px;box-sizing:border-box;margin:0;padding:0;border-radius:16px;display:block}
 .vc #vcard.open .vex{position:absolute;inset:0;height:auto;padding:0}
-.vc #vcard.open .vex .ja{position:static;margin:var(--exy,14px) 17px 0;padding:0;font-size:18.5px;line-height:30px;height:auto;max-height:60px;text-align:left;overflow:visible} /* 레퍼런스: 예문이 한 줄이면 번역이 바로 밑으로(カンニング) */
+.vc #vcard.open .vex .ja{position:static;margin:21px 17px 0;padding:0;font-size:18.5px;line-height:30px;height:auto;max-height:60px;text-align:left;overflow:visible} /* 2026-12-19 사용자: 예문 상자 위쪽 간격은 모든 카드 고정(위 16px 에 후리가나 시작, 志 기준). 번역 줄 수·한글 뜻 끄기와 상관없이 첫 줄이 늘 같은 자리 */
 .vc #vcard.open .vex .ja .rb{display:inline-block;position:relative;text-indent:0} /* 2026-12-19: 아이폰 사파리는 <rt> 에 position:absolute 를 제대로 안 먹여 후리가나가 왼쪽으로 밀렸다 → .vc 예문은 ruby 대신 보통 span(.rb/.rtx)으로 바꿔 그린다(vfit). 읽기는 한자 위 가운데에 떠 있게(폭 차지 안 함) */
 .vc #vcard.open .vex .ja .rtx{display:block;position:absolute;left:calc(var(--rl,0px) + var(--dx,0px));transform:none;top:-5px;font-size:9px;line-height:1;white-space:nowrap;letter-spacing:0;color:var(--sub,#6b7280);font-weight:400;pointer-events:none}
 .nofuri .vex .rtx{visibility:hidden}
@@ -1201,3 +1201,34 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.nofuri #vcard.open .vread,.vc.nofuri #vcard.open .vex .ja .rtx{visibility:hidden}
 .vc.noex #vcard.open .vsec{visibility:hidden}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
+
+/* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
+@media (max-width:359px){
+  /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→138, 그림 칸 328→278(카드 위 기준)로 올려 설명(.vps)까지 카드 안에 들어오게 */
+  .vc #vcard.open .vfront{top:var(--oy,0px);height:128px}
+  .vc #vcard.open .vread{top:16px;height:24px;line-height:24px}
+  .vc #vcard.open .vword{top:42px;height:58px;line-height:58px}
+  .vc #vcard.open .vfront .vmean{top:102px;height:24px;line-height:24px}
+  .vc #vcard.open .vsec{top:calc(var(--oy,0px) + 134px);height:138px}
+  .vc #vcard.open .vpics{top:calc(var(--oy,0px) + 278px)}
+  /* 번역: 🔊 버튼 자리(오른쪽 52px)를 비울 필요가 없어 폭을 넓히고 줄간격을 20px 로 → 2줄(40px) 안에 */
+  .vc #vcard.open .vex .kor{margin-right:17px;line-height:20px;max-height:40px}
+  /* 한자 그림 타일: 아래 훈음 글자가 세로로 잘리지 않게(칸 높이 46.5px 안에 꼭 맞춤) */
+  .vc #vcard.open .vpk{padding:0 1px}
+  .vc #vcard.open .vpk span{height:calc(26px * var(--k));line-height:calc(26px * var(--k));letter-spacing:-.04em}
+  /* 연상 설명: 높이 52px(줄간격 17px → 3줄까지)로 늘려 카드 밖으로 넘던 7,969장을 안으로 */
+  .vc #vcard.open .vps{top:calc(93px * var(--k) + 5px);height:auto;max-height:52px;line-height:17px}
+  /* 앞면 배지 '새 단어'+'급수 추정'이 320px 에서도 …로 잘리지 않게 간격을 좁힘 */
+  .vtop{gap:.25rem}
+  .vtop .vsum{font-size:.72rem}
+  .vtop .vst{font-size:.68rem;padding:0 .35rem}
+  /* 대문: 320×568 에서 맨 아래 '공부법 보기'가 화면 밖으로 잘리지 않게 여백을 압축 */
+  .vcv2 .cvin{padding-top:2px}
+  .vcv2 .cveye{margin-top:8px}
+  .vcv2 .cvh{margin-top:5px}
+  .vcv2 .cvsub{margin-top:4px}
+  .vcv2 .cvstage{margin-top:2px;padding:8px 0 2px}
+  .vcv2 .cvpills{margin-top:8px}
+  .vcv2 .cvcta{padding-top:6px}
+  .vcv2 .cvhow{min-height:32px}
+}

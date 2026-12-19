@@ -1582,18 +1582,36 @@ function vrtGap(el, keep) {
   // 가운데 자리는 % 나 transform 없이 px 로 직접 넣는다(아이폰 사파리에서도 같은 자리에 오게)
   rs.forEach(r => { const t = r.querySelector('.rtx'); if (t) t.style.setProperty('--rl', ((r.offsetWidth - t.offsetWidth) / 2).toFixed(1) + 'px'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
+  // 예문 글자 영역(안쪽 여백을 뺀 .ja 상자)의 왼쪽·오른쪽 끝: 후리가나는 이 안을 벗어나지 않는다
+  const cs = getComputedStyle(el), er = el.getBoundingClientRect();
+  const limL = er.left + (parseFloat(cs.paddingLeft) || 0), limR = er.right - (parseFloat(cs.paddingRight) || 0);
+  const rt = rs.map(r => r.querySelector('.rtx'));
+  // 모든 후리가나를 상자 안으로 당긴다(--dx): 한자보다 넓은 후리가나(줄 맨 앞 せんせい·わ 등)는 가운데 정렬만으로 상자 왼쪽 밖으로 나가고,
+  // 이웃을 왼쪽·오른쪽으로 밀 때도 상자 끝을 넘을 수 있어서 실제 자리를 재어 안쪽으로 맞춘다(넘친 만큼 0.1px 단위로 올려 딱 맞춤)
+  const clamp = () => {
+    for (const t of rt) {
+      if (!t) continue;
+      const r = t.getBoundingClientRect(); if (!r.width) continue;
+      const span = limR - limL;
+      if (r.width > span + .05) { t.style.setProperty('--dx', (dx(t) + (limL + limR) / 2 - (r.left + r.right) / 2).toFixed(1) + 'px'); continue; }
+      if (r.left < limL - .05) t.style.setProperty('--dx', (dx(t) + Math.ceil((limL - r.left) * 10) / 10).toFixed(1) + 'px');
+      else if (r.right > limR + .05) t.style.setProperty('--dx', (dx(t) - Math.ceil((r.right - limR) * 10) / 10).toFixed(1) + 'px');
+    }
+  };
+  clamp();
   for (let i = 1; i < rs.length; i++) {
-    const a = rs[i - 1].querySelector('.rtx'), b = rs[i].querySelector('.rtx'); if (!a || !b) continue;
+    const a = rt[i - 1], b = rt[i]; if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
     let ov = ra.right + 1 - rb2.left; if (ov <= .1) continue;
     const ba = rs[i - 1].getBoundingClientRect(), bb = rs[i].getBoundingClientRect();
-    const p = i > 1 && rs[i - 2].querySelector('.rtx'), rp = p && p.getBoundingClientRect();
-    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) - 5))); // 줄 앞으로 5px 넘게 삐져나가지 않게
+    const p = i > 1 && rt[i - 2], rp = p && p.getBoundingClientRect();
+    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - limL)); // 예문 상자 안쪽 왼쪽 끝까지만 왼쪽으로 밀 수 있다
     const mA = Math.min(roomA, ov / 2), mB = Math.min(Math.max(0, bb.left - rb2.left), ov - mA), mA2 = Math.min(roomA, ov - mB);
     a.style.setProperty('--dx', (dx(a) - mA2).toFixed(1) + 'px'); b.style.setProperty('--dx', (dx(b) + mB).toFixed(1) + 'px'); ov -= mA2 + mB;
     if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
   }
+  clamp();
 }
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
@@ -1623,24 +1641,26 @@ function vfit() {
 // 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
 function vcLayout(card) {
   const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
+  const narrow = innerWidth <= 359; // 2026-12-19: 320×568 등 아주 좁은 화면 전용 보정(360px 이상은 손대지 않는다)
   const st = (k, v) => card.style.setProperty(k, v);
   st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
+  // 좁은 화면: 긴 읽기가 오른쪽 위 🔊 버튼 밑으로 겹치지 않게 왼쪽으로 살짝 옮기고, 그래도 겹치면 글씨를 조금 줄인다(ドライクリーニング 등 20장)
+  const vr0 = card.querySelector('.vread'); if (vr0) { vr0.style.fontSize = ''; vr0.style.paddingRight = ''; const sb = document.getElementById('vsnd');
+    if (narrow && sb) { const rg = document.createRange(); rg.selectNodeContents(vr0);
+      let r = rg.getBoundingClientRect(); const lim = sb.getBoundingClientRect().left - 2, cr = card.getBoundingClientRect();
+      let sh = r.right - lim;
+      if (sh > 0) { const max = Math.max(0, r.left - (cr.left + 6)); sh = Math.min(sh, max); if (sh > 0) { vr0.style.paddingRight = Math.ceil(sh * 2) + 'px'; r = rg.getBoundingClientRect(); } // 글자 가운데 정렬을 유지한 채 오른쪽 여백으로 왼쪽으로 민다(상자 폭은 그대로)
+        let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
   const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
   const hun = () => {
-    // 2026-12-19 사용자: 짧은 예문(お世話になりました 한 줄+번역 한 줄)이 상자 위에 붙어 보임 → 예문·번역 묶음을 상자 위아래 가운데에
-    const ex = card.querySelector('.vex'), ja = ex && ex.querySelector('.ja'), ko = ex && ex.querySelector('.kor'), bx = card.querySelector('.vsec');
-    if (ja && bx) {
-      // 줄 상자가 아니라 글자 자체(후리가나 위 끝 ~ 번역 마지막 줄 아래 끝)가 상자 가운데 오게: 글자 범위로 재서 옮긴다
-      ex.style.setProperty('--exy', '14px');
-      const rg = document.createRange(); let t = Infinity, b = -Infinity;
-      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button') || getComputedStyle(n.parentElement).visibility === 'hidden') continue; /* ⚙ 에서 끈 번역·후리가나는 빼고 보이는 글자만 가운데에 */ rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
-      const br = bx.getBoundingClientRect();
-      if (t < b) ex.style.setProperty('--exy', Math.max(4, Math.round(14 + (br.top + br.bottom) / 2 - (t + b) / 2)) + 'px');
-    }
-    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
-    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
+    // 첫 줄 후리가나/일본어가 늘 상자 위 같은 자리(위 16px, 志 기준)에서 시작하도록 CSS 상단 여백 21px 고정
+    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } }); // 좁은 화면은 타일 글씨가 5.5px(11px×--k 0.5)이라 4px 까지 더 줄일 수 있게
+    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
+    if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
