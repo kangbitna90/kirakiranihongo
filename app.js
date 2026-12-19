@@ -1649,7 +1649,7 @@ function vcLayout(card, final) {
   let s = Math.max(.55, Math.min(1.45, H / REFH));
   const setS = v => { s = v; card.style.setProperty('--s', v.toFixed(4)); };
   setS(s);
-  card.classList.toggle('vnp', !card.querySelector('.vpics')); // 연상 그림 타일이 아예 없는 단어
+  // 2026-12-19 빛나님 지시: 연상 그림 타일이 없는 단어도 따로 키우거나 가운데로 옮기지 않는다(.vnp 제거) — 모든 카드가 같은 토큰×--s 규칙 하나를 쓴다
   const narrow = tier === 0;
   const fsz = e => parseFloat(getComputedStyle(e).fontSize) || 0;
   const wd = card.querySelector('.vword'), mn = card.querySelector('.vfront .vmean'), vr = card.querySelector('.vread');

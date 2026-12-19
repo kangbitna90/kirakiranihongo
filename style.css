@@ -1232,13 +1232,8 @@ body.vmode .vapp.vc{padding-left:calc(10.4vw - 16.3px);padding-right:calc(10.4vw
 .vc.nofuri #vcard.open .vread,.vc.nofuri #vcard.open .vex .ja .rtx{visibility:hidden}
 .vc.noex #vcard.open .vsec{visibility:hidden}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
-
-/* 연상 그림 타일이 없는 단어(가나만 있는 ドライクリーニング·こじれる 등): 그림·설명 자리가 비어 카드 아래가 텅 비지 않게,
-   예문 상자를 남는 영역 가운데에 두고 예문 글씨를 한 단계 키워 한 덩어리로 균형을 맞춘다(JS vcLayout 이 카드에 .vnp 를 붙인다) */
-.vc #vcard.open.vnp .vsec{flex:0 0 auto;margin-top:auto;margin-bottom:auto}
-.vc #vcard.open.vnp .vex .ja{font-size:calc(var(--ja-fs)*var(--s)*1.3);line-height:calc(var(--ja-lh)*var(--s)*1.16);margin-top:calc(var(--bx-pt)*var(--s)*1.9)}
-.vc #vcard.open.vnp .vex .ja .rtx{font-size:calc(var(--jaf)*var(--s)*1.25)}
-.vc #vcard.open.vnp .vex .kor{font-size:calc(var(--ko-fs)*var(--s)*1.15);line-height:calc(var(--ko-lh)*var(--s)*1.08);margin-bottom:calc(var(--bx-pb)*var(--s)*1.9)}
+/* 2026-12-19 빛나님 지시: 연상 그림 타일이 없는 단어(こじれる·ドライクリーニング 등)도 다른 카드와 같은 규칙 하나만 쓴다.
+   그림 없는 카드만 예문 상자를 가운데로 옮기거나 예문·번역 글씨를 키우던 .vnp 규칙은 지웠다(예문 상자 위치·높이·글씨 크기·줄간격 모두 葛 등과 같은 토큰×--s) */
 
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){
