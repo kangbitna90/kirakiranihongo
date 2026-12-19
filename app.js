@@ -1614,6 +1614,8 @@ function vrtGap(el, keep) {
   clamp();
 }
 function vfit() {
+  // .vc 카드: 토큰×--s 비율을 먼저 정해야(카드 높이에 맞춘 크기) 예문 글씨 맞춤도 그 크기에서 잰다
+  { const c0 = document.getElementById('vcard'); if (c0 && c0.classList.contains('open') && c0.closest('.vc')) vcLayout(c0, false); }
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
@@ -1627,6 +1629,9 @@ function vfit() {
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
+    // 2026-12-19 빛나님 지시: .vc 카드는 예문 글씨를 카드마다 줄이지 않는다 — 9,002장 전부 같은 토큰 크기(calc(var(--ja-fs)*var(--s))).
+    // 2줄(고정 칸)에 물리적으로 안 들어가는 긴 예문은 줄이지 말고 그대로 두어 넘침으로 보고한다
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) { vrtGap(el); continue; }
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
@@ -1638,39 +1643,42 @@ function vfit() {
   if (document.querySelector('#vcard.open .kex')) kexAlign();
 }
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
-// 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
-function vcLayout(card) {
-  const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
-  const narrow = innerWidth <= 359; // 2026-12-19: 320×568 등 아주 좁은 화면 전용 보정(360px 이상은 손대지 않는다)
-  const st = (k, v) => card.style.setProperty(k, v);
-  st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
-  // 좁은 화면: 긴 읽기가 오른쪽 위 🔊 버튼 밑으로 겹치지 않게 왼쪽으로 살짝 옮기고, 그래도 겹치면 글씨를 조금 줄인다(ドライクリーニング 등 20장)
-  const vr0 = card.querySelector('.vread'); if (vr0) { vr0.style.fontSize = ''; vr0.style.paddingRight = ''; const sb = document.getElementById('vsnd');
-    if (narrow && sb) { const rg = document.createRange(); rg.selectNodeContents(vr0);
-      let r = rg.getBoundingClientRect(); const lim = sb.getBoundingClientRect().left - 2, cr = card.getBoundingClientRect();
-      let sh = r.right - lim;
-      if (sh > 0) { const max = Math.max(0, r.left - (cr.left + 6)); sh = Math.min(sh, max); if (sh > 0) { vr0.style.paddingRight = Math.ceil(sh * 2) + 'px'; r = rg.getBoundingClientRect(); } // 글자 가운데 정렬을 유지한 채 오른쪽 여백으로 왼쪽으로 민다(상자 폭은 그대로)
-        let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
-  // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
-  const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
-  const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
-  const hun = () => {
-    // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
-    // 첫 줄 후리가나/일본어가 늘 상자 위 같은 자리(위 16px, 志 기준)에서 시작하도록 CSS 상단 여백 21px 고정
-    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } }); // 좁은 화면은 타일 글씨가 5.5px(11px×--k 0.5)이라 4px 까지 더 줄일 수 있게
-    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
-    // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
-    if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
-  if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
-  let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
-  const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
-  take('--g2', 40); take('--g1', 30); take('--y0', 30); take('--g3', 14); // 한자 칸 위 간격 → 예문 상자 위 간격 → 머리를 아이콘 옆으로
-  if (d > 0) st('--k', Math.max(.5, (93 - d) / 93).toFixed(3)); // 그래도 모자라면 한자 칸만 줄인다
-  hun();
+// 2026-12-19 v3: 빛나님 레퍼런스 3기종 비율 그리드(.vc). CSS 토큰(기종별 px)에 카드 높이 비율 --s 를 곱해 모든 크기·간격을 같은 비율로 키우거나 줄인다.
+// 카드 높이는 기기마다 다르다(아이폰 안전지대·브라우저 창·가로 회전) → 고정 px 대신 H/레퍼런스높이 비율로 맞춘다.
+function vcLayout(card, final) {
+  const W = innerWidth;
+  const tier = W <= 359 ? 0 : (W < 600 ? 1 : 2);
+  // 2026-12-19 빛나님 지시: --s 는 1 로 고정한다. 카드 높이 ÷ 레퍼런스 높이로 글씨·박스를 키우던 동적 배율을 쓰지 않고
+  // 레퍼런스 3기종(320→286·387.7 / 390→341.4·592.2 / 768→557.5·749)의 좌표를 그대로 1:1 로 쓴다.
+  const s = 1;
+  card.style.setProperty('--s', '1');
+  // 2026-12-19 빛나님 지시: 연상 그림 타일이 없는 단어도 따로 키우거나 가운데로 옮기지 않는다(.vnp 제거) — 모든 카드가 같은 토큰×--s 규칙 하나를 쓴다
+  const narrow = tier === 0;
+  const fsz = e => parseFloat(getComputedStyle(e).fontSize) || 0;
+  const wd = card.querySelector('.vword'), mn = card.querySelector('.vfront .vmean'), vr = card.querySelector('.vread');
+  const spans = [...card.querySelectorAll('#vcard .vpk span')];
+  const fitText = () => {
+    // 1) 단어: 기종 기본 크기(토큰×--s)에서 시작해, 카드 폭보다 넓은 단어(ドライクリーニング 등)만 들어갈 만큼 줄인다.
+    //    줄인 단어는 글자 아래쪽이 아니라 읽기와 뜻 사이 영역의 한가운데에 오도록 내린다(큰 글씨와 같은 중심선)
+    if (wd) { wd.style.fontSize = ''; wd.style.marginTop = ''; const f0 = fsz(wd); let f = f0; while (wd.scrollWidth > wd.clientWidth + .5 && f > 14) { f -= 1; wd.style.fontSize = f + 'px'; } if (f < f0) wd.style.marginTop = (0.47 * (f0 - f)).toFixed(1) + 'px'; }
+    // 2) 한글 뜻: 한 줄. 넘치는 긴 뜻(外堀·おまちどおさま)만 줄이고, 줄인 만큼 살짝 내려 큰 글씨와 같은 기준선에 둔다
+    if (mn) { mn.style.fontSize = ''; mn.style.marginTop = ''; const f0 = fsz(mn); let f = f0; while (mn.scrollWidth > mn.clientWidth + .5 && f > 11) { f -= .5; mn.style.fontSize = f + 'px'; } if (f < f0) mn.style.marginTop = (0.1625 * (f0 - f)).toFixed(1) + 'px'; }
+    // 3) 읽기(후리가나): 긴 읽기(清涼飲料水 せいりょういんりょうすい 등)는 폭에 맞게 줄이고, 오른쪽 위 🔊 버튼에 닿으면 왼쪽으로 민다
+    if (vr) { vr.style.fontSize = ''; vr.style.paddingRight = ''; vr.style.marginTop = ''; const sb = document.getElementById('vsnd');
+      let f0 = fsz(vr), f = f0; while (vr.scrollWidth > vr.clientWidth + .5 && f > 10) { f -= .5; vr.style.fontSize = f + 'px'; }
+      if (f < f0) vr.style.marginTop = (0.225 * (f0 - f)).toFixed(1) + 'px';
+      if (sb) { try { const rg = document.createRange(); rg.selectNodeContents(vr); const r = rg.getBoundingClientRect(), lim = sb.getBoundingClientRect().left - 2; if (r.right > lim) { const cr = card.getBoundingClientRect(); const sh = Math.min(Math.ceil(r.right - lim), Math.max(0, r.left - (cr.left + 6))); if (sh > 0) vr.style.paddingRight = sh * 2 + 'px'; } } catch (e) {} }
+    }
+    // 4) 연상 그림 타일 훈음: 칸보다 긴 훈음(供 이바지할 공 등)만 글씨를 줄인다(칸 폭 자체는 CSS 가 정한다)
+    spans.forEach(sp => { sp.style.fontSize = ''; let f = fsz(sp); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } });
+  };
+  fitText();
+  // 2026-12-19 빛나님 지시: 카드마다 --s 를 줄이거나 연상 설명·예문 글씨를 더 줄이는 마지막 보정(5·6번)을 없었다.
+  // 모든 카드가 같은 --s·같은 토큰 좌표를 쓰고, 카드 안에 물리적으로 안 들어가는 카드는 그대로 넘침으로 보고한다.
 }
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
-  if (card && card.closest('.vc')) { if (card.classList.contains('open')) vcLayout(card); return; }
+  if (card && card.closest('.vc')) { if (card.classList.contains('open')) vcLayout(card, true); return; }
   if (card && card.closest('.vd')) { // 새 디자인: 크기는 전부 CSS 로 고정. 여기서는 넘칠 때만 글씨를 줄인다(뜻 한 줄, 풀이)
     if (!card.classList.contains('open')) return;
     const mn = card.querySelector('.vfront .vmean'); if (mn) { mn.style.fontSize = ''; let f = parseFloat(getComputedStyle(mn).fontSize); while (mn.scrollWidth > mn.clientWidth && f > 11) { f -= .5; mn.style.fontSize = f + 'px'; } }
@@ -1757,12 +1765,13 @@ function vbal(sel) {
     if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
   let fs = parseFloat(cs.fontSize);
-  if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
+  const vcCard = !!el.closest('.vc'); // 2026-12-19 빛나님 지시: .vc 카드는 예문 글씨를 카드마다 줄이지 않는다(줄 나누기만 한다)
+  if (!vcCard && !single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
   sp[best].before(br);
   // 어림셈이 빗나가 세 줄이 되면(후리가나·괄호는 글씨 크기에 딱 비례하지 않음) 두 줄이 될 때까지 0.5px씩 줄인다
   const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
-  while (lines() > 2 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  if (!vcCard) while (lines() > 2 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; }
 }
 addEventListener('resize', () => vfit());
 

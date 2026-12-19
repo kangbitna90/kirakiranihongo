@@ -1164,60 +1164,86 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vda #vcard.open .vbig,.vda #vcard.open .vpt{display:none}
 @media (max-height:700px){.vd #vcard.open .vex .ja{line-height:1.95}.vdb #vcard.open .vpk{width:2.25rem;height:2.25rem}.vdb #vcard.open .vpk b{font-size:1.15rem}}
 
-/* ===== 2026-12-19 사용자 레퍼런스 그림 그대로(.vc, 주소에 ?card=c) =====
-   좌표는 레퍼런스(381×801, 안전지대 없음)를 재서 카드 위 끝 기준 px 로 옮겼다. 393×852 실기기에서 위 59px·아래 34px 를 빼면 레퍼런스와 같은 높이(758px)가 남는다.
-   모든 요소는 카드 위 끝에서 고정 px 위치(absolute). 글씨 크기도 고정 px(단어 56px, 글자 수로 줄이지 않음).
-   카드가 600px 보다 크면(아이패드) 내용 덩어리를 가운데로(--oy), 작으면(작은 폰) 사이 간격부터 줄인다(--y0·--g1·--g2·--k, JS vcLayout) */
-.vc #vcard.open{padding:0;--oy:0px;--y0:0px;--g1:0px;--g2:0px;--g3:0px;--k:1}
-.vc #vcard.open>.vtop{position:absolute;top:14px;right:14px;left:14px;margin:0;z-index:2}/* 2026-12-19: 뒷면에서 단어 구역(.vfront)이 🔊·⚙ 위를 덮어 눌리지 않던 것 고침 */
-.vc #vcard.open .vfront{position:absolute;left:16px;right:16px;width:auto;top:calc(var(--oy) - var(--y0));height:191px;padding:0;border-bottom:1px solid var(--line);box-sizing:border-box;display:block}
+/* 단어 회독 (.vc) 좌우 여백: 레퍼런스 카드 폭(320→286 · 390→341.4 · 768→557.5)에 맞춘다 */
+body.vmode .vapp.vc{padding-left:calc(10.4vw - 16.3px);padding-right:calc(10.4vw - 16.3px)}
+@media (min-width:600px){body.vmode .vapp.vc{padding-left:1.25px;padding-right:1.25px}}
+/* ===== 2026-12-19 v3: 빛나님 레퍼런스 3기종(768×1024 · 390×844 · 320×568) 그대로(.vc, 주소에 ?card=c) =====
+   레퍼런스 3장에서 잰 좌표·비율을 기종별 토큰(--fh·--wd-fs …)으로 두고, 카드 높이에 맞춘 비율 --s 를 JS(vcLayout)가 정해
+   모든 크기·간격을 calc(토큰 * var(--s)) 로 함께 키우거나 줄인다. 기종: 작은 폰 ≤359px / 폰 360~599px / 아이패드 ≥600px.
+   기본값은 폰(390×844 레퍼런스: 카드 341.4×592.2). 위에서 아래로 머리(읽기·단어·뜻 + 1px 선) → 베이지 예문 상자 → 연상 그림 타일 → 연상 설명이
+   빈칸 없이 차례로 붙고, 남는 높이는 카드 맨 아래에만 둔다(space-evenly 로 벌리지 않는다). */
+.vc #vcard.open{
+  --s:1;padding:0;display:flex;flex-direction:column;position:relative;height:auto;
+  --ix:16px;--rad:17px;--top-t:13.6px;--top-r:15px;
+  --fh:209px;--rd-fs:17px;--rd-top:42.2px;--wd-fs:95px;--wd-top:74.1px;--mn-fs:23.5px;--mn-top:168.6px;
+  --bx-gap:12.5px;--bx-r:16px;--bx-pt:24.5px;--bx-px:16px;--bx-pb:13px;--jaf:9.5px;--jaf-top:-2.8px;--ja-fs:19.5px;--ja-lh:40px;--ko-mt:-7.4px;--ko-fs:15.4px;--ko-lh:22px;--ko-mw:320px;
+  --pic-gap:25px;--tile-gap:9px;--tile-w:71.4px;--tile-h:91.1px;--tile-r:12px;--tile-b:2px;--tile-img:50px;--tile-fs:11px;--tile-bf:15px;--tile-lh:25px;--tile-pt:5px;--tile-gapy:3.5px;--tile-pb:3.6px;--tile-bgap:2.8px;
+  --ps-gap:16px;--ps-fs:13.3px;--ps-lh:20px;--ps-mw:300px;
+}
+@media (max-width:359px){ /* 320×568 레퍼런스: 카드 286×387.7 */
+  .vc #vcard.open{
+    --ix:13px;--rad:15px;--top-t:5px;--top-r:11px;
+    --fh:142px;--rd-fs:15px;--rd-top:16px;--wd-fs:60px;--wd-top:52.4px;--mn-fs:21.5px;--mn-top:109.4px;
+    --bx-gap:7.8px;--bx-r:13px;--bx-pt:17.9px;--bx-px:15px;--bx-pb:5.7px;--jaf:9px;--jaf-top:-5px;--ja-fs:16px;--ja-lh:30px;--ko-mt:-5.4px;--ko-fs:13.6px;--ko-lh:17px;--ko-mw:260px;
+    --pic-gap:10px;--tile-gap:6px;--tile-w:54.3px;--tile-h:66.3px;--tile-r:10px;--tile-b:2px;--tile-img:34px;--tile-fs:8.5px;--tile-bf:11.5px;--tile-lh:17px;--tile-pt:3px;--tile-gapy:3.4px;--tile-pb:4.9px;--tile-bgap:2px;
+    --ps-gap:9.4px;--ps-fs:12.2px;--ps-lh:16px;--ps-mw:175px;
+  }
+}
+@media (min-width:600px){ /* 768×1024 레퍼런스: 카드 557.5×749 */
+  .vc #vcard.open{
+    --ix:27px;--rad:22px;--top-t:13.9px;--top-r:19px;
+    --fh:233px;--rd-fs:21px;--rd-top:32.8px;--wd-fs:99px;--wd-top:87.7px;--mn-fs:31.5px;--mn-top:181.7px;
+    --bx-gap:18px;--bx-r:20px;--bx-pt:27.5px;--bx-px:27px;--bx-pb:17.6px;--jaf:11.5px;--jaf-top:-5px;--ja-fs:24px;--ja-lh:46px;--ko-mt:-4.2px;--ko-fs:19px;--ko-lh:27px;--ko-mw:330px;
+    --pic-gap:38px;--tile-gap:11px;--tile-w:88.5px;--tile-h:112.5px;--tile-r:15px;--tile-b:2px;--tile-img:64px;--tile-fs:13px;--tile-bf:18px;--tile-lh:28px;--tile-pt:7px;--tile-gapy:4px;--tile-pb:5.5px;--tile-bgap:3.5px;
+    --ps-gap:36px;--ps-fs:17.5px;--ps-lh:26px;--ps-mw:380px;
+  }
+}
+.vc #vcard.open>.vtop{position:absolute;top:calc(var(--top-t)*var(--s));right:calc(var(--top-r)*var(--s));left:calc(var(--top-r)*var(--s));margin:0;z-index:2}/* 2026-12-19: 뒷면에서 단어 구역(.vfront)이 🔊·⚙ 위를 덮어 눌리지 않던 것 고침 */
+.vc #vcard.open>.vtop .vsnd{font-size:calc(14px*var(--s));padding:calc(2px*var(--s)) calc(6px*var(--s));line-height:1.35}
+.vc #vcard.open>.vtop .vgear{padding:calc(2px*var(--s)) calc(2px*var(--s)) calc(2px*var(--s)) calc(4px*var(--s))}
+.vc #vcard.open>.vtop .vgear svg{width:calc(21px*var(--s));height:calc(21px*var(--s))}
+.vc #vcard.open .vfront{position:absolute;left:calc(var(--ix)*var(--s));right:calc(var(--ix)*var(--s));top:0;width:auto;height:calc(var(--fh)*var(--s));padding:0;border-bottom:1px solid var(--line);box-sizing:border-box;display:block}
 .vc #vcard.open .vsayw{display:block;position:static}
-.vc #vcard.open .vread{position:absolute;left:0;right:0;top:40px;height:24px;font-size:16px;line-height:24px;text-align:center}
-.vc #vcard.open .vword{position:absolute;left:0;right:0;top:79px;height:64px;font-size:53px;line-height:64px;font-weight:700;text-align:center;white-space:nowrap;display:block}
-.vc #vcard.open .vfront .vmean{position:absolute;left:0;right:0;top:146px;height:28px;font-size:20px;line-height:28px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;margin:0}
-.vc #vcard.open .vbk{position:static;display:block;padding:0;border:0}
-.vc #vcard.open .vsec{position:absolute;left:16px;right:16px;top:calc(var(--oy) + 228px - var(--y0) - var(--g1));height:148px;box-sizing:border-box;margin:0;padding:0;border-radius:16px;display:block}
-.vc #vcard.open .vex{position:absolute;inset:0;height:auto;padding:0}
-.vc #vcard.open .vex .ja{position:static;margin:21px 17px 0;padding:0;font-size:18.5px;line-height:30px;height:auto;max-height:60px;text-align:left;overflow:visible} /* 2026-12-19 사용자: 예문 상자 위쪽 간격은 모든 카드 고정(위 16px 에 후리가나 시작, 志 기준). 번역 줄 수·한글 뜻 끄기와 상관없이 첫 줄이 늘 같은 자리 */
+.vc #vcard.open .vread{position:absolute;left:0;right:0;top:calc(var(--rd-top)*var(--s));height:auto;font-size:calc(var(--rd-fs)*var(--s));line-height:1.3;font-weight:400;text-align:center}
+.vc #vcard.open .vword{position:absolute;left:0;right:0;top:calc(var(--wd-top)*var(--s));height:auto;font-size:calc(var(--wd-fs)*var(--s));line-height:1.02;font-weight:700;text-align:center;white-space:nowrap;display:block}
+.vc #vcard.open .vfront .vmean{position:absolute;left:0;right:0;top:calc(var(--mn-top)*var(--s));height:auto;font-size:calc(var(--mn-fs)*var(--s));line-height:1.3;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;margin:0}
+.vc #vcard.open .vbk{position:static;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;border:0;margin-top:calc(var(--fh)*var(--s));min-height:0;overflow:visible}
+/* 2026-12-19 빛나님 지시: 베이지 예문 상자 높이를 "일본어 2줄 + 번역 2줄" 고정값으로 못 박는다(9,002장 전부 같은 좌표).
+   안쪽 예문 칸도 2줄(ja-lh×2), 번역 칸도 2줄(ko-lh×2) 고정이라 1줄 예문·1줄 번역이어도 상자 크기와 아래 그림 타일 시작 위치가 변하지 않는다.
+   (bx-pt + ja-lh×2 + ko-mt + ko-lh×2 + bx-pb) = 레퍼런스 葛 카드의 예문 상자 높이 그대로 */
+.vc #vcard.open .vsec{position:static;flex:0 0 auto;display:block;box-sizing:border-box;margin:calc(var(--bx-gap)*var(--s)) calc(var(--ix)*var(--s)) 0;padding:0;border-radius:calc(var(--bx-r)*var(--s));background:#FDF2DC;min-height:0;height:calc((var(--bx-pt) + var(--ja-lh)*2 + var(--ko-mt) + var(--ko-lh)*2 + var(--bx-pb))*var(--s));overflow:hidden}
+.vc #vcard.open .vex{position:static;inset:auto;height:auto;padding:0}
+.vc #vcard.open .vex .ja{position:static;margin:calc(var(--bx-pt)*var(--s)) calc(var(--bx-px)*var(--s)) 0;padding:0;font-size:calc(var(--ja-fs)*var(--s));line-height:calc(var(--ja-lh)*var(--s));height:calc(var(--ja-lh)*var(--s)*2);max-height:none;text-align:left;overflow:visible}/* overflow:visible — 첫 줄 후리가나(.rtx)가 줄칸 위로 3px 떠서 그린다(상자 .vsec overflow:hidden 이 상자 밖으로는 안 나가게 자름) */
 .vc #vcard.open .vex .ja .rb{display:inline-block;position:relative;text-indent:0} /* 2026-12-19: 아이폰 사파리는 <rt> 에 position:absolute 를 제대로 안 먹여 후리가나가 왼쪽으로 밀렸다 → .vc 예문은 ruby 대신 보통 span(.rb/.rtx)으로 바꿔 그린다(vfit). 읽기는 한자 위 가운데에 떠 있게(폭 차지 안 함) */
-.vc #vcard.open .vex .ja .rtx{display:block;position:absolute;left:calc(var(--rl,0px) + var(--dx,0px));transform:none;top:-5px;font-size:9px;line-height:1;white-space:nowrap;letter-spacing:0;color:var(--sub,#6b7280);font-weight:400;pointer-events:none}
+.vc #vcard.open .vex .ja .rtx{display:block;position:absolute;left:calc(var(--rl,0px) + var(--dx,0px));transform:none;top:calc(var(--jaf-top)*var(--s));font-size:calc(var(--jaf)*var(--s));line-height:1;white-space:nowrap;letter-spacing:0;color:var(--sub,#6b7280);font-weight:400;pointer-events:none}
 .nofuri .vex .rtx{visibility:hidden}
-.vc #vcard.open .vex .kor{position:static;margin:6px 52px 0 17px;padding:0;font-size:15px;line-height:24px;height:auto;max-height:48px;overflow:hidden;display:block;-webkit-line-clamp:unset}
-.vc #vcard.open .vex .ja .vjspk{position:absolute;top:auto;bottom:22px;right:17px;margin:0;font-size:10px;line-height:1;padding:3px 4px;background:var(--card)}
-.vc #vcard.open .vpics{position:absolute;left:8px;right:8px;top:calc(var(--oy) + 428px - var(--y0) - var(--g1) - var(--g2));height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;display:block}
-.vc #vcard.open .vpks{display:flex;justify-content:center;gap:9px;height:calc(93px * var(--k))}
-.vc #vcard.open .vpk{flex:0 0 auto;width:calc(73px * var(--k));height:calc(93px * var(--k));box-sizing:border-box;padding:calc(5px * var(--k)) calc(5px * var(--k)) 0;border:2px solid var(--accent);border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:0;max-width:none}
-.vc #vcard.open .vpk.on{background:var(--soft)}
-.vc #vcard.open .vpk img{width:calc(59px * var(--k));height:calc(59px * var(--k));max-width:none;max-height:none;border-radius:8px;object-fit:contain}
-.vc #vcard.open .vpk span{display:block;max-width:100%;height:calc(25px * var(--k));line-height:calc(25px * var(--k));font-size:calc(11px * var(--k));white-space:nowrap;overflow:hidden}
-.vc #vcard.open .vpk b{font-size:calc(15px * var(--k))}
-.vc #vcard.open .vpd{display:block}
-.vc #vcard.open .vps{position:absolute;left:8px;right:8px;top:calc(93px * var(--k) + 22px - var(--g3,0px));margin:0;font-size:13px;line-height:20px;height:40px;text-align:center;overflow:hidden;max-height:none;text-wrap:balance}
+.vc #vcard.open .vex .kor{position:static;margin:calc(var(--ko-mt)*var(--s)) calc(var(--bx-px)*var(--s)) 0;padding:0;font-size:calc(var(--ko-fs)*var(--s));line-height:calc(var(--ko-lh)*var(--s));max-width:calc(var(--ko-mw)*var(--s));height:calc(var(--ko-lh)*var(--s)*2);max-height:none;overflow:visible;display:block;-webkit-line-clamp:unset}
 /* 2026-12-19 사용자: 예문 상자는 눌러서 듣기로 충분 → .vc 에서는 🔊 버튼을 숨긴다(버튼은 소리 정보용으로 남아 있고, 상자 어디를 눌러도 문장 소리) */
 .vc #vcard.open .vex .vjspk{display:none}
 .vc #vcard.open .vex .ja{cursor:pointer}
+.vc #vcard.open .vpics{position:static;left:auto;right:auto;top:auto;flex:0 0 auto;display:block;margin:calc(var(--pic-gap)*var(--s)) calc(8px*var(--s)) 0;padding:0;background:none;border:0;border-radius:0;height:auto}
+.vc #vcard.open .vpks{display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--tile-gap)*var(--s));height:auto}
+/* 2026-12-19 빛나님 지시: 모든 한자 타일이 같은 안쪽 배치 — 그림은 위 여백(tile-pt)에서 시작, 캡션은 아래 여백(tile-pb)에 붙고,
+   그림 상자와 캡션 사이 간격(tile-gapy)도 토큰 하나로 고정(justify-content:space-between + gap). 캡션 칸 높이도 tile-lh 로 고정.
+   tile-gapy + tile-pb = tile-h − 테두리 2×tile-b − tile-img − tile-lh − tile-pt (세 기종 모두 같게 맞춘 값) */
+.vc #vcard.open .vpk{flex:0 1 auto;width:calc(var(--tile-w)*var(--s));height:calc(var(--tile-h)*var(--s));min-width:0;box-sizing:border-box;padding:calc(var(--tile-pt)*var(--s)) 2px calc(var(--tile-pb)*var(--s));border:calc(var(--tile-b)*var(--s)) solid var(--accent);border-radius:calc(var(--tile-r)*var(--s));background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--tile-gapy)*var(--s));max-width:none;overflow:hidden}
+.vc #vcard.open .vpk.on{background:var(--card)}
+.vc #vcard.open .vpk img{flex:0 0 auto;width:calc(var(--tile-img)*var(--s));height:calc(var(--tile-img)*var(--s));max-width:100%;max-height:none;border-radius:calc(var(--tile-r)*var(--s)*.55);object-fit:contain}
+.vc #vcard.open .vpk span{display:flex;align-items:center;justify-content:center;gap:calc(var(--tile-bgap)*var(--s));flex:0 0 auto;max-width:100%;height:calc(var(--tile-lh)*var(--s));line-height:1;font-size:calc(var(--tile-fs)*var(--s));letter-spacing:0;word-spacing:0;white-space:nowrap;overflow:hidden}/* 캡션 안 한자(b)↔훈음 간격도 토큰 tile-bgap 으로 모든 타일이 같게(공백 문자 대신 flex gap) */
+.vc #vcard.open .vpk b{font-size:calc(var(--tile-bf)*var(--s));letter-spacing:0}
+.vc #vcard.open .vpd{display:block;margin:0}/* 2026-12-19: 일반 카드 규칙 .vpd{margin-bottom:.3rem} 이 .vc 에서도 남아 .vpics 상자가 .vps 아래로 4.8px 더 나가던 것 제거(타일→연상 설명 간격은 .vps margin-top 토큰 하나로만) */
+.vc #vcard.open .vps{position:static;left:auto;right:auto;top:auto;margin:calc(var(--ps-gap)*var(--s)) auto 0;max-width:calc(var(--ps-mw)*var(--s));font-size:calc(var(--ps-fs)*var(--s));line-height:calc(var(--ps-lh)*var(--s));height:auto;max-height:none;text-align:center;overflow:visible;text-wrap:balance}
 /* 2026-12-19 사용자: 새 카드(.vc)에서 ⚙ 보기 끄기가 안 먹었음(.vc 규칙이 ID 라 더 셈). 끈 것은 자리를 그대로 두고 보이지만 않게(다른 기준선이 안 움직이게) */
 .vc.nomean #vcard.open .vfront .vmean,.vc.nomean #vcard.open .vex .kor{visibility:hidden}
 .vc.nofuri #vcard.open .vread,.vc.nofuri #vcard.open .vex .ja .rtx{visibility:hidden}
 .vc.noex #vcard.open .vsec{visibility:hidden}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
+/* 2026-12-19 빛나님 지시: 연상 그림 타일이 없는 단어(こじれる·ドライクリーニング 등)도 다른 카드와 같은 규칙 하나만 쓴다.
+   그림 없는 카드만 예문 상자를 가운데로 옮기거나 예문·번역 글씨를 키우던 .vnp 규칙은 지웠다(예문 상자 위치·높이·글씨 크기·줄간격 모두 葛 등과 같은 토큰×--s) */
 
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){
-  /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→138, 그림 칸 328→278(카드 위 기준)로 올려 설명(.vps)까지 카드 안에 들어오게 */
-  .vc #vcard.open .vfront{top:var(--oy,0px);height:128px}
-  .vc #vcard.open .vread{top:16px;height:24px;line-height:24px}
-  .vc #vcard.open .vword{top:42px;height:58px;line-height:58px}
-  .vc #vcard.open .vfront .vmean{top:102px;height:24px;line-height:24px}
-  .vc #vcard.open .vsec{top:calc(var(--oy,0px) + 134px);height:138px}
-  .vc #vcard.open .vpics{top:calc(var(--oy,0px) + 278px)}
-  /* 번역: 🔊 버튼 자리(오른쪽 52px)를 비울 필요가 없어 폭을 넓히고 줄간격을 20px 로 → 2줄(40px) 안에 */
-  .vc #vcard.open .vex .kor{margin-right:17px;line-height:20px;max-height:40px}
-  /* 한자 그림 타일: 아래 훈음 글자가 세로로 잘리지 않게(칸 높이 46.5px 안에 꼭 맞춤) */
-  .vc #vcard.open .vpk{padding:0 1px}
-  .vc #vcard.open .vpk span{height:calc(26px * var(--k));line-height:calc(26px * var(--k));letter-spacing:-.04em}
-  /* 연상 설명: 높이 52px(줄간격 17px → 3줄까지)로 늘려 카드 밖으로 넘던 7,969장을 안으로 */
-  .vc #vcard.open .vps{top:calc(93px * var(--k) + 5px);height:auto;max-height:52px;line-height:17px}
+  /* 카드 뒷면(.vc) 320×568 토큰은 위 @media (max-width:359px) .vc #vcard.open 토큰 블록에 있다 */
   /* 앞면 배지 '새 단어'+'급수 추정'이 320px 에서도 …로 잘리지 않게 간격을 좁힘 */
   .vtop{gap:.25rem}
   .vtop .vsum{font-size:.72rem}
