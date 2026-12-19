@@ -150,6 +150,36 @@ def flow(text, last='b'):
         out.append(f'<span class="st">{escKo(tail[0])}{arr} <{last}>{escKo(tail[1])}</{last}></span>')
     return ' '.join(out)
 
+# 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다. app.js 의 clauseHTML 과 같은 규칙.
+NBQ = re.compile("('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)")
+WKEND = re.compile('(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$')
+WKAUX = '있없오왔가갔주준줄버놓둔두낸내'
+def clause_html(text):
+    s = str(text or '')
+    if re.search(r'\s→', s):
+        return flow(s)
+    cl, buf, q, d, i, wk = [], '', False, 0, 0, False  # cl: [구절, 앞 경계가 약한가]
+    while i < len(s):
+        c = s[i]; buf += c
+        if c == "'": q = not q
+        elif c in '‘“': q = True
+        elif c in '’”': q = False
+        elif c in '(（「『': d += 1
+        elif c in ')）」』': d = max(0, d - 1)
+        elif c == ',' and not q and not d and s[i + 1:i + 2] == ' ' and not (buf[-2:-1] in tuple("'’”」』") and s[i + 2:i + 3] in tuple("'‘“「『")):
+            cl.append([buf, wk]); buf = ''; wk = False; i += 1
+        elif c == ' ' and not q and not d and WKEND.search(buf[:-1]) and s[i + 1:i + 2] and s[i + 1] not in WKAUX:
+            cl.append([buf[:-1], wk]); buf = ''; wk = True
+        i += 1
+    if buf: cl.append([buf, wk])
+    i = 0
+    while i < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다
+        if len(cl[i][0]) < 10: cl[i:i + 2] = [[cl[i][0] + ' ' + cl[i + 1][0], cl[i][1]]]
+        else: i += 1
+    if len(cl) > 1 and len(cl[-1][0]) < 8: cl[-2:] = [[cl[-2][0] + ' ' + cl[-1][0], cl[-2][1]]]
+    nb = lambda t: ''.join(f'<span class="nb">{escKo(x)}</span>' if k % 2 else escKo(x) for k, x in enumerate(NBQ.split(t)))
+    return nb(cl[0][0]) if len(cl) == 1 else ' '.join(f'<span class="cl{" wk" if x[1] else ""}">{nb(x[0])}</span>' for x in cl)
+
 def jo(r, t):
     n = r[8][t-3] if r[8] else None
     return r[t][:n] if n is not None else r[t]
@@ -305,6 +335,37 @@ if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListe
 addEventListener('load', function(){ balJa(); });
 balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
+// 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
+function fitCl(root){
+  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
+  var ss=(root||document).querySelectorAll('.exp .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
+    if(n<2||n>12) continue;
+    sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
+    if(!wide) continue;
+    var W=sen.clientWidth-1; if(W<200) continue;
+    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    sen.classList.remove('meas');
+    if(tot<=W||big) continue;
+    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
+    var best=null, nat=Math.ceil(tot/W), strong=0;
+    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
+    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
+      var cur=w[0], lines=1, minw=1e9, ok=true;
+      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
+      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
+      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    }
+    if(!best) continue;
+    sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
+  }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCl(); });
+addEventListener('load', function(){ fitCl(); });
+var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
+fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 </script>
 '''
 
@@ -679,7 +740,7 @@ def kanji_page(ch):
             ety.append(f'<li><b lang="ja">{esc(p["c"])}</b> <span class="role">{esc(p.get("role",""))}</span>{nm}</li>')
         ety.append('</ul>')
     ety.append('<div class="etytxt">')
-    ety.append('<p class="exp">' + ' '.join(f'<span class="sen">{flow(s)}</span>' for s in re.split(r'(?<=[.!?])\s+', str(exp).strip())) + '</p>')  # 한 문장씩 줄을 바꾼다
+    ety.append('<p class="exp">' + ' '.join(f'<span class="sen">{clause_html(s)}</span>' for s in re.split(r'(?<=[.!?])\s+', str(exp).strip())) + '</p>')  # 한 문장씩 줄을 바꾼다
     if chain:
         ety.append(f'<p class="chain">{flow(chain)}</p>')
     if note:

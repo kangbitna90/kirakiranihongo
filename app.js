@@ -26,6 +26,27 @@ function flowHTML(text, last = 'b', atomicAll = true) {
     : `<span class="st">${escKo(tail[0])}${arr} <${last}>${escKo(tail[1])}</${last}></span>`);
   return out.join(' ');
 }
+// 해설 문장을 뜻이 끊기는 곳에서 구절(.cl)로 묶는다: 쉼표 뒤(따옴표·괄호·낫표 밖), 그리고 쉼표가 없어도 이음 어미(…보아, …하며, …지만 등) 뒤(.wk, 보조 용언 앞은 제외). 실제로 줄을 바꿀지는 fitCl 이 너비를 재서 정한다.
+// 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
+function clauseHTML(text) {
+  const s = String(text);
+  if (/\s→/.test(s)) return flowHTML(s, 'span', false);
+  const WK = /(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$/, AUX = '있없오왔가갔주준줄버놓둔두낸내';
+  const cl = []; let buf = '', q = false, d = 0, wk = false; // cl: [구절, 앞 경계가 약한가]
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; buf += c;
+    if (c === "'") q = !q; else if (c === '‘' || c === '“') q = true; else if (c === '’' || c === '”') q = false;
+    else if ('(（「『'.includes(c)) d++; else if (')）」』'.includes(c)) d = Math.max(0, d - 1);
+    else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push([buf, wk]); buf = ''; wk = false; i++; }
+    else if (c === ' ' && !q && !d && WK.test(buf.slice(0, -1)) && s[i + 1] && !AUX.includes(s[i + 1])) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
+  }
+  if (buf) cl.push([buf, wk]);
+  // 너무 짧은 구절('즉,' 같은 말, 낱말 나열)은 혼자 한 줄에 남지 않게 옆 구절과 합친다
+  for (let i = 0; i < cl.length - 1;) { if (cl[i][0].length < 10) cl.splice(i, 2, [cl[i][0] + ' ' + cl[i + 1][0], cl[i][1]]); else i++; }
+  if (cl.length > 1 && cl[cl.length - 1][0].length < 8) cl.splice(cl.length - 2, 2, [cl[cl.length - 2][0] + ' ' + cl[cl.length - 1][0], cl[cl.length - 2][1]]);
+  const nb = t => t.split(/('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)/).map((x, k) => k % 2 ? `<span class="nb">${escKo(x)}</span>` : escKo(x)).join('');
+  return cl.length === 1 ? nb(cl[0][0]) : cl.map(x => `<span class="cl${x[1] ? ' wk' : ''}">${nb(x[0])}</span>`).join(' ');
+}
 const cell = i => `<a href="#/k/${K[i][0]}" title="${esc(K[i][6][0] || '')}"><span class="ch" lang="ja">${K[i][0]}</span><small>${i + 1} ${esc(K[i][5][0] || '')}</small></a>`;
 const grid = ids => `<div class="grid">${ids.map(cell).join('')}</div>`;
 
@@ -225,8 +246,9 @@ function explain(e, r) {
   ['tb', 'tb2'].forEach(id => Object.assign(document.getElementById(id), { textContent: e.type + '문자', hidden: false }));
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
-    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${flowHTML(s, 'span', false)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
+    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${clauseHTML(s)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
     ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
+  const ety = document.getElementById('ety'); fitCl(ety); document.fonts && document.fonts.ready.then(() => fitCl(ety));
 }
 
 // 일본어 읽어 주기: 미리 만든 자연음성 mp3(오디오 폴더)를 먼저 재생하고,
@@ -490,6 +512,36 @@ function balJa(root){
 if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ balJa(); });
 addEventListener('load', function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(function(){ balJa(); },150); });
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
+// 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
+function fitCl(root){
+  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
+  var ss=(root||document).querySelectorAll('.exp .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
+    if(n<2||n>12) continue;
+    sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
+    if(!wide) continue;
+    var W=sen.clientWidth-1; if(W<200) continue;
+    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    sen.classList.remove('meas');
+    if(tot<=W||big) continue;
+    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
+    var best=null, nat=Math.ceil(tot/W), strong=0;
+    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
+    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
+      var cur=w[0], lines=1, minw=1e9, ok=true;
+      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
+      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
+      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    }
+    if(!best) continue;
+    sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
+  }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCl(); });
+addEventListener('load', function(){ fitCl(); });
+var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
