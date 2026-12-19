@@ -1665,7 +1665,7 @@ function vcLayout(card) {
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
   take('--g2', 40); take('--g1', 30); take('--y0', 30); take('--g3', 14); // 한자 칸 위 간격 → 예문 상자 위 간격 → 머리를 아이콘 옆으로
-  if (narrow) { // 320×568: 예문 상자(121px)·번역(12px)을 줄여 남긴 자리만큼 그림 타일을 키운다(0.5→0.78, 폭이 모자라면 그만큼만)
+  if (narrow) { // 320×568: 예문 상자(116px)·예문(15px)·번역(12px)을 줄여 남긴 자리만큼 그림 타일을 키운다(0.5→0.78, 폭이 모자라면 그만큼만)
     let k = 0.78; const pks = card.querySelector('.vpks'), pvs = card.querySelector('.vpics');
     if (pks && pvs && pks.children.length) { const n = pks.children.length; k = Math.min(k, (pvs.clientWidth - 16 - 9 * (n - 1)) / (73 * n)); }
     st('--k', Math.max(.5, k).toFixed(3));
