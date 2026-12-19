@@ -1722,9 +1722,9 @@ function vcLayout(card) {
     if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; sq(wd);
     card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
     const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
-    const top0 = (rd ? base(rd) + 2 : 0) + 8; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
+    const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
     card.style.setProperty('--wt', r1(top0 + asc - base(wd)));
-    const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + 12 + ma - base(mn))); } };
+    const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + gp + 6 + ma - base(mn))); } };
   const vrFit = () => { if (/^s\d+$/.test(VRM)) return vrFix(+VRM.slice(1)); const rd = card.querySelector('.vread'); if (rd) { rd.style.fontSize = ''; let f = parseFloat(getComputedStyle(rd).fontSize); while (rd.scrollWidth > rd.clientWidth + .5 && f > 8) { f -= .5; rd.style.fontSize = f + 'px'; } } if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } 
     // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
     card.style.setProperty('--wt', '0px'); card.style.setProperty('--rt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
@@ -1739,11 +1739,11 @@ function vcLayout(card) {
           if (VRM === 'g') { const d = (kH - wH) / 2; card.style.setProperty('--rt', r1(d)); card.style.setProperty('--wt', r1(top0 + d - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + d + wH + 12 - c[0])); }
           else { card.style.setProperty('--wt', r1(top0 - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + (VRM === 'f' ? wH : kH) + 12 - c[0])); } }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
-    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
-    let e = NR - H; const y = Math.min(26, e); st('--y0', y + 'px'); e -= y;
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && innerHeight >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    const vs = !!card.closest('.vrs') && innerHeight >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
     const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
-    const bz = Math.min(16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
+    const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
     if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
     vrFit(); hun(); return; }
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
@@ -1912,7 +1912,7 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' + (/^s\d+$/.test(VRM) ? ' vrs' : '') : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
