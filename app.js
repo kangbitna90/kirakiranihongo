@@ -1641,16 +1641,26 @@ function vfit() {
 // 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
 function vcLayout(card) {
   const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
+  const narrow = innerWidth <= 359; // 2026-12-19: 320×568 등 아주 좁은 화면 전용 보정(360px 이상은 손대지 않는다)
   const st = (k, v) => card.style.setProperty(k, v);
   st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
+  // 좁은 화면: 긴 읽기가 오른쪽 위 🔊 버튼 밑으로 겹치지 않게 왼쪽으로 살짝 옮기고, 그래도 겹치면 글씨를 조금 줄인다(ドライクリーニング 등 20장)
+  const vr0 = card.querySelector('.vread'); if (vr0) { vr0.style.fontSize = ''; vr0.style.paddingRight = ''; const sb = document.getElementById('vsnd');
+    if (narrow && sb) { const rg = document.createRange(); rg.selectNodeContents(vr0);
+      let r = rg.getBoundingClientRect(); const lim = sb.getBoundingClientRect().left - 2, cr = card.getBoundingClientRect();
+      let sh = r.right - lim;
+      if (sh > 0) { const max = Math.max(0, r.left - (cr.left + 6)); sh = Math.min(sh, max); if (sh > 0) { vr0.style.paddingRight = Math.ceil(sh * 2) + 'px'; r = rg.getBoundingClientRect(); } // 글자 가운데 정렬을 유지한 채 오른쪽 여백으로 왼쪽으로 민다(상자 폭은 그대로)
+        let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
   const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
   const hun = () => {
     // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
     // 첫 줄 후리가나/일본어가 늘 상자 위 같은 자리(위 16px, 志 기준)에서 시작하도록 CSS 상단 여백 21px 고정
-    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
-    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } }); // 좁은 화면은 타일 글씨가 5.5px(11px×--k 0.5)이라 4px 까지 더 줄일 수 있게
+    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
+    if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
