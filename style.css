@@ -1043,9 +1043,12 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvgap{flex:5 0 0}
 .vcv2 .cvin::after{content:none}
 /* 2026-12-19 사용자: 대문 아래 가운데에 저작권 문구(2번 짧은 문구). 버튼 아래 남는 칸(7)을 이 문단이 대신 차지하고 글자는 그 칸 한가운데 → 버튼 위치는 그대로 */
-.vcv2 .cvcopy{flex:7 0 0;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:12px;letter-spacing:.04em;font-weight:500;color:#93A2B8;white-space:nowrap}
+.vcv2 .cvcopy{flex:7 0 0;margin:0;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:12px;letter-spacing:.04em;font-weight:500;color:#93A2B8;white-space:nowrap}
 .standalone .vcv2 .cvcopy{transform:translateY(11px)}/* 홈 화면 모드: 사용자가 고른 예시 그림 위치(공부법 보기 아래 26px)에 맞춤 */
-@media (max-height:760px){.vcv2 .cvcopy{visibility:hidden}}/* 작은 화면은 버튼 아래 남는 칸이 없어 글자가 겹치므로 숨김 */
+/* 사용자 "그래도 넣어야지": 작은 화면에서도 숨기지 않음. 문구 줄 14px는 늘 확보하고, 모자라는 높이는 '공부법 보기' 칸(·700 이하는 그림 칸 여백)에서 덜어 넘침이 늘지 않게 */
+.vcv2 .cvcopy{min-height:14px}
+@media (max-height:760px){.vcv2 .cvhow{min-height:30px;margin-top:2px}}
+@media (max-height:700px){.vcv2 .cvstage{padding:6px 0 2px}.vcv2 .cvpills{margin-top:14px}}
 .vcv2 .cvcta{margin-top:0}
 .vcv2 .cvpills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .vcv2 .cvpills li{justify-content:center;border:0;padding-left:5px;padding-right:6px;gap:5px;font-size:13px;box-shadow:0 7px 14px rgba(146,84,20,.12),0 2px 4px rgba(146,84,20,.07)}
