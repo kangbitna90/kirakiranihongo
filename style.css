@@ -1173,7 +1173,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc #vcard.open .vfront{position:absolute;left:16px;right:16px;width:auto;top:calc(var(--oy) - var(--y0));height:191px;padding:0;border-bottom:1px solid var(--line);box-sizing:border-box;display:block}
 .vc #vcard.open .vsayw{display:block;position:static}
 .vc #vcard.open .vread{position:absolute;left:0;right:0;top:40px;height:24px;font-size:16px;line-height:24px;text-align:center}
-.vc #vcard.open .vword{position:absolute;left:0;right:0;top:79px;height:64px;font-size:53px;line-height:64px;font-weight:700;text-align:center;white-space:nowrap;display:block}
+.vc #vcard.open .vword{position:absolute;left:0;right:0;top:75px;height:70px;font-size:60px;line-height:70px;font-weight:700;text-align:center;white-space:nowrap;display:block}
 .vc #vcard.open .vfront .vmean{position:absolute;left:0;right:0;top:146px;height:28px;font-size:20px;line-height:28px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;margin:0}
 .vc #vcard.open .vbk{position:static;display:block;padding:0;border:0}
 .vc #vcard.open .vsec{position:absolute;left:16px;right:16px;top:calc(var(--oy) + 228px - var(--y0) - var(--g1));height:148px;box-sizing:border-box;margin:0;padding:0;border-radius:16px;display:block}
@@ -1204,19 +1204,19 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){
-  /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→138, 그림 칸 328→278(카드 위 기준)로 올려 설명(.vps)까지 카드 안에 들어오게 */
+  /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→121(번역 15→12px), 그림 칸 428→261(카드 위 기준)로 올리고 남는 자리는 그림 타일을 키운다(--k 0.5→0.78) */
   .vc #vcard.open .vfront{top:var(--oy,0px);height:128px}
   .vc #vcard.open .vread{top:16px;height:24px;line-height:24px}
-  .vc #vcard.open .vword{top:42px;height:58px;line-height:58px}
+  .vc #vcard.open .vword{top:41px;height:60px;line-height:60px;font-size:56px}
   .vc #vcard.open .vfront .vmean{top:102px;height:24px;line-height:24px}
-  .vc #vcard.open .vsec{top:calc(var(--oy,0px) + 134px);height:138px}
-  .vc #vcard.open .vpics{top:calc(var(--oy,0px) + 278px)}
-  /* 번역: 🔊 버튼 자리(오른쪽 52px)를 비울 필요가 없어 폭을 넓히고 줄간격을 20px 로 → 2줄(40px) 안에 */
-  .vc #vcard.open .vex .kor{margin-right:17px;line-height:20px;max-height:40px}
-  /* 한자 그림 타일: 아래 훈음 글자가 세로로 잘리지 않게(칸 높이 46.5px 안에 꼭 맞춤) */
+  .vc #vcard.open .vsec{top:calc(var(--oy,0px) + 134px);height:121px}
+  .vc #vcard.open .vpics{top:calc(var(--oy,0px) + 261px)}
+  /* 번역: 글씨 15→12px·줄간격 16.5px → 2줄(33px) 안에. 남는 자리는 그림 타일(--k 0.5→0.78)로 넘긴다 */
+  .vc #vcard.open .vex .kor{margin-right:17px;font-size:12px;line-height:16.5px;max-height:34px}
+  /* 한자 그림 타일: 아래 훈음 글자가 세로로 잘리지 않게(높이 26px×--k, 브라우저 반올림 +1px) */
   .vc #vcard.open .vpk{padding:0 1px}
-  .vc #vcard.open .vpk span{height:calc(26px * var(--k));line-height:calc(26px * var(--k));letter-spacing:-.04em}
-  /* 연상 설명: 높이 52px(줄간격 17px → 3줄까지)로 늘려 카드 밖으로 넘던 7,969장을 안으로 */
+  .vc #vcard.open .vpk span{height:calc(26px * var(--k) + 1px);line-height:calc(26px * var(--k));letter-spacing:-.04em}
+  /* 연상 설명: 높이 52px(줄간격 17px → 3줄까지), 그림 타일 0.78배 위에서도 카드 안에 들어온다 */
   .vc #vcard.open .vps{top:calc(93px * var(--k) + 5px);height:auto;max-height:52px;line-height:17px}
   /* 앞면 배지 '새 단어'+'급수 추정'이 320px 에서도 …로 잘리지 않게 간격을 좁힘 */
   .vtop{gap:.25rem}
