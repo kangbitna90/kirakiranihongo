@@ -1651,8 +1651,8 @@ function vcLayout(card) {
       let sh = r.right - lim;
       if (sh > 0) { const max = Math.max(0, r.left - (cr.left + 6)); sh = Math.min(sh, max); if (sh > 0) { vr0.style.paddingRight = Math.ceil(sh * 2) + 'px'; r = rg.getBoundingClientRect(); } // 글자 가운데 정렬을 유지한 채 오른쪽 여백으로 왼쪽으로 민다(상자 폭은 그대로)
         let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
-  // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
-  const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
+  // 단어 글씨는 CSS 기본값(60px, 320×568은 56px) 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
+  const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = Math.round(parseFloat(getComputedStyle(wd).fontSize)) || 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
   const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
   const hun = () => {
     // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
@@ -1665,7 +1665,11 @@ function vcLayout(card) {
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
   take('--g2', 40); take('--g1', 30); take('--y0', 30); take('--g3', 14); // 한자 칸 위 간격 → 예문 상자 위 간격 → 머리를 아이콘 옆으로
-  if (d > 0) st('--k', Math.max(.5, (93 - d) / 93).toFixed(3)); // 그래도 모자라면 한자 칸만 줄인다
+  if (narrow) { // 320×568: 예문 상자(116px)·예문(15px)·번역(12px)을 줄여 남긴 자리만큼 그림 타일을 키운다(0.5→0.78, 폭이 모자라면 그만큼만)
+    let k = 0.78; const pks = card.querySelector('.vpks'), pvs = card.querySelector('.vpics');
+    if (pks && pvs && pks.children.length) { const n = pks.children.length; k = Math.min(k, (pvs.clientWidth - 16 - 9 * (n - 1)) / (73 * n)); }
+    st('--k', Math.max(.5, k).toFixed(3));
+  } else if (d > 0) st('--k', Math.max(.5, (93 - d) / 93).toFixed(3)); // 그래도 모자라면 한자 칸만 줄인다
   hun();
 }
 function vfitPics() {
