@@ -1727,7 +1727,8 @@ function vcLayout(card) {
     card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
     const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
     const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
-    card.style.setProperty('--wt', r1(top0 + asc - base(wd)));
+    const f = parseFloat(getComputedStyle(wd).fontSize); let dz = 0; if (f < F - .1) { cv.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const m2 = cv.measureText('世'); dz = ((asc - m.actualBoundingBoxDescent) - (m2.actualBoundingBoxAscent - m2.actualBoundingBoxDescent)) / 2; } // 2026-12-20 사용자 "간격 벌어지는 건 어쩔 수 없어?": 줄어든 긴 단어는 56px 줄의 세로 가운데에 놓아 남는 틈을 위아래로 나눈다
+    card.style.setProperty('--wt', r1(top0 + asc - base(wd) - dz));
     const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + gp + 6 + ma - base(mn))); } };
   const vrFit = () => { if (/^s\d+$/.test(VRM)) return vrFix(+VRM.slice(1)); const rd = card.querySelector('.vread'); if (rd) { rd.style.fontSize = ''; let f = parseFloat(getComputedStyle(rd).fontSize); while (rd.scrollWidth > rd.clientWidth + .5 && f > 8) { f -= .5; rd.style.fontSize = f + 'px'; } } if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } 
     // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
