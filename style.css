@@ -1221,10 +1221,10 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 /* ===== 2026-12-20 사용자 시안(카드 뒷면): 큰 단어·구분선 없음·예문 상자·큰 그림 타일 2칸·왼쪽 정렬 풀이. .vc 배치(vcLayout 변수)는 그대로 쓰고 자리·모양만 덮어쓴다. 색은 원래(.vc) 그대로(12-20 사용자 "뒷면 색깔 원래로"), 읽기는 단어에 붙임 ===== */
 .vc.vr #vcard.open .vfront{top:calc(var(--oy,0px) - var(--y0,0px));height:calc(186px - var(--hz,0px));border-bottom:0}
 .vc.vr #vcard.open .vread{top:38px;left:90px;right:90px;width:auto;box-sizing:border-box;height:24px;line-height:24px;font-size:17px;white-space:nowrap;overflow:visible;padding-right:0!important} /* 2026-12-20: 오른쪽 위 🔊·⚙(약 90px) 밑으로 긴 읽기가 들어가지 않게 양쪽 96px 를 비우고, 넘치면 글씨만 줄인다(vrFit) */
-.vc.vr #vcard.open .vword{top:calc(56px + var(--wt,0px));height:calc(96px - var(--hz,0px));line-height:1.1em;font-size:calc(84px - var(--hz,0px) * 1.1);font-weight:600;letter-spacing:-.02em}
-.vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px));height:32px;line-height:32px;font-size:23px;font-weight:800}
+.vc.vr #vcard.open .vword{top:calc(56px + var(--wt,0px));height:calc(96px - var(--hz,0px));line-height:1.1em;font-size:calc(var(--wf,72px) - var(--hz,0px) * 1.1);font-weight:600;letter-spacing:-.02em}
+.vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px) + var(--mt,0px));height:32px;line-height:32px;font-size:23px;font-weight:800}
 .vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px))}
-.vc.vr #vcard.open .vex .ja{margin:16px 16px 0}
+.vc.vr #vcard.open .vex .ja{margin:16px 16px 0;font-size:19px} /* 2026-12-20 사용자: 단어 72px(앞면과 같게), 예문 19px. 긴 예문만 두 줄에 맞게 vfit 이 줄인다 */
 .vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px}
 .vc.vr #vcard.open .vpics{left:16px;right:16px;top:calc(var(--oy) + 342px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr #vcard.open .vpks{justify-content:flex-start;gap:10px;height:calc(176px * var(--k))}

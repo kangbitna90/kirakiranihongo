@@ -1717,9 +1717,11 @@ function vcLayout(card) {
     // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
     card.style.setProperty('--wt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
       const ink = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(e.textContent); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; if (!rr) return null; const base = rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent; return [base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent]; };
-      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn); if (a && b) { let t = a[1] + 6 - b[0]; if (c) t = Math.min(t, c[0] - 6 - b[1]); card.style.setProperty('--wt', Math.round(t * 10) / 10 + 'px'); } } }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
+      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn); if (a && b) { let t = a[1] + 6 - b[0]; if (c) t = Math.min(t, c[0] - 6 - b[1]); card.style.setProperty('--wt', Math.round(t * 10) / 10 + 'px');
+        // 2026-12-20 사용자 "단어와 뜻 사이가 왜 이렇게 넓어": 뜻은 단어 글자 아랫선 12px 밑을 따라온다(단어가 작아져도 사이가 같게). 예문 상자 자리는 그대로
+        card.style.setProperty('--mt', '0px'); const b2 = ink(wd), c2 = mn && ink(mn); if (b2 && c2) card.style.setProperty('--mt', Math.min(0, Math.round((b2[1] + 12 - c2[0]) * 10) / 10) + 'px'); } } }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
-    st('--hz', '0px'); st('--bz', '0px'); const NR = 588; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 588; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
     let e = NR - H; const y = Math.min(26, e); st('--y0', y + 'px'); e -= y;
     const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
