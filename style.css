@@ -1220,7 +1220,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vapp:not(.vkana-on) #vcard:not(.open) .vflip{position:relative;top:2px}
 /* ===== 2026-12-20 사용자 시안(카드 뒷면): 큰 단어·주홍 뜻·구분선 없음·베이지 예문 상자·큰 그림 타일 2칸·왼쪽 정렬 풀이. .vc 배치(vcLayout 변수)는 그대로 쓰고 자리·모양만 덮어쓴다. 몰라요/알아요 색은 그대로 ===== */
 .vc.vr #vcard.open .vfront{top:calc(var(--oy,0px) - var(--y0,0px));height:calc(186px - var(--hz,0px));border-bottom:0}
-.vc.vr #vcard.open .vread{top:30px;height:24px;line-height:24px;font-size:17px;color:#A29085}
+.vc.vr #vcard.open .vread{top:30px;left:90px;right:90px;width:auto;box-sizing:border-box;height:24px;line-height:24px;font-size:17px;color:#A29085;white-space:nowrap;overflow:visible;padding-right:0!important} /* 2026-12-20: 오른쪽 위 🔊·⚙(약 90px) 밑으로 긴 읽기가 들어가지 않게 양쪽 96px 를 비우고, 넘치면 글씨만 줄인다(vrFit) */
 .vc.vr #vcard.open .vword{top:56px;height:calc(96px - var(--hz,0px));line-height:calc(96px - var(--hz,0px));font-size:calc(84px - var(--hz,0px) * .7);font-weight:600;color:#17120E;letter-spacing:-.02em}
 .vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px));height:32px;line-height:32px;font-size:23px;font-weight:800;color:#ED4D0C}
 .vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px));background:#E4DDCB;border:0}
