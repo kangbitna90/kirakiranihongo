@@ -657,7 +657,7 @@ const VDUP = 2;
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
 // 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
-const VRM = (() => { try { const c = new URLSearchParams(location.search).get('vrm'); if (c) sessionStorage.setItem('vrm', c); return sessionStorage.getItem('vrm') || ''; } catch (e) { return ''; } })();
+const VRM = (() => { try { const c = new URLSearchParams(location.search).get('vrm'); if (c) sessionStorage.setItem('vrm', c); return sessionStorage.getItem('vrm') || 's56'; } catch (e) { return 's56'; } })(); // 2026-12-20 사용자 "진행해": 한 크기 56px·간격 규칙(.vrs)이 기본, 예전 비교안은 ?vrm=x|f|g
 const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'r'; } catch (e) { return 'r'; } })(); // 2026-12-20 사용자 시안 뒷면(.vc.vr)이 기본, 바로 전 모양은 ?card=c
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
@@ -1719,7 +1719,11 @@ function vcLayout(card) {
     const sq = e => { e.style.transform = ''; e.style.textAlign = ''; if (e.scrollWidth > e.clientWidth + .5) { const r = e.clientWidth / e.scrollWidth; e.style.textAlign = 'left'; e.style.transformOrigin = '0 0'; e.style.transform = `scaleX(${r.toFixed(3)})`; } };
     const base = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('世'); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; return rr ? rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent : 0; };
     if (rd) { rd.style.fontSize = '16px'; sq(rd); }
-    if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; sq(wd);
+    if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
+    { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || ''; // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
+      if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
+      else if (mode === 'b' && sw > Wm) { wd.style.fontSize = (F * Wm / sw).toFixed(1) + 'px'; sq(wd); }
+      else sq(wd); }
     card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
     const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
     const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
