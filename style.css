@@ -1225,14 +1225,14 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px) + var(--mt,0px));height:32px;line-height:32px;font-size:23px;font-weight:800}
 .vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px))}
 .vc.vr #vcard.open .vex .ja{margin:16px 16px 0;font-size:19px} /* 2026-12-20 사용자: 단어 72px(앞면과 같게), 예문 19px. 긴 예문만 두 줄에 맞게 vfit 이 줄인다 */
-.vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px}
+.vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px;word-break:keep-all;text-wrap:balance} /* 번역도 낱말 중간에서 끊지 않고 두 줄 길이를 고르게 */
 .vc.vr #vcard.open .vpics{left:16px;right:16px;top:calc(var(--oy) + 342px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
-.vc.vr #vcard.open .vpks{justify-content:flex-start;gap:10px;height:calc(176px * var(--k))}
-.vc.vr #vcard.open .vpk{flex:1 1 0;width:auto;max-width:calc(50% - 5px);height:calc(176px * var(--k));padding:calc(10px * var(--k)) 6px 0;border-radius:16px}
-.vc.vr #vcard.open .vpk img{width:100%;height:calc(118px * var(--k));border-radius:0;object-fit:contain}
-.vc.vr #vcard.open .vpk span{height:calc(40px * var(--k));line-height:calc(40px * var(--k));font-size:calc(12px * var(--k))}
+.vc.vr #vcard.open .vpks{justify-content:center;gap:10px;height:calc(150px * var(--k))} /* 2026-12-20 사용자: 연상 그림 카드 줄이고 가운데 정렬 */
+.vc.vr #vcard.open .vpk{flex:0 1 calc(128px * var(--k));width:auto;min-width:0;height:calc(150px * var(--k));padding:calc(10px * var(--k)) 6px 0;border-radius:16px}
+.vc.vr #vcard.open .vpk img{width:100%;height:calc(96px * var(--k));border-radius:0;object-fit:contain}
+.vc.vr #vcard.open .vpk span{height:calc(38px * var(--k));line-height:calc(38px * var(--k));font-size:calc(12px * var(--k))}
 .vc.vr #vcard.open .vpk b{font-size:calc(18px * var(--k));margin-right:2px}
-.vc.vr #vcard.open .vps{left:2px;right:2px;top:calc(176px * var(--k) + 12px);text-align:left;font-size:14px;line-height:22px;height:44px;text-wrap:balance}
+.vc.vr #vcard.open .vps{left:2px;right:2px;top:calc(150px * var(--k) + 12px);text-align:left;font-size:14px;line-height:22px;height:44px;text-wrap:balance}
 
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){

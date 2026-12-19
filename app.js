@@ -1717,16 +1717,19 @@ function vcLayout(card) {
     // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
     card.style.setProperty('--wt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
       const ink = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(e.textContent); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; if (!rr) return null; const base = rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent; return [base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent]; };
-      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn); if (a && b) { let t = a[1] + 6 - b[0]; if (c) t = Math.min(t, c[0] - 6 - b[1]); card.style.setProperty('--wt', Math.round(t * 10) / 10 + 'px');
-        // 2026-12-20 사용자 "단어와 뜻 사이가 왜 이렇게 넓어": 뜻은 단어 글자 아랫선 12px 밑을 따라온다(단어가 작아져도 사이가 같게). 예문 상자 자리는 그대로
-        card.style.setProperty('--mt', '0px'); const b2 = ink(wd), c2 = mn && ink(mn); if (b2 && c2) card.style.setProperty('--mt', Math.min(0, Math.round((b2[1] + 12 - c2[0]) * 10) / 10) + 'px'); } } }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
+      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn);
+        // 2026-12-20 사용자 "단어랑 한글 뜻 왜 움직여? 단어 길이 때문에 안 변하게": 단어는 '72px 한자 한 줄'이 들어갈 칸의 세로 가운데, 뜻은 그 칸 12px 밑에 늘 같은 자리
+        if (a && b) { const cs = getComputedStyle(wd), full = parseFloat(getComputedStyle(card).getPropertyValue('--wf')) || 72, hz = parseFloat(card.style.getPropertyValue('--hz')) || 0;
+          cv.font = `${cs.fontWeight} ${full - hz * 1.1}px ${cs.fontFamily}`; const m = cv.measureText('世'), kH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, top0 = a[1] + 6;
+          card.style.setProperty('--wt', Math.round((top0 + kH / 2 - (b[0] + b[1]) / 2) * 10) / 10 + 'px');
+          if (c) card.style.setProperty('--mt', Math.round((top0 + kH + 12 - c[0]) * 10) / 10 + 'px'); }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
-    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 588; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
     let e = NR - H; const y = Math.min(26, e); st('--y0', y + 'px'); e -= y;
     const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
     const bz = Math.min(16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
-    if (e > 0) st('--k', Math.max(.3, (176 - e) / 176).toFixed(3));
+    if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
     vrFit(); hun(); return; }
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
@@ -1823,6 +1826,11 @@ function vbal(sel) {
     const sg = [...el.querySelectorAll('.jsg')], wg = sg.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
     if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
+  // 2026-12-20 사용자 "예문 상자 긴 문장 줄맞춤": 두 줄 예문도 쉼표(、)로 끊어 두 줄에 다 들어가면 쉼표 뒤에서 넘긴다(一戸建てに住む世帯より、/ マンションに住む世帯のほうが増えている。)
+  if (el.closest('.vc')) { const cut = [];
+    for (const list of [sp, [...el.querySelectorAll('.jsg')]]) { const lw = list.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0)), tt = lw.reduce((a, b) => a + b, 0); if (Math.abs(tt - total) > 2) continue; let acc = 0;
+      list.forEach((x, k) => { if (k && /、$/.test(list[k - 1].textContent) && acc <= avail - 3 && tt - acc <= avail - 3) cut.push([Math.abs(acc - tt / 2), list, k, Math.max(acc, tt - acc)]); acc += lw[k]; }); }
+    if (cut.length) { cut.sort((a, b) => a[0] - b[0]); [, sp, best, bestW] = cut[0]; } }
   let fs = parseFloat(cs.fontSize);
   if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
