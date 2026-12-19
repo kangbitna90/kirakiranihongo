@@ -657,6 +657,7 @@ const VDUP = 2;
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
 // 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
+const VRM = (() => { try { const c = new URLSearchParams(location.search).get('vrm'); if (c) sessionStorage.setItem('vrm', c); return sessionStorage.getItem('vrm') || ''; } catch (e) { return ''; } })();
 const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'r'; } catch (e) { return 'r'; } })(); // 2026-12-20 사용자 시안 뒷면(.vc.vr)이 기본, 바로 전 모양은 ?card=c
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
@@ -1715,15 +1716,17 @@ function vcLayout(card) {
     if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
   const vrFit = () => { const rd = card.querySelector('.vread'); if (rd) { rd.style.fontSize = ''; let f = parseFloat(getComputedStyle(rd).fontSize); while (rd.scrollWidth > rd.clientWidth + .5 && f > 8) { f -= .5; rd.style.fontSize = f + 'px'; } } if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } 
     // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
-    card.style.setProperty('--wt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
+    card.style.setProperty('--wt', '0px'); card.style.setProperty('--rt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
       const ink = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(e.textContent); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; if (!rr) return null; const base = rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent; return [base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent]; };
       const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn);
         // 2026-12-20 사용자 "단어랑 한글 뜻 왜 움직여? 단어 길이 때문에 안 변하게": 단어는 '72px 한자 한 줄'이 들어갈 칸의 세로 가운데, 뜻은 그 칸 12px 밑에 늘 같은 자리
         if (a && b) { const cs = getComputedStyle(wd), full = parseFloat(getComputedStyle(card).getPropertyValue('--wf')) || 72, hz = parseFloat(card.style.getPropertyValue('--hz')) || 0;
           cv.font = `${cs.fontWeight} ${full - hz * 1.1}px ${cs.fontFamily}`; const m = cv.measureText('世'), kH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, top0 = a[1] + 6;
           // 2026-12-20 사용자 "세대 위엔 붙어 있고 드라이클리닝 위엔 엄청 떨어져": 단어 글자 윗선을 모든 카드에서 읽기 6px 밑에 맞춘다(뜻 자리는 그대로)
-          card.style.setProperty('--wt', Math.round((top0 - b[0]) * 10) / 10 + 'px');
-          if (c) card.style.setProperty('--mt', Math.round((top0 + kH + 12 - c[0]) * 10) / 10 + 'px'); }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
+          const wH = b[1] - b[0], r1 = v => Math.round(v * 10) / 10 + 'px';
+          // 시안 비교(?vrm=f|g): f = 뜻이 단어 아랫선 12px 밑을 따라옴 / g = 읽기·단어·뜻 묶음 간격을 같게 하고 묶음째 칸 가운데
+          if (VRM === 'g') { const d = (kH - wH) / 2; card.style.setProperty('--rt', r1(d)); card.style.setProperty('--wt', r1(top0 + d - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + d + wH + 12 - c[0])); }
+          else { card.style.setProperty('--wt', r1(top0 - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + (VRM === 'f' ? wH : kH) + 12 - c[0])); } }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
     st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
     let e = NR - H; const y = Math.min(26, e); st('--y0', y + 'px'); e -= y;
