@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/style.css?v=20261219ae">
+<link rel="stylesheet" href="/style.css?v=20261219af">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "斉 (제)", "description": "斉는 본래 齊로, 곡식의 이삭이 가지런히 고르게 자란 모습을 본뜬 상형문자입니다. 여기서 '가지런하다, 똑같다'의 뜻이 나왔습니다.", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "일본 상용한자 2,136자", "url": "https://kirakiranihongo.com/"}, "url": "https://kirakiranihongo.com/k/%E6%96%89/"}</script>
 </head>
 <body class="static">
@@ -110,6 +110,34 @@ if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListe
 addEventListener('load', function(){ balJa(); });
 balJa(); if(document.fonts) document.fonts.ready.then(function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(balJa,150); });
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 45% 이상·마지막 줄이 25% 이상일 때만
+// 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
+function fitCl(root){
+  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
+  var ss=(root||document).querySelectorAll('.exp .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
+    if(n<2) continue;
+    sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
+    if(!wide) continue;
+    var W=sen.clientWidth-1; if(W<200) continue;
+    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    sen.classList.remove('meas');
+    if(tot<=W||big) continue;
+    var best=null, nat=Math.ceil(tot/W);
+    for(var m=1;m<(1<<(n-1));m++){ var cur=w[0], lines=1, minw=1e9, ok=true;
+      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
+      if(!ok||lines>nat+1||minw<W*.45||cur<W*.25) continue;
+      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    }
+    if(!best) continue;
+    sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
+  }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCl(); });
+addEventListener('load', function(){ fitCl(); });
+var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
+fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 </script>
 </body>
 </html>

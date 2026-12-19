@@ -334,8 +334,8 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
 /* 한자 상세 줄맞춤(12-19): 기본 정보는 줄마다 구분선이 끊기지 않게 칸 사이를 붙이고 글씨를 줄 가운데에, 해설은 쉼표 뒤 줄바꿈, 예문 칸은 위에서부터 */
 dl.read{column-gap:0}dl.read dt{padding-right:.9rem;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;column-gap:.3em}
 dl.read dd{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:flex-end;gap:.25rem .35rem}
-/* PC 폭: 해설의 긴 문장은 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)째로 다음 줄로 넘긴다. 짧은 따옴표 말(.nb)은 중간에서 끊지 않는다 */
-@media (min-width:821px){.exp .cl{display:inline-block;max-width:100%;vertical-align:top}.exp .nb{white-space:nowrap}} /* 휴대폰 폭은 한 줄이 짧아 구절마다 끊으면 줄 끝이 들쭉날쭉해져 전처럼 흘려 쓴다 */
+/* PC 폭: 해설의 긴 문장은 쉼표 뒤 구절(.cl)에서 줄을 바꾼다. 바꿀지 말지는 fitCl(app.js·고정 페이지 스크립트)이 너비를 재서 정하고(.fit/.nl), 안 맞으면 원래 줄바꿈 그대로. 짧은 따옴표 말(.nb)은 중간에서 끊지 않는다 */
+@media (min-width:821px){.exp .nb{white-space:nowrap}.exp .sen.meas .cl{display:inline-block;white-space:nowrap}.exp .sen.fit{text-wrap:wrap}.exp .sen.fit .cl.nl::before{content:"\A";white-space:pre}} /* 휴대폰 폭은 한 줄이 짧아 구절마다 끊으면 줄 끝이 들쭉날쭉해져 전처럼 흘려 쓴다 */
 .exs{align-content:start}
 .kcols+.learn{margin-top:1.2rem}
 .static .grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.static .grid small{padding:0 .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

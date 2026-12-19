@@ -26,7 +26,7 @@ function flowHTML(text, last = 'b', atomicAll = true) {
     : `<span class="st">${escKo(tail[0])}${arr} <${last}>${escKo(tail[1])}</${last}></span>`);
   return out.join(' ');
 }
-// 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다: 한 줄에 다 안 들어가면 구절이 통째로 다음 줄로 내려간다.
+// 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다. 실제로 줄을 바꿀지는 fitCl 이 너비를 재서 정한다.
 // 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
 function clauseHTML(text) {
   const s = String(text);
@@ -35,7 +35,7 @@ function clauseHTML(text) {
   for (let i = 0; i < s.length; i++) {
     const c = s[i]; buf += c;
     if (c === "'") q = !q; else if (c === '‘' || c === '“') q = true; else if (c === '’' || c === '”') q = false;
-    else if (c === '(' || c === '（') d++; else if (c === ')' || c === '）') d = Math.max(0, d - 1);
+    else if ('(（「『'.includes(c)) d++; else if (')）」』'.includes(c)) d = Math.max(0, d - 1);
     else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push(buf); buf = ''; i++; }
   }
   if (buf) cl.push(buf);
@@ -246,6 +246,7 @@ function explain(e, r) {
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
     <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${clauseHTML(s)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
     ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
+  const ety = document.getElementById('ety'); fitCl(ety); document.fonts && document.fonts.ready.then(() => fitCl(ety));
 }
 
 // 일본어 읽어 주기: 미리 만든 자연음성 mp3(오디오 폴더)를 먼저 재생하고,
@@ -509,6 +510,33 @@ function balJa(root){
 if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ balJa(); });
 addEventListener('load', function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(function(){ balJa(); },150); });
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 45% 이상·마지막 줄이 25% 이상일 때만
+// 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
+function fitCl(root){
+  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
+  var ss=(root||document).querySelectorAll('.exp .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
+    if(n<2) continue;
+    sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
+    if(!wide) continue;
+    var W=sen.clientWidth-1; if(W<200) continue;
+    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    sen.classList.remove('meas');
+    if(tot<=W||big) continue;
+    var best=null, nat=Math.ceil(tot/W);
+    for(var m=1;m<(1<<(n-1));m++){ var cur=w[0], lines=1, minw=1e9, ok=true;
+      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
+      if(!ok||lines>nat+1||minw<W*.45||cur<W*.25) continue;
+      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    }
+    if(!best) continue;
+    sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
+  }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCl(); });
+addEventListener('load', function(){ fitCl(); });
+var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
