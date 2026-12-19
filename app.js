@@ -1578,15 +1578,15 @@ const jaSoften = (segs, ch) => {
 // 겹칠 때만 뒤 낱말을 겹친 만큼(+1px) 띄운다. 겹치지 않으면 한자 사이는 늘 같은 간격
 function vrtGap(el, keep) {
   // 겹치면 먼저 두 후리가나를 각자 한자 끝에 맞을 때까지 좌우로 밀고(앞 것은 왼쪽, 뒤 것은 오른쪽), 그래도 겹치는 만큼만 뒤 한자를 띄운다
-  const rs = [...el.querySelectorAll('ruby')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('rt'); if (t) t.style.removeProperty('--dx'); });
+  const rs = [...el.querySelectorAll('.rb')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('.rtx'); if (t) t.style.removeProperty('--dx'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
   for (let i = 1; i < rs.length; i++) {
-    const a = rs[i - 1].querySelector('rt'), b = rs[i].querySelector('rt'); if (!a || !b) continue;
+    const a = rs[i - 1].querySelector('.rtx'), b = rs[i].querySelector('.rtx'); if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
     let ov = ra.right + 1 - rb2.left; if (ov <= .1) continue;
     const ba = rs[i - 1].getBoundingClientRect(), bb = rs[i].getBoundingClientRect();
-    const p = i > 1 && rs[i - 2].querySelector('rt'), rp = p && p.getBoundingClientRect();
+    const p = i > 1 && rs[i - 2].querySelector('.rtx'), rp = p && p.getBoundingClientRect();
     let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) - 5))); // 줄 앞으로 5px 넘게 삐져나가지 않게
     const mA = Math.min(roomA, ov / 2), mB = Math.min(Math.max(0, bb.left - rb2.left), ov - mA), mA2 = Math.min(roomA, ov - mB);
     a.style.setProperty('--dx', (dx(a) - mA2).toFixed(1) + 'px'); b.style.setProperty('--dx', (dx(b) + mB).toFixed(1) + 'px'); ov -= mA2 + mB;
@@ -1599,7 +1599,11 @@ function vfit() {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
     el.querySelectorAll('br.vbr').forEach(b => b.remove());
     el.style.fontSize = '';
-    if (sel === '#vcard .vex .ja' && el.closest('.vc')) vrtGap(el);
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) {
+      // 아이폰 사파리는 <rt> 위치를 CSS 로 못 옮긴다 → ruby 를 보통 span 으로 바꾼다(한 번만). 글자·강조(mark)는 그대로
+      el.querySelectorAll('ruby').forEach(r => { const rt = r.querySelector('rt'), s = document.createElement('span'), x = document.createElement('span'); s.className = 'rb'; x.className = 'rtx'; x.textContent = rt ? rt.textContent : ''; if (rt) rt.remove(); s.append(...r.childNodes, x); r.replaceWith(s); });
+      vrtGap(el);
+    }
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
