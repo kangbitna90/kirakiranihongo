@@ -657,7 +657,8 @@ const VDUP = 2;
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
 // 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
-const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'c'; } catch (e) { return 'c'; } })();
+const VRM = (() => { try { const c = new URLSearchParams(location.search).get('vrm'); if (c) sessionStorage.setItem('vrm', c); return sessionStorage.getItem('vrm') || 's56'; } catch (e) { return 's56'; } })(); // 2026-12-20 사용자 "진행해": 한 크기 56px·간격 규칙(.vrs)이 기본, 예전 비교안은 ?vrm=x|f|g
+const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'r'; } catch (e) { return 'r'; } })(); // 2026-12-20 사용자 시안 뒷면(.vc.vr)이 기본, 바로 전 모양은 ?card=c
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
 
@@ -1713,6 +1714,43 @@ function vcLayout(card) {
     const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
     // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
     if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
+  // 2026-12-20 시안 비교 ?vrm=s56 등: 단어·읽기 글씨는 한 크기로 고정(줄이지 않음), 폭이 넘치는 몇 장만 가로로만 눌러 담는다(높이·자리는 모든 카드 같음)
+  const vrFix = S => { const rd = card.querySelector('.vread'), cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d')), r1 = v => Math.round(v * 10) / 10 + 'px';
+    const sq = e => { e.style.transform = ''; e.style.textAlign = ''; if (e.scrollWidth > e.clientWidth + .5) { const r = e.clientWidth / e.scrollWidth; e.style.textAlign = 'left'; e.style.transformOrigin = '0 0'; e.style.transform = `scaleX(${r.toFixed(3)})`; } };
+    const base = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('世'); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; return rr ? rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent : 0; };
+    if (rd) { rd.style.fontSize = '16px'; sq(rd); }
+    if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
+    { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || 'a'; // 2026-12-20 사용자 "1안으로 병합해": 긴 단어는 높이 56px 그대로 두고 양옆 28px 안쪽까지 가로로만 좁힘(?vrw=b 는 글씨를 줄이는 안) // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
+      if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
+      else if (mode === 'b' && sw > Wm) { wd.style.fontSize = (F * Wm / sw).toFixed(1) + 'px'; sq(wd); }
+      else sq(wd); }
+    card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
+    const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
+    const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
+    const f = parseFloat(getComputedStyle(wd).fontSize); let dz = 0; if (f < F - .1) { cv.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const m2 = cv.measureText('世'); dz = asc - m2.actualBoundingBoxAscent; } // 사용자(12-20 05:52 "여기 벌어지는 게 더 싫어"): 가운데 대신 윗선을 짧은 단어와 같게, 남는 틈은 아래로 // 2026-12-20 사용자 "간격 벌어지는 건 어쩔 수 없어?": 줄어든 긴 단어는 56px 줄의 세로 가운데에 놓아 남는 틈을 위아래로 나눈다
+    card.style.setProperty('--wt', r1(top0 + asc - base(wd) - dz));
+    const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + gp + 6 + ma - base(mn))); } };
+  const vrFit = () => { if (/^s\d+$/.test(VRM)) return vrFix(+VRM.slice(1)); const rd = card.querySelector('.vread'); if (rd) { rd.style.fontSize = ''; let f = parseFloat(getComputedStyle(rd).fontSize); while (rd.scrollWidth > rd.clientWidth + .5 && f > 8) { f -= .5; rd.style.fontSize = f + 'px'; } } if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } 
+    // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
+    card.style.setProperty('--wt', '0px'); card.style.setProperty('--rt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
+      const ink = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(e.textContent); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; if (!rr) return null; const base = rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent; return [base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent]; };
+      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn);
+        // 2026-12-20 사용자 "단어랑 한글 뜻 왜 움직여? 단어 길이 때문에 안 변하게": 단어는 '72px 한자 한 줄'이 들어갈 칸의 세로 가운데, 뜻은 그 칸 12px 밑에 늘 같은 자리
+        if (a && b) { const cs = getComputedStyle(wd), full = parseFloat(getComputedStyle(card).getPropertyValue('--wf')) || 72, hz = parseFloat(card.style.getPropertyValue('--hz')) || 0;
+          cv.font = `${cs.fontWeight} ${full - hz * 1.1}px ${cs.fontFamily}`; const m = cv.measureText('世'), kH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, top0 = a[1] + 6;
+          // 2026-12-20 사용자 "세대 위엔 붙어 있고 드라이클리닝 위엔 엄청 떨어져": 단어 글자 윗선을 모든 카드에서 읽기 6px 밑에 맞춘다(뜻 자리는 그대로)
+          const wH = b[1] - b[0], r1 = v => Math.round(v * 10) / 10 + 'px';
+          // 시안 비교(?vrm=f|g): f = 뜻이 단어 아랫선 12px 밑을 따라옴 / g = 읽기·단어·뜻 묶음 간격을 같게 하고 묶음째 칸 가운데
+          if (VRM === 'g') { const d = (kH - wH) / 2; card.style.setProperty('--rt', r1(d)); card.style.setProperty('--wt', r1(top0 + d - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + d + wH + 12 - c[0])); }
+          else { card.style.setProperty('--wt', r1(top0 - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + (VRM === 'f' ? wH : kH) + 12 - c[0])); } }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
+  if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && innerHeight >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    const vs = !!card.closest('.vrs') && innerHeight >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
+    const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
+    const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
+    const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
+    if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
+    vrFit(); hun(); return; }
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
@@ -1808,6 +1846,11 @@ function vbal(sel) {
     const sg = [...el.querySelectorAll('.jsg')], wg = sg.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
     if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
+  // 2026-12-20 사용자 "예문 상자 긴 문장 줄맞춤": 두 줄 예문도 쉼표(、)로 끊어 두 줄에 다 들어가면 쉼표 뒤에서 넘긴다(一戸建てに住む世帯より、/ マンションに住む世帯のほうが増えている。)
+  if (el.closest('.vc')) { const cut = [];
+    for (const list of [sp, [...el.querySelectorAll('.jsg')]]) { const lw = list.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0)), tt = lw.reduce((a, b) => a + b, 0); if (Math.abs(tt - total) > 2) continue; let acc = 0;
+      list.forEach((x, k) => { if (k && /、$/.test(list[k - 1].textContent) && acc <= avail - 3 && tt - acc <= avail - 3) cut.push([Math.abs(acc - tt / 2), list, k, Math.max(acc, tt - acc)]); acc += lw[k]; }); }
+    if (cut.length) { cut.sort((a, b) => a[0] - b[0]); [, sp, best, bestW] = cut[0]; } }
   let fs = parseFloat(cs.fontSize);
   if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
@@ -1874,7 +1917,7 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' + (/^s\d+$/.test(VRM) ? ' vrs' : '') : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>

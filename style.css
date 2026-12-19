@@ -1209,6 +1209,31 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.noex #vcard.open .vsec{visibility:hidden}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
 
+/* 2026-12-20 사용자: 앞면 단어는 글자 수로 크기를 바꾸지 않고 72px 하나로. 카드 폭을 넘는 긴 단어(5글자 이상 등)만 폭에 맞춰 줄인다 */
+.vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(72px,calc(90cqw / var(--len,2)))}
+/* 2026-12-20 사용자: 카드 위 줄(✓맞힘/전체·✗몰라요·새 단어·🔊·⚙)을 키움(약 1.25배), '눌러서 뜻 보기'는 2px 내림 */
+.vapp:not(.vkana-on) .vtop{font-size:.92rem;min-height:2rem}
+.vapp:not(.vkana-on) .vsum{font-size:1.02rem}
+.vapp:not(.vkana-on) .vtop .vst{max-width:10rem;padding:.05rem .65rem}
+.vapp:not(.vkana-on) .vsnd{font-size:1.25rem;padding:.15rem .5rem}
+.vapp:not(.vkana-on) .vgear svg{width:27px;height:27px}
+.vapp:not(.vkana-on) #vcard:not(.open) .vflip{position:relative;top:2px}
+/* ===== 2026-12-20 사용자 시안(카드 뒷면): 큰 단어·구분선 없음·예문 상자·큰 그림 타일 2칸·왼쪽 정렬 풀이. .vc 배치(vcLayout 변수)는 그대로 쓰고 자리·모양만 덮어쓴다. 색은 원래(.vc) 그대로(12-20 사용자 "뒷면 색깔 원래로"), 읽기는 단어에 붙임 ===== */
+.vc.vr #vcard.open .vfront{top:calc(var(--oy,0px) - var(--y0,0px));height:calc(186px - var(--hz,0px));border-bottom:0}
+.vc.vr #vcard.open .vread{transform:translateY(var(--rt,0px));top:38px;left:90px;right:90px;width:auto;box-sizing:border-box;height:24px;line-height:24px;font-size:17px;white-space:nowrap;overflow:visible;padding-right:0!important} /* 2026-12-20: 오른쪽 위 🔊·⚙(약 90px) 밑으로 긴 읽기가 들어가지 않게 양쪽 96px 를 비우고, 넘치면 글씨만 줄인다(vrFit) */
+.vc.vr #vcard.open .vword{top:calc(56px + var(--wt,0px));height:calc(96px - var(--hz,0px));line-height:1.1em;font-size:calc(var(--wf,72px) - var(--hz,0px) * 1.1);font-weight:600;letter-spacing:-.02em}
+.vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px) + var(--mt,0px));height:32px;line-height:32px;font-size:23px;font-weight:800}
+.vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px))}
+.vc.vr #vcard.open .vex .ja{margin:16px 16px 0;font-size:19px} /* 2026-12-20 사용자: 단어 72px(앞면과 같게), 예문 19px. 긴 예문만 두 줄에 맞게 vfit 이 줄인다 */
+.vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px;word-break:keep-all;text-wrap:balance} /* 번역도 낱말 중간에서 끊지 않고 두 줄 길이를 고르게 */
+.vc.vr #vcard.open .vpics{left:16px;right:16px;top:calc(var(--oy) + 342px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
+.vc.vr #vcard.open .vpks{justify-content:center;gap:10px;height:calc(150px * var(--k))} /* 2026-12-20 사용자: 연상 그림 카드 줄이고 가운데 정렬 */
+.vc.vr #vcard.open .vpk{flex:0 1 calc(128px * var(--k));width:auto;min-width:0;height:calc(150px * var(--k));padding:calc(10px * var(--k)) 6px 0;border-radius:16px}
+.vc.vr #vcard.open .vpk img{width:100%;height:calc(96px * var(--k));border-radius:0;object-fit:contain}
+.vc.vr #vcard.open .vpk span{height:calc(38px * var(--k));line-height:calc(38px * var(--k));font-size:calc(12px * var(--k))}
+.vc.vr #vcard.open .vpk b{font-size:calc(18px * var(--k));margin-right:2px}
+.vc.vr #vcard.open .vps{left:2px;right:2px;top:calc(150px * var(--k) + 12px);text-align:left;font-size:14px;line-height:22px;height:44px;text-wrap:balance}
+
 /* ===== 2026-12-19: 320×568(≤359px) 전용 카드 뒷면·앞면·대문 압축. 360px 이상은 이 미디어 쿼리 밖이라 1px도 바뀌지 않는다 ===== */
 @media (max-width:359px){
   /* 카드 뒷면(.vc): 머리 191→128, 예문 상자 148→138, 그림 칸 328→278(카드 위 기준)로 올려 설명(.vps)까지 카드 안에 들어오게 */
@@ -1239,3 +1264,15 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
   .vcv2 .cvcta{padding-top:6px}
   .vcv2 .cvhow{min-height:32px}
 }
+
+/* 2026-12-20 시안 ?vrm=s56(.vrs): 간격 규칙 하나로 다시 — 아이콘 줄 밑에서 읽기 시작(🔊와 안 붙게), 읽기→단어 14·단어→뜻 14, 뜻→예문 상자 26, 예문은 상자 안 위아래 가운데·후리가나 띄움, 그림 카드 24 밑, 풀이도 가운데 정렬로 카드 10px 밑 */
+@media (min-height:640px){
+.vc.vr.vrs #vcard.open .vread{top:57px;left:16px;right:16px}
+.vc.vr.vrs #vcard.open .vsec{top:calc(var(--oy) + 198px - var(--y0) - var(--hz,0px));height:calc(166px - var(--bz,0px))}
+.vc.vr.vrs #vcard.open .vex{display:flex;flex-direction:column;justify-content:center;padding:11px 0 0}
+.vc.vr.vrs #vcard.open .vex .ja{margin:0 18px;line-height:40px;max-height:80px}
+.vc.vr.vrs #vcard.open .vex .ja .rtx{top:-2px;font-size:10px}
+.vc.vr.vrs #vcard.open .vex .kor{margin:8px 18px 0}
+.vc.vr.vrs #vcard.open .vpics{top:calc(var(--oy) + 390px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
+.vc.vr.vrs #vcard.open .vps{top:calc(150px * var(--k) + 10px);text-align:center}
+} /* 320x568 같은 아주 낮은 화면은 예전 간격 그대로 */
