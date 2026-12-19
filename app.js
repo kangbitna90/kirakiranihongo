@@ -1633,7 +1633,7 @@ function vcLayout(card) {
       // 줄 상자가 아니라 글자 자체(후리가나 위 끝 ~ 번역 마지막 줄 아래 끝)가 상자 가운데 오게: 글자 범위로 재서 옮긴다
       ex.style.setProperty('--exy', '14px');
       const rg = document.createRange(); let t = Infinity, b = -Infinity;
-      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
+      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button') || getComputedStyle(n.parentElement).visibility === 'hidden') continue; /* ⚙ 에서 끈 번역·후리가나는 빼고 보이는 글자만 가운데에 */ rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
       const br = bx.getBoundingClientRect();
       if (t < b) ex.style.setProperty('--exy', Math.max(4, Math.round(14 + (br.top + br.bottom) / 2 - (t + b) / 2)) + 'px');
     }

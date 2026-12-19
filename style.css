@@ -1196,3 +1196,8 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 /* 2026-12-19 사용자: 예문 상자는 눌러서 듣기로 충분 → .vc 에서는 🔊 버튼을 숨긴다(버튼은 소리 정보용으로 남아 있고, 상자 어디를 눌러도 문장 소리) */
 .vc #vcard.open .vex .vjspk{display:none}
 .vc #vcard.open .vex .ja{cursor:pointer}
+/* 2026-12-19 사용자: 새 카드(.vc)에서 ⚙ 보기 끄기가 안 먹었음(.vc 규칙이 ID 라 더 셈). 끈 것은 자리를 그대로 두고 보이지만 않게(다른 기준선이 안 움직이게) */
+.vc.nomean #vcard.open .vfront .vmean,.vc.nomean #vcard.open .vex .kor{visibility:hidden}
+.vc.nofuri #vcard.open .vread,.vc.nofuri #vcard.open .vex .ja .rtx{visibility:hidden}
+.vc.noex #vcard.open .vsec{visibility:hidden}
+.vc.nopic #vcard.open .vpics{visibility:hidden}
