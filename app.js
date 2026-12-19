@@ -1629,6 +1629,9 @@ function vfit() {
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
+    // 2026-12-19 빛나님 지시: .vc 카드는 예문 글씨를 카드마다 줄이지 않는다 — 9,002장 전부 같은 토큰 크기(calc(var(--ja-fs)*var(--s))).
+    // 2줄(고정 칸)에 물리적으로 안 들어가는 긴 예문은 줄이지 말고 그대로 두어 넘침으로 보고한다
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) { vrtGap(el); continue; }
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
@@ -1670,22 +1673,8 @@ function vcLayout(card, final) {
     spans.forEach(sp => { sp.style.fontSize = ''; let f = fsz(sp); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } });
   };
   fitText();
-  // 5) 연상 설명(#vps)이 카드 아래로 넘치면(작은 폰에서 설명이 세 줄인 긴 카드) 전체 비율 --s 를 2.5%씩 살짝 줄이고,
-  //    그래도 넘치면 글씨를 조금 더 줄인다. 이 판단은 vfit 이 예문·설명 줄나눔과 글씨 맞춤을 끝낸 뒤(final=true)에만 한다
-  const ps = card.querySelector('#vps');
-  if (ps && final) {
-    const lim = card.getBoundingClientRect().bottom - 2;
-    const over = () => (card.querySelector('.vpics') || ps).getBoundingClientRect().bottom > lim;
-    // 줄간격은 --s 로만 바뀌므로(글씨만 줄여서는 높이가 안 줄어든다) 먼저 전체 비율 --s 를 2.5%씩 줄이고, 그래도 안 되면 글씨를 조금 더 줄인다
-    for (let k = 0; k < 8 && over(); k++) { setS(Math.max(.8, s * .975)); fitText(); }
-    let f = fsz(ps);
-    while (over() && f > 8) { f -= .5; ps.style.fontSize = f + 'px'; }
-  }
-  // 6) 마지막 안전장치: 후리가나 간격(vrtGap)이 붙은 뒤 예문이 세 줄로 넘친 카드(넓은 화면의 'ただ' 등)는 예문 글씨를 두 줄이 될 때까지 조금 줄인다
-  if (final) { const ja = card.querySelector('#vcard .vex .ja');
-    if (ja) { const lh = parseFloat(getComputedStyle(ja).lineHeight) || 0; let f = fsz(ja);
-      while (lh && ja.scrollHeight > lh * 2.5 && f > 10) { f -= .5; ja.style.fontSize = f + 'px'; } }
-  }
+  // 2026-12-19 빛나님 지시: 카드마다 --s 를 줄이거나 연상 설명·예문 글씨를 더 줄이는 마지막 보정(5·6번)을 없었다.
+  // 모든 카드가 같은 --s·같은 토큰 좌표를 쓰고, 카드 안에 물리적으로 안 들어가는 카드는 그대로 넘침으로 보고한다.
 }
 function vfitPics() {
   const card = document.getElementById('vcard'), pk = card && card.querySelector('.vpks');
@@ -1776,12 +1765,13 @@ function vbal(sel) {
     if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
   let fs = parseFloat(cs.fontSize);
-  if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
+  const vcCard = !!el.closest('.vc'); // 2026-12-19 빛나님 지시: .vc 카드는 예문 글씨를 카드마다 줄이지 않는다(줄 나누기만 한다)
+  if (!vcCard && !single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
   sp[best].before(br);
   // 어림셈이 빗나가 세 줄이 되면(후리가나·괄호는 글씨 크기에 딱 비례하지 않음) 두 줄이 될 때까지 0.5px씩 줄인다
   const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
-  while (lines() > 2 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  if (!vcCard) while (lines() > 2 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; }
 }
 addEventListener('resize', () => vfit());
 
