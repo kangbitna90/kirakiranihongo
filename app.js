@@ -1721,7 +1721,8 @@ function vcLayout(card) {
         // 2026-12-20 사용자 "단어랑 한글 뜻 왜 움직여? 단어 길이 때문에 안 변하게": 단어는 '72px 한자 한 줄'이 들어갈 칸의 세로 가운데, 뜻은 그 칸 12px 밑에 늘 같은 자리
         if (a && b) { const cs = getComputedStyle(wd), full = parseFloat(getComputedStyle(card).getPropertyValue('--wf')) || 72, hz = parseFloat(card.style.getPropertyValue('--hz')) || 0;
           cv.font = `${cs.fontWeight} ${full - hz * 1.1}px ${cs.fontFamily}`; const m = cv.measureText('世'), kH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, top0 = a[1] + 6;
-          card.style.setProperty('--wt', Math.round((top0 + kH / 2 - (b[0] + b[1]) / 2) * 10) / 10 + 'px');
+          // 2026-12-20 사용자 "세대 위엔 붙어 있고 드라이클리닝 위엔 엄청 떨어져": 단어 글자 윗선을 모든 카드에서 읽기 6px 밑에 맞춘다(뜻 자리는 그대로)
+          card.style.setProperty('--wt', Math.round((top0 - b[0]) * 10) / 10 + 'px');
           if (c) card.style.setProperty('--mt', Math.round((top0 + kH + 12 - c[0]) * 10) / 10 + 'px'); }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
     st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
