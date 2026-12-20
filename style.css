@@ -1283,3 +1283,39 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr.vrs #vcard.open .vpics{top:calc(var(--oy) + 390px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vps{top:calc(150px * var(--k) + 10px);text-align:center}
 } /* 320x568 같은 아주 낮은 화면은 예전 간격 그대로 */
+
+/* 2026-12-20 급수 고르기 화면: 노랑+검정 시안 구조(.vhy). 위 검은 칸 + 아래 둥근 밝은 시트. 다른 화면 색은 그대로 */
+.vapp.vhy,.inapp .vapp.vhy,.inapp.native .vapp.vhy{background:#F5F2EC;color:#141414;gap:0;padding-bottom:0!important}
+.vhy .yhtop{position:relative;flex:0 0 auto;background:#141414;color:#F1EDE6;margin:0 -.8rem;padding:0 22px 52px}
+.vhy .yhtop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:300px;background:#141414}
+.vhy .vbar{min-height:44px;font-size:16px}.vhy .vbar b{font-weight:800}
+.vhy .vback{color:#F1EDE6}
+.vhy .vhomeb{border:0;background:none;color:#F1EDE6;padding:0;font-size:14px;font-weight:700}
+.vhy .yhcont{display:flex;flex-direction:column;text-decoration:none;color:#F1EDE6;margin-top:14px}
+.vhy .yhlab{font-size:13px;line-height:15px;opacity:.75}
+.vhy .yhrow{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.vhy .yhrow b{font-size:42px;font-weight:900;line-height:44px;letter-spacing:-.02em;margin-left:-2px}
+.vhy .yhgo{background:#FFCB1F;color:#141414;font-size:15px;font-weight:800;border-radius:99px;height:42px;padding:0 18px;display:flex;align-items:center}
+.vhy .yhsub{font-size:14px;line-height:16px;opacity:.8;margin-top:4px}
+.vhy .yhbar{display:block;height:5px;border-radius:9px;background:#ffffff22;margin-top:16px;overflow:hidden}
+.vhy .yhbar i{display:block;height:100%;border-radius:9px;background:#FFCB1F}
+.vhy .yhstat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;font-size:12px;color:#F1EDE6}
+.vhy .yhstat span{display:flex;flex-direction:column;line-height:14px;opacity:.9}.vhy .yhstat b{font-size:22px;font-weight:800;line-height:26px;opacity:1}
+.vhy .yhsheet{position:relative;z-index:1;flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#F5F2EC;border-radius:30px 30px 0 0;margin:-30px -.8rem 0;padding:16px 14px max(.7rem,env(safe-area-inset-bottom))}
+.inapp.native .vhy .yhsheet{padding-bottom:max(.7rem,env(safe-area-inset-bottom),34px)}
+.vhy .vlevels{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
+.vhy .yhkana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:0 0 auto}
+.vhy .yhkt{display:flex;align-items:center;gap:12px;height:68px;padding:0 14px;background:#E7E3DB;border-radius:18px;text-decoration:none;color:#141414}
+.vhy .yhg{width:44px;height:44px;border-radius:50%;background:#FAF8F3;color:#7d7870;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vhy .yhkt>span{display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:18px;min-width:0}
+.vhy .yhkt small{font-size:11.5px;font-weight:400;color:#7d7870;margin-top:4px;white-space:nowrap}
+.vhy .yhlv{flex:1 1 0;max-height:78px;min-height:52px;display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:0 14px;padding:0 12px 0 14px;background:#FAF8F3;border:1.5px solid #14141426;border-left:4px solid #141414;border-radius:12px;text-decoration:none;color:#141414}
+.vhy .yhlv>b{font-size:23px;font-weight:900}
+.vhy .yhm{display:flex;flex-direction:column;min-width:0;font-size:11.5px;font-weight:600;color:#7d7870}
+.vhy .yhm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhy .yhm .yhbar{height:4px;background:#DAD5CC;margin-top:9px}.vhy .yhm .yhbar i{background:#141414}
+.vhy .yhtag{align-self:start;margin-top:14px;font-size:10.5px;font-weight:800;background:#E7E3DB;border-radius:99px;padding:4px 9px;line-height:13px;white-space:nowrap}
+.vhy .vbuy{margin:8px 0 0}
+.vhome.vhy.t2 .yhstat{display:none}.vhome.vhy.t3 .yhlab,.vhome.vhy.t3 .yhsub{display:none}
+@media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:58px}}
+@media (max-width:359px){.vhy .yhkt{padding:0 10px;gap:8px}.vhy .yhg{width:38px;height:38px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
