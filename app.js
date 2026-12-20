@@ -26,6 +26,27 @@ function flowHTML(text, last = 'b', atomicAll = true) {
     : `<span class="st">${escKo(tail[0])}${arr} <${last}>${escKo(tail[1])}</${last}></span>`);
   return out.join(' ');
 }
+// 해설 문장을 뜻이 끊기는 곳에서 구절(.cl)로 묶는다: 쉼표 뒤(따옴표·괄호·낫표 밖), 그리고 쉼표가 없어도 이음 어미(…보아, …하며, …지만 등) 뒤(.wk, 보조 용언 앞은 제외). 실제로 줄을 바꿀지는 fitCl 이 너비를 재서 정한다.
+// 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
+function clauseHTML(text) {
+  const s = String(text);
+  if (/\s→/.test(s)) return flowHTML(s, 'span', false);
+  const WK = /(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$/, AUX = '있없오왔가갔주준줄버놓둔두낸내';
+  const cl = []; let buf = '', q = false, d = 0, wk = false; // cl: [구절, 앞 경계가 약한가]
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; buf += c;
+    if (c === "'") q = !q; else if (c === '‘' || c === '“') q = true; else if (c === '’' || c === '”') q = false;
+    else if ('(（「『'.includes(c)) d++; else if (')）」』'.includes(c)) d = Math.max(0, d - 1);
+    else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push([buf, wk]); buf = ''; wk = false; i++; }
+    else if (c === ' ' && !q && !d && WK.test(buf.slice(0, -1)) && s[i + 1] && !AUX.includes(s[i + 1])) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
+  }
+  if (buf) cl.push([buf, wk]);
+  // 너무 짧은 구절('즉,' 같은 말, 낱말 나열)은 혼자 한 줄에 남지 않게 옆 구절과 합친다
+  for (let i = 0; i < cl.length - 1;) { if (cl[i][0].length < 10) cl.splice(i, 2, [cl[i][0] + ' ' + cl[i + 1][0], cl[i][1]]); else i++; }
+  if (cl.length > 1 && cl[cl.length - 1][0].length < 8) cl.splice(cl.length - 2, 2, [cl[cl.length - 2][0] + ' ' + cl[cl.length - 1][0], cl[cl.length - 2][1]]);
+  const nb = t => t.split(/('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)/).map((x, k) => k % 2 ? `<span class="nb">${escKo(x)}</span>` : escKo(x)).join('');
+  return cl.length === 1 ? nb(cl[0][0]) : cl.map(x => `<span class="cl${x[1] ? ' wk' : ''}">${nb(x[0])}</span>`).join(' ');
+}
 const cell = i => `<a href="#/k/${K[i][0]}" title="${esc(K[i][6][0] || '')}"><span class="ch" lang="ja">${K[i][0]}</span><small>${i + 1} ${esc(K[i][5][0] || '')}</small></a>`;
 const grid = ids => `<div class="grid">${ids.map(cell).join('')}</div>`;
 
@@ -225,8 +246,9 @@ function explain(e, r) {
   ['tb', 'tb2'].forEach(id => Object.assign(document.getElementById(id), { textContent: e.type + '문자', hidden: false }));
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
-    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${flowHTML(s, 'span', false)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
+    <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${clauseHTML(s)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
     ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
+  const ety = document.getElementById('ety'); fitCl(ety); document.fonts && document.fonts.ready.then(() => fitCl(ety));
 }
 
 // 일본어 읽어 주기: 미리 만든 자연음성 mp3(오디오 폴더)를 먼저 재생하고,
@@ -490,6 +512,36 @@ function balJa(root){
 if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ balJa(); });
 addEventListener('load', function(){ balJa(); });
 var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTimeout(function(){ balJa(); },150); });
+// 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
+// 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
+function fitCl(root){
+  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
+  var ss=(root||document).querySelectorAll('.exp .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
+    if(n<2||n>12) continue;
+    sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
+    if(!wide) continue;
+    var W=sen.clientWidth-1; if(W<200) continue;
+    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    sen.classList.remove('meas');
+    if(tot<=W||big) continue;
+    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
+    var best=null, nat=Math.ceil(tot/W), strong=0;
+    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
+    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
+      var cur=w[0], lines=1, minw=1e9, ok=true;
+      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
+      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
+      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    }
+    if(!best) continue;
+    sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
+  }
+}
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCl(); });
+addEventListener('load', function(){ fitCl(); });
+var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
 function examples(xs) {
   const box = document.getElementById('ex');
   if (!box || !xs.length) return;
@@ -605,7 +657,8 @@ const VDUP = 2;
 const VFULL = (() => { try { const q = new URLSearchParams(location.search), c = window.Capacitor; if (q.get('app') === '1' && q.get('full') === '1') sessionStorage.setItem('vfull', '1'); return sessionStorage.getItem('vfull') === '1' && !(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
 // 카드 뒷면 새 디자인 시안(2026-12-19): 주소에 ?card=a 또는 ?card=b 를 붙이면 켜진다
 // 2026-12-19 사용자 "병합해": 사용자 레퍼런스 카드 뒷면(.vc)이 기본. 예전 모양은 ?card=0 (a·b 는 이전 시안)
-const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'c'; } catch (e) { return 'c'; } })();
+const VRM = (() => { try { const c = new URLSearchParams(location.search).get('vrm'); if (c) sessionStorage.setItem('vrm', c); return sessionStorage.getItem('vrm') || 's56'; } catch (e) { return 's56'; } })(); // 2026-12-20 사용자 "진행해": 한 크기 56px·간격 규칙(.vrs)이 기본, 예전 비교안은 ?vrm=x|f|g
+const VD = (() => { try { const c = new URLSearchParams(location.search).get('card'); if (c) sessionStorage.setItem('vd', c); return sessionStorage.getItem('vd') || 'r'; } catch (e) { return 'r'; } })(); // 2026-12-20 사용자 시안 뒷면(.vc.vr)이 기본, 바로 전 모양은 ?card=c
 const vPro = () => VFULL || localStorage.getItem('vpro') === '1';
 const vOpen = (l, n) => vPro() || isK(l) ? n : Math.min(n, VFREE[l] || 0); // 이 급수에서 공부할 수 있는 단어 수
 
@@ -1579,20 +1632,40 @@ const jaSoften = (segs, ch) => {
 // 겹칠 때만 뒤 낱말을 겹친 만큼(+1px) 띄운다. 겹치지 않으면 한자 사이는 늘 같은 간격
 function vrtGap(el, keep) {
   // 겹치면 먼저 두 후리가나를 각자 한자 끝에 맞을 때까지 좌우로 밀고(앞 것은 왼쪽, 뒤 것은 오른쪽), 그래도 겹치는 만큼만 뒤 한자를 띄운다
-  const rs = [...el.querySelectorAll('ruby')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('rt'); if (t) t.style.removeProperty('--dx'); });
+  const rs = [...el.querySelectorAll('.rb')]; if (!keep) rs.forEach(r => { r.style.marginLeft = ''; const t = r.querySelector('.rtx'); if (t) t.style.removeProperty('--dx'); });
+  // 가운데 자리는 % 나 transform 없이 px 로 직접 넣는다(아이폰 사파리에서도 같은 자리에 오게)
+  rs.forEach(r => { const t = r.querySelector('.rtx'); if (t) t.style.setProperty('--rl', ((r.offsetWidth - t.offsetWidth) / 2).toFixed(1) + 'px'); });
   const dx = t => parseFloat(t.style.getPropertyValue('--dx')) || 0;
+  // 예문 글자 영역(안쪽 여백을 뺀 .ja 상자)의 왼쪽·오른쪽 끝: 후리가나는 이 안을 벗어나지 않는다
+  const cs = getComputedStyle(el), er = el.getBoundingClientRect();
+  const limL = er.left + (parseFloat(cs.paddingLeft) || 0), limR = er.right - (parseFloat(cs.paddingRight) || 0);
+  const rt = rs.map(r => r.querySelector('.rtx'));
+  // 모든 후리가나를 상자 안으로 당긴다(--dx): 한자보다 넓은 후리가나(줄 맨 앞 せんせい·わ 등)는 가운데 정렬만으로 상자 왼쪽 밖으로 나가고,
+  // 이웃을 왼쪽·오른쪽으로 밀 때도 상자 끝을 넘을 수 있어서 실제 자리를 재어 안쪽으로 맞춘다(넘친 만큼 0.1px 단위로 올려 딱 맞춤)
+  const clamp = () => {
+    for (const t of rt) {
+      if (!t) continue;
+      const r = t.getBoundingClientRect(); if (!r.width) continue;
+      const span = limR - limL;
+      if (r.width > span + .05) { t.style.setProperty('--dx', (dx(t) + (limL + limR) / 2 - (r.left + r.right) / 2).toFixed(1) + 'px'); continue; }
+      if (r.left < limL - .05) t.style.setProperty('--dx', (dx(t) + Math.ceil((limL - r.left) * 10) / 10).toFixed(1) + 'px');
+      else if (r.right > limR + .05) t.style.setProperty('--dx', (dx(t) - Math.ceil((r.right - limR) * 10) / 10).toFixed(1) + 'px');
+    }
+  };
+  clamp();
   for (let i = 1; i < rs.length; i++) {
-    const a = rs[i - 1].querySelector('rt'), b = rs[i].querySelector('rt'); if (!a || !b) continue;
+    const a = rt[i - 1], b = rt[i]; if (!a || !b) continue;
     const ra = a.getBoundingClientRect(), rb2 = b.getBoundingClientRect();
     if (Math.abs(ra.top - rb2.top) > 2) continue;
     let ov = ra.right + 1 - rb2.left; if (ov <= .1) continue;
     const ba = rs[i - 1].getBoundingClientRect(), bb = rs[i].getBoundingClientRect();
-    const p = i > 1 && rs[i - 2].querySelector('rt'), rp = p && p.getBoundingClientRect();
-    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) - 5))); // 줄 앞으로 5px 넘게 삐져나가지 않게
+    const p = i > 1 && rt[i - 2], rp = p && p.getBoundingClientRect();
+    let roomA = Math.max(0, ra.right - ba.right); if (rp && Math.abs(rp.top - ra.top) < 2) roomA = Math.min(roomA, Math.max(0, ra.left - rp.right - 1)); roomA = Math.min(roomA, Math.max(0, ra.left - limL)); // 예문 상자 안쪽 왼쪽 끝까지만 왼쪽으로 밀 수 있다
     const mA = Math.min(roomA, ov / 2), mB = Math.min(Math.max(0, bb.left - rb2.left), ov - mA), mA2 = Math.min(roomA, ov - mB);
     a.style.setProperty('--dx', (dx(a) - mA2).toFixed(1) + 'px'); b.style.setProperty('--dx', (dx(b) + mB).toFixed(1) + 'px'); ov -= mA2 + mB;
     if (ov > .1) rs[i].style.marginLeft = ((parseFloat(rs[i].style.marginLeft) || 0) + ov).toFixed(1) + 'px';
   }
+  clamp();
 }
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
@@ -1600,7 +1673,11 @@ function vfit() {
     const el = document.querySelector(sel); if (!el || !el.offsetParent) continue;
     el.querySelectorAll('br.vbr').forEach(b => b.remove());
     el.style.fontSize = '';
-    if (sel === '#vcard .vex .ja' && el.closest('.vc')) vrtGap(el);
+    if (sel === '#vcard .vex .ja' && el.closest('.vc')) {
+      // 아이폰 사파리는 <rt> 위치를 CSS 로 못 옮긴다 → ruby 를 보통 span 으로 바꾼다(한 번만). 글자·강조(mark)는 그대로
+      el.querySelectorAll('ruby').forEach(r => { const rt = r.querySelector('rt'), s = document.createElement('span'), x = document.createElement('span'); s.className = 'rb'; x.className = 'rtx'; x.textContent = rt ? rt.textContent : ''; if (rt) rt.remove(); s.append(...r.childNodes, x); r.replaceWith(s); });
+      vrtGap(el);
+    }
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
     if (sel !== '#vcard #vps') vbal(sel);
@@ -1618,24 +1695,63 @@ function vfit() {
 // 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
 function vcLayout(card) {
   const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
+  const narrow = innerWidth <= 359; // 2026-12-19: 320×568 등 아주 좁은 화면 전용 보정(360px 이상은 손대지 않는다)
   const st = (k, v) => card.style.setProperty(k, v);
   st('--oy', '0px'); st('--y0', '0px'); st('--g1', '0px'); st('--g2', '0px'); st('--g3', '0px'); st('--k', 1);
+  // 좁은 화면: 긴 읽기가 오른쪽 위 🔊 버튼 밑으로 겹치지 않게 왼쪽으로 살짝 옮기고, 그래도 겹치면 글씨를 조금 줄인다(ドライクリーニング 등 20장)
+  const vr0 = card.querySelector('.vread'); if (vr0) { vr0.style.fontSize = ''; vr0.style.paddingRight = ''; const sb = document.getElementById('vsnd');
+    if (narrow && sb) { const rg = document.createRange(); rg.selectNodeContents(vr0);
+      let r = rg.getBoundingClientRect(); const lim = sb.getBoundingClientRect().left - 2, cr = card.getBoundingClientRect();
+      let sh = r.right - lim;
+      if (sh > 0) { const max = Math.max(0, r.left - (cr.left + 6)); sh = Math.min(sh, max); if (sh > 0) { vr0.style.paddingRight = Math.ceil(sh * 2) + 'px'; r = rg.getBoundingClientRect(); } // 글자 가운데 정렬을 유지한 채 오른쪽 여백으로 왼쪽으로 민다(상자 폭은 그대로)
+        let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
   const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
   const hun = () => {
-    // 2026-12-19 사용자: 짧은 예문(お世話になりました 한 줄+번역 한 줄)이 상자 위에 붙어 보임 → 예문·번역 묶음을 상자 위아래 가운데에
-    const ex = card.querySelector('.vex'), ja = ex && ex.querySelector('.ja'), ko = ex && ex.querySelector('.kor'), bx = card.querySelector('.vsec');
-    if (ja && bx) {
-      // 줄 상자가 아니라 글자 자체(후리가나 위 끝 ~ 번역 마지막 줄 아래 끝)가 상자 가운데 오게: 글자 범위로 재서 옮긴다
-      ex.style.setProperty('--exy', '14px');
-      const rg = document.createRange(); let t = Infinity, b = -Infinity;
-      for (const el of [ja, ko]) { if (!el) continue; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('button')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); } } }
-      const br = bx.getBoundingClientRect();
-      if (t < b) ex.style.setProperty('--exy', Math.max(4, Math.round(14 + (br.top + br.bottom) / 2 - (t + b) / 2)) + 'px');
-    }
-    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > 6) { f -= .25; sp.style.fontSize = f + 'px'; } });
-    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
+    // 첫 줄 후리가나/일본어가 늘 상자 위 같은 자리(위 16px, 志 기준)에서 시작하도록 CSS 상단 여백 21px 고정
+    card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } }); // 좁은 화면은 타일 글씨가 5.5px(11px×--k 0.5)이라 4px 까지 더 줄일 수 있게
+    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
+    if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
+  // 2026-12-20 시안 비교 ?vrm=s56 등: 단어·읽기 글씨는 한 크기로 고정(줄이지 않음), 폭이 넘치는 몇 장만 가로로만 눌러 담는다(높이·자리는 모든 카드 같음)
+  const vrFix = S => { const rd = card.querySelector('.vread'), cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d')), r1 = v => Math.round(v * 10) / 10 + 'px';
+    const sq = e => { e.style.transform = ''; e.style.textAlign = ''; if (e.scrollWidth > e.clientWidth + .5) { const r = e.clientWidth / e.scrollWidth; e.style.textAlign = 'left'; e.style.transformOrigin = '0 0'; e.style.transform = `scaleX(${r.toFixed(3)})`; } };
+    const base = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('世'); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; return rr ? rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent : 0; };
+    if (rd) { rd.style.fontSize = '16px'; sq(rd); }
+    if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
+    { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || 'a'; // 2026-12-20 사용자 "1안으로 병합해": 긴 단어는 높이 56px 그대로 두고 양옆 28px 안쪽까지 가로로만 좁힘(?vrw=b 는 글씨를 줄이는 안) // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
+      if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
+      else if (mode === 'b' && sw > Wm) { wd.style.fontSize = (F * Wm / sw).toFixed(1) + 'px'; sq(wd); }
+      else sq(wd); }
+    card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
+    const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
+    const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
+    const f = parseFloat(getComputedStyle(wd).fontSize); let dz = 0; if (f < F - .1) { cv.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const m2 = cv.measureText('世'); dz = asc - m2.actualBoundingBoxAscent; } // 사용자(12-20 05:52 "여기 벌어지는 게 더 싫어"): 가운데 대신 윗선을 짧은 단어와 같게, 남는 틈은 아래로 // 2026-12-20 사용자 "간격 벌어지는 건 어쩔 수 없어?": 줄어든 긴 단어는 56px 줄의 세로 가운데에 놓아 남는 틈을 위아래로 나눈다
+    card.style.setProperty('--wt', r1(top0 + asc - base(wd) - dz));
+    const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + gp + 6 + ma - base(mn))); } };
+  const vrFit = () => { if (/^s\d+$/.test(VRM)) return vrFix(+VRM.slice(1)); const rd = card.querySelector('.vread'); if (rd) { rd.style.fontSize = ''; let f = parseFloat(getComputedStyle(rd).fontSize); while (rd.scrollWidth > rd.clientWidth + .5 && f > 8) { f -= .5; rd.style.fontSize = f + 'px'; } } if (!wd) return; wd.style.fontSize = ''; let f = parseFloat(getComputedStyle(wd).fontSize); while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } 
+    // 2026-12-20 사용자 "단어 길이마다 왜 위치가 바뀌어, 고정 안 돼?": 단어가 작아져도 글자 윗선이 읽기 바로 밑(6px) 같은 자리에 오게 맞춘다(잉크 기준)
+    card.style.setProperty('--wt', '0px'); card.style.setProperty('--rt', '0px'); if (rd) { const cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d'));
+      const ink = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(e.textContent); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; if (!rr) return null; const base = rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent; return [base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent]; };
+      const a = ink(rd), b = ink(wd), mn = card.querySelector('.vfront .vmean'), c = mn && ink(mn);
+        // 2026-12-20 사용자 "단어랑 한글 뜻 왜 움직여? 단어 길이 때문에 안 변하게": 단어는 '72px 한자 한 줄'이 들어갈 칸의 세로 가운데, 뜻은 그 칸 12px 밑에 늘 같은 자리
+        if (a && b) { const cs = getComputedStyle(wd), full = parseFloat(getComputedStyle(card).getPropertyValue('--wf')) || 72, hz = parseFloat(card.style.getPropertyValue('--hz')) || 0;
+          cv.font = `${cs.fontWeight} ${full - hz * 1.1}px ${cs.fontFamily}`; const m = cv.measureText('世'), kH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, top0 = a[1] + 6;
+          // 2026-12-20 사용자 "세대 위엔 붙어 있고 드라이클리닝 위엔 엄청 떨어져": 단어 글자 윗선을 모든 카드에서 읽기 6px 밑에 맞춘다(뜻 자리는 그대로)
+          const wH = b[1] - b[0], r1 = v => Math.round(v * 10) / 10 + 'px';
+          // 시안 비교(?vrm=f|g): f = 뜻이 단어 아랫선 12px 밑을 따라옴 / g = 읽기·단어·뜻 묶음 간격을 같게 하고 묶음째 칸 가운데
+          if (VRM === 'g') { const d = (kH - wH) / 2; card.style.setProperty('--rt', r1(d)); card.style.setProperty('--wt', r1(top0 + d - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + d + wH + 12 - c[0])); }
+          else { card.style.setProperty('--wt', r1(top0 - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + (VRM === 'f' ? wH : kH) + 12 - c[0])); } }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
+  if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && innerHeight >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    const vs = !!card.closest('.vrs') && innerHeight >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
+    const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
+    const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
+    const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
+    if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
+    vrFit(); hun(); return; }
   if (H >= N - 14) { st('--oy', (H >= 800 ? Math.round((H - N) / 2) : 0) + 'px'); hun(); return; } // 폰은 레퍼런스 좌표 그대로(위에 붙임), 아이패드만 가운데
   let d = N - 14 - H; // 아래 여백(레퍼런스 22px)은 8px 까지 쓸 수 있다
   const take = (k, max) => { const v = Math.min(max, d); st(k, v + 'px'); d -= v; };
@@ -1731,6 +1847,11 @@ function vbal(sel) {
     const sg = [...el.querySelectorAll('.jsg')], wg = sg.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0));
     if (sg.length > 1 && Math.abs(wg.reduce((a, b) => a + b, 0) - total) < 2) { let [b2, w2] = pick(sg, wg, true); if (w2 === Infinity) [b2, w2] = pick(sg, wg, true, true); if (w2 <= avail + 1) { sp = sg; best = b2; bestW = w2; } }
   }
+  // 2026-12-20 사용자 "예문 상자 긴 문장 줄맞춤": 두 줄 예문도 쉼표(、)로 끊어 두 줄에 다 들어가면 쉼표 뒤에서 넘긴다(一戸建てに住む世帯より、/ マンションに住む世帯のほうが増えている。)
+  if (el.closest('.vc')) { const cut = [];
+    for (const list of [sp, [...el.querySelectorAll('.jsg')]]) { const lw = list.map(x => [...x.getClientRects()].reduce((a, r) => a + r.width, 0)), tt = lw.reduce((a, b) => a + b, 0); if (Math.abs(tt - total) > 2) continue; let acc = 0;
+      list.forEach((x, k) => { if (k && /、$/.test(list[k - 1].textContent) && acc <= avail - 3 && tt - acc <= avail - 3) cut.push([Math.abs(acc - tt / 2), list, k, Math.max(acc, tt - acc)]); acc += lw[k]; }); }
+    if (cut.length) { cut.sort((a, b) => a[0] - b[0]); [, sp, best, bestW] = cut[0]; } }
   let fs = parseFloat(cs.fontSize);
   if (!single && bestW > avail + 1) { fs = Math.max(12, Math.floor(fs * avail / bestW * 10) / 10); el.style.fontSize = fs + 'px'; }
   const br = document.createElement('br'); br.className = 'vbr';
@@ -1797,7 +1918,7 @@ function vocab(l, ci) {
     localStorage.setItem('vlast', `${l}-${ci}`);
     // 머리줄은 급수·회독과 '홈' 버튼만. 맞힘/틀림과 🔊·⚙ 은 카드 위 줄로, 보기 토글 4개와 정식 버전 안내는 ⚙ 설정 창 안에, 무료 표시는 진행 바 옆에 작게
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
-    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
+    app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' + (/^s\d+$/.test(VRM) ? ' vrs' : '') : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
