@@ -387,7 +387,7 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
    keep-all 로 낱말 중간 끊김을 막고, anywhere(사파리 15.4+·크롬) 로 한 줄보다 긴 덩어리만 예외적으로 끊는다 */
 .vex,.vex .ja,.vex .kor{min-width:0;max-width:100%;box-sizing:border-box}
 .vfex{display:block;width:100%;margin-top:.75rem;color:var(--sub);line-height:1.7;text-align:center;font-size:clamp(1rem,calc((84cqw - 4rem) / var(--m,20)),1.28rem)}
-.vcard.open .vfront{flex:0 0 auto;padding:.15rem 0 .5rem}.vcard.open .vword{font-size:min(calc(84cqw / var(--n,2)),14dvh,6.6rem)}.vcard.open .vtop .vsum,.vcard.open .vtop .vst{display:none} /* 뒷면은 상태 표시를 접고 설정 버튼만 남긴다 */.vcard.open .vtap,.vcard.open .vfex{display:none} /* 뒷면에는 예문이 상자 안에 한 번만 */
+.vcard.open .vfront{flex:0 0 auto;padding:.15rem 0 .5rem}.vcard.open .vword{font-size:min(calc(84cqw / var(--n,2)),14dvh,6.6rem)}.vcard.open .vtop .vst{display:none} /* 뒷면은 급수 추정 표시만 접는다. ✓/✗ 수는 앞뒤 모두 보임(2026-12-20 사용자) */.vcard.open .vtap,.vcard.open .vfex{display:none} /* 뒷면에는 예문이 상자 안에 한 번만 */
 .vbk[hidden]{display:none}
 .vbk{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.5rem;min-height:0;border-top:1px dashed var(--line);padding-top:.5rem}
 .vmean{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:clamp(1.3rem,3.9dvh,1.9rem);text-align:center}
