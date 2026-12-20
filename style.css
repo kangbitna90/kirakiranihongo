@@ -1201,7 +1201,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc #vcard.open .vpics{position:absolute;left:8px;right:8px;top:calc(var(--oy) + 428px - var(--y0) - var(--g1) - var(--g2));height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;display:block}
 .vc #vcard.open .vpks{display:flex;justify-content:center;gap:9px;height:calc(93px * var(--k))}
 .vc #vcard.open .vpk{flex:0 0 auto;width:calc(73px * var(--k));height:calc(93px * var(--k));box-sizing:border-box;padding:calc(5px * var(--k)) calc(5px * var(--k)) 0;border:2px solid var(--accent);border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:0;max-width:none}
-.vc #vcard.open .vpk.on{background:var(--soft)}
+.vc #vcard.open .vpk:not(.on){border-color:var(--line)}.vc #vcard.open .vpk.on{background:var(--card)} /* 2026-12-20 사용자 1안: 그림 칸은 모두 흰 바탕, 선택은 주황 테두리로만 */
 .vc #vcard.open .vpk img{width:calc(59px * var(--k));height:calc(59px * var(--k));max-width:none;max-height:none;border-radius:8px;object-fit:contain}
 .vc #vcard.open .vpk span{display:block;max-width:100%;height:calc(25px * var(--k));line-height:calc(25px * var(--k));font-size:calc(11px * var(--k));white-space:nowrap;overflow:hidden}
 .vc #vcard.open .vpk b{font-size:calc(15px * var(--k))}
