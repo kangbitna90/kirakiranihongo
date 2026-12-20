@@ -984,11 +984,11 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 .vcv2 .cvlogo svg{width:25px;height:25px}
 .vcv2 .cvname{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:auto}
 .vcv2 .cvbadge{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cvod);background:rgba(255,255,255,.72);border:1.5px solid #FFD9B4;padding:6px 13px 4px;line-height:1.3;border-radius:999px;white-space:nowrap}
-.vcv2 .cveye{margin:clamp(12px,2.6dvh,26px) 0 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--cvod)}
+.vcv2 .cveye{margin:clamp(12px,2.6dvh,16px) 0 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--cvod)}
 .vcv2 .cveye::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--cvo)}
-.vcv2 .cvh{margin:clamp(8px,1.4dvh,14px) 0 0;font-size:clamp(30px,5.4dvh,50px);line-height:1.14;font-weight:900;letter-spacing:-.035em;color:var(--cvn);text-align:left}
+.vcv2 .cvh{margin:8px 0 0;font-size:clamp(30px,5.4dvh,50px);line-height:1.14;font-weight:900;letter-spacing:-.035em;color:var(--cvn);text-align:left}
 .vcv2 .cvh em{font-style:normal;color:var(--cvo)}
-.vcv2 .cvsub{margin:clamp(7px,1.4dvh,14px) 0 0;font-size:clamp(14px,1.9dvh,16.5px);line-height:1.5;font-weight:500;color:var(--cvns);letter-spacing:-.01em}
+.vcv2 .cvsub{margin:clamp(7px,1.4dvh,8px) 0 0;font-size:clamp(14px,1.9dvh,16.5px);line-height:1.5;font-weight:500;color:var(--cvns);letter-spacing:-.01em}
 .vcv2 .cvstage{position:relative;margin-top:clamp(6px,1.6dvh,16px);padding:12px 0 6px}
 .vcv2 .cvsp{position:absolute;color:var(--cvo);pointer-events:none;animation:cvtw 2.6s ease-in-out infinite}
 .vcv2 .cvsp svg{display:block;width:100%}
@@ -1048,7 +1048,14 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 
 /* 2026-12-17 사용자: 아래 버튼을 위로(남는 높이를 버튼 위 5 : 아래 7로 나눔), 알약은 그림 카드처럼 테두리 없이 그림자만, 세 칸 같은 폭 */
 .vcv2 .cvgap{flex:5 0 0}
-.vcv2 .cvin::after{content:"";flex:7 0 0}
+.vcv2 .cvin::after{content:none}
+/* 2026-12-19 사용자: 대문 아래 가운데에 저작권 문구(2번 짧은 문구). 버튼 아래 남는 칸(7)을 이 문단이 대신 차지하고 글자는 그 칸 한가운데 → 버튼 위치는 그대로 */
+.vcv2 .cvcopy{flex:7 0 0;margin:0;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:12px;letter-spacing:.04em;font-weight:500;color:#93A2B8;white-space:nowrap}
+.standalone .vcv2 .cvcopy{transform:translateY(11px)}/* 홈 화면 모드: 사용자가 고른 예시 그림 위치(공부법 보기 아래 26px)에 맞춤 */
+/* 사용자 "그래도 넣어야지": 작은 화면에서도 숨기지 않음. 문구 줄 14px는 늘 확보하고, 모자라는 높이는 '공부법 보기' 칸(·700 이하는 그림 칸 여백)에서 덜어 넘침이 늘지 않게 */
+.vcv2 .cvcopy{min-height:14px}
+@media (max-height:760px){.vcv2 .cvhow{min-height:30px;margin-top:2px}}
+@media (max-height:700px){.vcv2 .cvstage{padding:6px 0 2px}.vcv2 .cvpills{margin-top:14px}}
 .vcv2 .cvcta{margin-top:0}
 .vcv2 .cvpills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .vcv2 .cvpills li{justify-content:center;border:0;padding-left:5px;padding-right:6px;gap:5px;font-size:13px;box-shadow:0 7px 14px rgba(146,84,20,.12),0 2px 4px rgba(146,84,20,.07)}
