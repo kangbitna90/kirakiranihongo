@@ -1308,7 +1308,7 @@ function vocabHome() {
      ${tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">계속 →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
      <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div></div>
-     <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
+     <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="yhm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="yhbar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="yhtag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
      ${INAPP && vPro() ? '' : iapButtons()}</div></div>`;
