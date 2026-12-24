@@ -2032,7 +2032,8 @@ function vocab(l, ci) {
       sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
       document.getElementById('vreset').onclick = () => {
         if (!confirm(`${vname(l)} ${ci + 1}장 회독 기록을 지우고 1회독부터 다시 할까요?`)) return;
-        delete VCH[l + '-' + ci]; saveVCH(); vocab(l, ci);
+        // 장 기록뿐 아니라 이 장 단어의 본 횟수·알아요 기록도 지워야 '새 단어'부터 다시 시작한다(예전엔 'N번 봄'과 홈의 알아요 수가 남았다)
+        delete VCH[l + '-' + ci]; saveVCH(); for (const w of rows) delete VS[vkey(w)]; saveVS(); vocab(l, ci);
       };
     }
     if (!rows.length) {
