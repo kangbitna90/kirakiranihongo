@@ -250,7 +250,9 @@ def same_sound(ch, n=10):
     return out[:n], len(out)
 
 # ---------- 페이지 조각 ----------
-def head(title, desc, canonical, og_image=None, extra=''):
+def head(title, desc, canonical, og_image=None, extra='', ads=True):
+    # ads=False: 문의·약관처럼 읽을거리가 아닌 안내 페이지에는 광고 스크립트를 넣지 않는다 (애드센스 '게시자 콘텐츠가 없는 화면에 광고' 사유, 2026-12-24)
+    ad = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>\n' if ads else ''
     og_img = f'\n<meta property="og:image" content="{og_image}">' if og_image else ''
     return f'''<!doctype html>
 <html lang="ko">
@@ -271,8 +273,7 @@ def head(title, desc, canonical, og_image=None, extra=''):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/style.css?v={V}">
+{ad}<link rel="stylesheet" href="/style.css?v={V}">
 {extra}</head>
 <body class="static">
 '''
@@ -1227,7 +1228,7 @@ def build_ads():
 def doc_page(slug):
     title, body, desc = PAGES[slug]
     url = f'{SITE}/{slug}/'
-    return head(title, desc, url) + header() + '<main class="doc">' + body + '</main>\n' + footer() + '</body>\n</html>\n'
+    return head(title, desc, url, ads=slug in ('about', 'guide')) + header() + '<main class="doc">' + body + '</main>\n' + footer() + '</body>\n</html>\n'
 
 
 # ---------- 파일 쓰기 ----------
