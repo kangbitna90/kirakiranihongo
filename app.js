@@ -1601,7 +1601,7 @@ const VG = [
     ['<b>한자</b>를 누르면 단어 발음이 나와요.', '<b>예문</b>을 누르면 문장을 읽어 줘요.', '카드 위 <b>🔊</b>를 누르면<br>소리를 끄고 켤 수 있어요.']],
   ['그림으로 기억하기', () => `<div class="vgpics">${['日', '本'].filter(c => byChar.has(c)).map(c => `<figure>${vpic(c)}<figcaption><b lang="ja">${c}</b> ${esc(K[byChar.get(c)][6][0])}</figcaption></figure>`).join('')}</div>`,
     ['뜻을 펼치면 단어에 든 한자의<br>연상 그림이 나와요.', '그림을 누르면<br>그 한자의 연상 문장을 볼 수 있어요.', '그림과 함께 떠올리면<br>한자가 오래 기억에 남아요.']],
-  ['⚙ 설정으로 보기 바꾸기', () => `<div class="vgset"><p class="vgsh"><span class="vggear">${VGEAR}</span>카드 뒷면에 보일 것</p>${VT.map(([, t], n) => `<span>${t}<i class="${n === 0 ? 'off' : ''}"></i></span>`).join('')}</div>`,
+  ['⚙ 설정으로 보기 바꾸기', () => `<div class="vgset"><p class="vgsh"><span class="vggear">${VGEAR}</span>설정</p>${VT.map(([, t], n) => `<span>${t}<i class="${n === 0 ? 'off' : ''}"></i></span>`).join('')}</div>`,
     ['카드 오른쪽 위 <b>⚙</b>를 누르면<br>설정 창이 열려요.', '<b>히라가나·한글 뜻·예문·연상 그림</b>을<br>하나씩 켜고 꺼요.', '히라가나를 끄면 읽기 연습,<br>한글 뜻을 끄면 뜻 연습이 돼요.', '이 장 기록을 지우고<br>1회독부터 다시 할 수도 있어요.']],
   ['글씨체 바꾸기', () => `<div class="vfts vgfts">${VFT.map(([k, t]) => `<span class="vft"><b class="jf${k || 'base'}" lang="ja">日本</b>${t}</span>`).join('')}</div>`,
     ['카드 오른쪽 위 <b>⚙</b>를 누르면<br>맨 위에서 글씨체를 골라요.', '<b>기본</b>은 획이 또렷한 글씨예요.', '<b>시험지폰트</b>는 시험지처럼<br>획 끝이 뾰족한 글씨예요.', '<b>둥근 글씨</b>는<br>획이 둥글고 부드러운 글씨예요.']],
@@ -2031,7 +2031,7 @@ function vocab(l, ci) {
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
     app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' + (/^s\d+$/.test(VRM) ? ' vrs' : '') : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
-     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정">${vfontRow()}<b class="vsh">${KA ? '카드 설정' : '카드 뒷면에 보일 것'}</b>
+     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정">${vfontRow()}
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${KA ? `<label class="sw vrow"><span>소리</span><input type="checkbox" id="ksnd"${vSnd() ? ' checked' : ''}><i></i></label>` : ''}
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
