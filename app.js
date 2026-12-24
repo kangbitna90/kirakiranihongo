@@ -1806,6 +1806,8 @@ function vfit() {
 }
 // 뒷면 연상 그림 크기를 카드에 꽉 차게 맞춘다: 크게 시작해서, 카드 아래로 넘치는 동안 조금씩 줄인다(연상 문장까지 카드 안에)
 // 레퍼런스 고정 배치(.vc): 카드 높이에 맞춰 위치 변수만 정한다. 카드마다 같은 값이 나온다(카드 높이는 기기마다만 다름)
+// 휴대폰 가로 화면(2026-12-25)은 .vapp 을 세로 화면 높이로 그리고 위아래로 민다 → 화면 높이 대신 실제로 그린 높이로 판단
+function vcVH() { const a = document.querySelector('.vapp'); return Math.max(innerHeight, a ? a.clientHeight : 0); }
 function vcLayout(card) {
   const H = card.clientHeight, N = 600; // 레퍼런스 카드 높이
   const narrow = innerWidth <= 359; // 2026-12-19: 320×568 등 아주 좁은 화면 전용 보정(360px 이상은 손대지 않는다)
@@ -1840,7 +1842,7 @@ function vcLayout(card) {
       else sq(wd); }
     card.style.setProperty('--wt', '0px'); card.style.setProperty('--mt', '0px');
     const cs = getComputedStyle(wd); cv.font = `${cs.fontWeight} ${F}px ${cs.fontFamily}`; const m = cv.measureText('世'), asc = m.actualBoundingBoxAscent, kH = asc + m.actualBoundingBoxDescent;
-    const gp = innerHeight >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
+    const gp = vcVH() >= 640 ? 14 : 8, top0 = (rd ? base(rd) + 2 : 0) + gp; // 읽기 글자 아래 끝(기준선 +2px)에서 8px 밑이 단어(한자) 윗선
     const f = parseFloat(getComputedStyle(wd).fontSize); let dz = 0; if (f < F - .1) { cv.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const m2 = cv.measureText('世'); dz = asc - m2.actualBoundingBoxAscent; } // 사용자(12-20 05:52 "여기 벌어지는 게 더 싫어"): 가운데 대신 윗선을 짧은 단어와 같게, 남는 틈은 아래로 // 2026-12-20 사용자 "간격 벌어지는 건 어쩔 수 없어?": 줄어든 긴 단어는 56px 줄의 세로 가운데에 놓아 남는 틈을 위아래로 나눈다
     card.style.setProperty('--wt', r1(top0 + asc - base(wd) - dz));
     const mn = card.querySelector('.vfront .vmean'); if (mn) { const mc = getComputedStyle(mn); cv.font = `${mc.fontWeight} ${mc.fontSize} ${mc.fontFamily}`; const ma = cv.measureText('한').actualBoundingBoxAscent; card.style.setProperty('--mt', r1(top0 + kH + gp + 6 + ma - base(mn))); } };
@@ -1858,8 +1860,8 @@ function vcLayout(card) {
           if (VRM === 'g') { const d = (kH - wH) / 2; card.style.setProperty('--rt', r1(d)); card.style.setProperty('--wt', r1(top0 + d - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + d + wH + 12 - c[0])); }
           else { card.style.setProperty('--wt', r1(top0 - b[0])); if (c) card.style.setProperty('--mt', r1(top0 + (VRM === 'f' ? wH : kH) + 12 - c[0])); } }} }; // 시안 뒷면: 큰 단어(84px)도 폭을 넘을 때만 줄이고, 윗선을 읽기 밑에 고정
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
-    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && innerHeight >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
-    const vs = !!card.closest('.vrs') && innerHeight >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
+    st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && vcVH() >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
+    const vs = !!card.closest('.vrs') && vcVH() >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
     const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
     const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
