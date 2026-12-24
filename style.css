@@ -158,7 +158,7 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .kety .roles{margin:.05rem 0 0}
 .kety .exp{margin:.1rem 0 0}.exp .sen{display:block}.exp .sen+.sen{margin-top:.3rem} /* 해설은 한 문장씩 줄을 바꾼다 */
 .kety .chain{width:fit-content;max-width:100%;margin:1.1rem 0 0;padding:.55rem 1.1rem;line-height:1.7}
-.kety .note{margin:.9rem 0 0}
+.kety .note{margin:.9rem 0 0}.kety .note.exp{margin:.9rem 0 0;font-size:.9rem}.note.exp .sen+.sen{margin-top:.15rem} /* 주석도 해설과 같은 줄바꿈 기준(문장마다 한 줄, 뜻 자리에서 넘김) */
 .kinfo dl.read{flex:1}
 /* 한국어는 단어 단위로 끊는다 (벼를 거두어… / 나·이 처럼 단어 중간에서 갈라지지 않게) */
 .khead,.kcols,.sh,.excols,.topbar,.chain,.exp,.note,.story,.kmean,.hint,.kor,.wko,.say,.step p,.lvtop p,.eytxt,footer{word-break:keep-all;overflow-wrap:break-word}

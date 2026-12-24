@@ -953,7 +953,7 @@ def kanji_page(ch):
     if chain:
         ety.append(f'<p class="chain">{flow(chain)}</p>')
     if note:
-        ety.append(f'<p class="note">{escKo(mod_glue(note))}</p>')
+        ety.append('<p class="note exp">' + ' '.join(f'<span class="sen">{clause_html(x)}</span>' for x in re.split(r'(?<=[.!?])\s+', str(note).strip())) + '</p>')  # 주석도 해설과 같은 줄바꿈 기준
     ety.append('</div></div></section>')
 
     # 부품 조합 (formula)
