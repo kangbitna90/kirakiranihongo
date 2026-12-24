@@ -397,6 +397,7 @@ def _sen_html(inner):
         tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
     t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
     t = MODGLUE.sub(_glue, t)
+    t = re.sub('([)）」』”’])(?=[가-힣])', '\\1\u2060', t)  # 닫는 괄호·따옴표 뒤 조사(…語)는, 「虎」를)가 혼자 다음 줄로 떨어지지 않게 낱말 이음표를 넣는다
     sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
     def end_clause():
         nonlocal buf, cl
