@@ -7,21 +7,39 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // 보이지 않는 끊지 않는 연결자(WORD JOINER)를 넣는다. 화면에는 보이지 않고, 데이터 파일은 건드리지 않는다.
 const escKo = s => esc(s).replace(/\u2060/g, '').replace(/([^\s(])\((?=[^)]{0,8}\))/g, '$1\u2060(').replace(/\)(?=[가-힣])/g, ')\u2060').replace(/([」』’”])(?=[가-힣])/g, '$1\u2060'); // 月(달)·「虎」를: 괄호 앞과 닫는 괄호·낫표 뒤 조사에서 줄이 끊기지 않게 (tools/build_static.py escKo 와 같은 규칙)
 // 꾸미는 말(…하는, …한, …의) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다. 두 낱말 합이 14자 이하일 때만 (build_static.py MODGLUE 와 같은 규칙)
-// 줄 끝에 와도 되는 것은 조사·이음 어미로 끝난 말뿐: 꾸미는 말(받침 ㄴ·ㄹ, …는, 목록)과 홑이름씨는 다음 낱말과 붙인다(덩어리 16자까지: 폭 320 휴대폰 한 줄). tools/build_static.py mod_glue 와 같은 규칙.
-const MODE = /(?:의|하는|되는|있는|없는|않는|같은|아는|보는|쓰는|쓰이는|나오는|남기는|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)$/, MODNOT = /(?:을|를|일|만|뿐|란|면|런|에서는|에는|로는|에선|해자는|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는|한국어는|이는|그러나|하지만|또한|한편|본떴는지는|때문|부분|처음|다음|지금|오늘|사람|마을|가을|겨울|본래|원래|함께|모두|다시|따로|서로|각각|아직|이미|매우|가장|주로|바로|새로|처럼|보다|마다|부터|까지|조차|대신|동안|때문에|그리고|여기서|거기서)$/, MOD1 = new Set('큰 두 세 네 그 이 저 한 새 옛 각 단 온 첫 여러 이런 그런 어떤 모든 다른'.split(' ')), CHUNKEND = new Set([...'씩이가을를은는에의로와과도서고며면게지해어아여히리나든데니라다요께만뿐란써봐워져쳐켜려러록듯채때중뒤위앞곧또및즉등후더']), MODNOUN = /(?:소리|머리|자리|거리|다리|꼬리|무리|뿌리)$/, MOD1NOT = new Set('곧 또 및 즉 등 때 뒤 위 앞 중 후 더 왜 꼭 다'.split(' '));
-const isMod = w => w.length === 1 ? !MOD1NOT.has(w) && w >= '가' && w <= '힣' : MOD1.has(w) ? true : MODNOT.test(w) ? false : MODE.test(w) || w.endsWith('는') || MODNOUN.test(w) || [4, 8].includes((w.charCodeAt(w.length - 1) - 0xAC00) % 28) || !CHUNKEND.has(w[w.length - 1]);
+// 줄 끝에 와도 되는 것은 조사·이음 어미로 끝난 말뿐: 꾸미는 말(받침 ㄴ·ㄹ, …는, 목록)·홑이름씨·부사는 다음 낱말과, 문장 끝 서술어는 앞말과 붙인다(덩어리 너비 16자까지: 폭 320 휴대폰 한 줄). tools/build_static.py mod_glue 와 같은 규칙.
+const MODE = /(?:의|하는|되는|있는|없는|않는|같은|아는|보는|쓰는|쓰이는|나오는|남기는|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)$/, MODNOT = /(?:을|를|일|만|뿐|란|면|런|에서는|에는|로는|에선|해자는|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는|한국어는|이는|그러나|하지만|또한|한편|본떴는지는|때문|부분|처음|다음|지금|오늘|사람|마을|가을|겨울|본래|원래|처럼|보다|마다|부터|까지|조차|대신|동안|때문에|그리고|여기서|거기서)$/, MOD1 = new Set('큰 두 세 네 그 이 저 한 새 옛 각 단 온 첫 여러 이런 그런 어떤 모든 다른'.split(' ')), CHUNKEND = new Set([...'씩이가을를은는에의로와과도서고며면게지해어아여히리나든데니라다요께만뿐란써봐워져쳐켜려러록듯채때중뒤위앞곧또및즉등후더']), MODNOUN = /(?:소리|머리|자리|거리|다리|꼬리|무리|뿌리|가지|^에도)$/, MOD1NOT = new Set('곧 또 및 즉 등 때 뒤 위 앞 중 후 더 왜 꼭 다 뿐 채 듯 데'.split(' '));
+const MODADV = new Set('따로 함께 다시 모두 서로 각각 아직 이미 매우 가장 주로 바로 새로 널리 흔히 특히 잘 더 덜 안 못 다'.split(' '));
+const isMod = w => MODADV.has(w) || MOD1.has(w) ? true : w.length === 1 ? !MOD1NOT.has(w) && w >= '가' && w <= '힣' : MODNOT.test(w) ? false : MODE.test(w) || w.endsWith('는') || MODNOUN.test(w) || [4, 8].includes((w.charCodeAt(w.length - 1) - 0xAC00) % 28) || !CHUNKEND.has(w[w.length - 1]);
+const wlen = x => { let n = 0; for (const c of x) n += c.codePointAt(0) >= 0x1100 ? 1 : .5; return n; }; // 화면 너비 어림: 한글·한자 1, 그 밖 0.5
+const GLUECAP = 16;
+// 짧은 따옴표 말은 안에서 줄이 갈라지지 않게 한 덩어리로. 붙은 꾸미는 말('…'라는 뜻)까지 합쳐 한도를 넘으면 그대로 둔다
+function quoteGlue(t) {
+  return t.replace(/'[^']+'|‘[^’]+’|“[^”]+”|「[^」]+」/g, (q, a) => { if (q[0] === '「') return wlen(q) <= GLUECAP ? q.replace(/ /g, '\u00a0') : q; const b = a + q.length, pre = t.slice(t.lastIndexOf(' ', a - 1) + 1, a);
+    let e = t.indexOf(' ', b); if (e < 0) e = t.length; const suf = t.slice(b, e); let n = wlen(pre + q + suf);
+    const h = /[가-힣]+$/.exec(suf);
+    if (h && (h[0] === '의' || h[0].length > 1 && isMod(h[0]))) { const e2 = t.indexOf(' ', e + 1); n += .5 + wlen(t.slice(e + 1, e2 < 0 ? t.length : e2)); }
+    return n <= GLUECAP ? q.replace(/ /g, '\u00a0') : q; });
+}
 function modGlue(t) {
-  const re = /([가-힣·]+) (?=(\S+))/g; let out = '', last = 0, unit = 0, started = false, m;
-  while ((m = re.exec(t))) { const w = m[1], end = m.index + m[0].length; let nx = m[2]; const k = nx.indexOf('('); if (k > 0 && !nx.slice(k).includes(')')) nx = nx.slice(0, k);
-    const ts = Math.max(t.lastIndexOf(' ', m.index - 1), t.lastIndexOf('\u00a0', m.index - 1)) + 1, tok = t.slice(ts, end - 1);
-    const cur = (started && last === ts ? unit : 0) + tok.length, label = nx[0] === '「' && w.length <= 4;
-    if (w.length === 1 && tok !== w) continue;
-    if (nx[0] === '¦' || ',.'.includes(tok[tok.length - 1]) || !(label || (isMod(w) && cur + 1 + nx.length <= 16))) continue;
-    out += t.slice(last, end - 1) + '\u00a0'; last = end; unit = cur + 1; started = true; }
+  t = quoteGlue(t);
+  const re = /([가-힣·]+|[\u3400-\u9fff]+) (?=([^ ]+))/g, tend = t.replace(/\s+$/, '').length, ws = t.slice(0, tend).split(' '), L = ws.length;
+  let pen = L > 1 && wlen(ws[L - 2]) + .5 + wlen(ws[L - 1]) <= GLUECAP && !',.'.includes(ws[L - 2].slice(-1)) ? tend - ws[L - 1].length - 1 - ws[L - 2].length : -1; // 문장 끝 서술어는 앞말과 먼저 묶는다
+  let out = '', last = 0, unit = 0, started = false, m;
+  while ((m = re.exec(t))) { const w = m[1], end = m.index + m[0].length, full = m[2]; let nx = full; const k = nx.indexOf('('); if (k > 0 && !nx.slice(k).includes(')')) nx = nx.slice(0, k);
+    const ts = t.lastIndexOf(' ', m.index - 1) + 1, tok = t.slice(ts, end - 1);
+    const han = w[0] >= '\u3400' && w[0] <= '\u9fff'; if (han && tok !== w) continue; // 조사 없이 홀로 쓴 한자(去 부분)는 다음 낱말과 붙인다
+    const cur = (started && last === ts ? unit : 0) + wlen(tok), label = nx[0] === '「' && tok === w && !/[\u3400-\u9fff]/.test(w[0]) && w.length > 1 && w.length <= 4 && !CHUNKEND.has(w[w.length - 1]);
+    if (nx[0] === '¦' || ',.'.includes(tok[tok.length - 1])) continue;
+    const mod = han || isMod(w) && !(w.length === 1 && tok !== w && !MODADV.has(w) && w !== '의'), tail = end + full.length >= tend || '.!?'.includes(full[full.length - 1]), aux = '있없않'.includes(nx[0]);
+    let need = wlen(nx) + (end === pen ? .5 + wlen(ws[L - 1]) : 0);
+    if (end === pen && (mod || label) && cur + .5 + need > GLUECAP && cur + .5 + wlen(nx) <= GLUECAP) { pen = -1; need = wlen(nx); } // 꾸미는 말이 먼저: '…'라는 뜻이 / 나왔습니다
+    if (!(label || (tail && pen >= 0 && ts >= pen) || ((mod || tail || aux) && cur + .5 + need <= GLUECAP))) continue;
+    out += t.slice(last, end - 1) + '\u00a0'; last = end; unit = cur + .5; started = true; }
   return out + t.slice(last);
 }
 // 조사 뒤 약한 경계: 한자·낫표 말 바로 뒤 조사(號를, 「虎」와), 한글 낱말 뒤 조사 가운데 꾸미는 말과 헷갈리지 않는 것
-const PTEND = /[\u3400-\u9fff)」』’”\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$/, PTEND2 = /(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$/, PTNOT = /(?:인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$/;
+const PTEND = /[\u3400-\u9fff)」』’”\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$/, PTEND2 = /(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|[가-힣]{1,}에|[가-힣]{2,}로|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$/, PTTOP = /(?:에서는|해자에서|에는|로는|으로는|해자는|해자도|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는)$/, PTNOT = /(?:새로|따로|서로|바로|주로|대로|스스로|차례로|실로|홀로|절로|별로|도로|인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$/;
 const NS = 'http://www.w3.org/2000/svg';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ko = r => r[5].join('·') || '';
@@ -44,26 +62,35 @@ function flowHTML(text, last = 'b', atomicAll = true) {
 }
 // 해설 문장을 뜻이 끊기는 곳에서 구절(.cl)로 묶는다: 쉼표 뒤(따옴표·괄호·낫표 밖), 그리고 쉼표가 없어도 이음 어미(…보아, …하며, …지만 등) 뒤(.wk, 보조 용언 앞은 제외). 실제로 줄을 바꿀지는 fitCl 이 너비를 재서 정한다.
 // 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
+// 쉼표의 급: 이음 어미·조사 뒤 쉼표는 가장 좋은 자리(false), 이름씨를 늘어놓은 쉼표(등딱지와 발, 꼬리)는 이음 어미 급('wk'), 한자·따옴표 말만 늘어놓은 쉼표(藩主(번주), 廃藩…)는 가장 나중('wk w4')
+const COMMAEND = '며고서데만나로니어아여해면라자게지요다도은는와과에이써뿐때';
+function commaKind(seg) {
+  const w = seg.split(/[ \u00a0]/).pop().replace(/[(][^()]*[)]|'[^']*'|‘[^’]*’|“[^”]*”|「[^」]*」/g, ''), h = w.match(/[가-힣]/g);
+  return !h ? 'wk w4' : COMMAEND.includes(h[h.length - 1]) ? false : 'wk';
+}
 function clauseHTML(text) {
   let s = String(text);
   if (/\s→/.test(s)) return flowHTML(s, 'span', false);
   s = modGlue(s);
-  const WK = /(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$/, AUX = '있없오왔가갔주준줄버놓둔두낸내';
-  const cl = []; let buf = '', q = false, d = 0, wk = false; // cl: [구절, 앞 경계가 약한가]
+  const WK = /(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서|보고|삼고|쓰고|놓고|따라|통해|더해|합쳐|붙여|빌려|바꿔|본떠|그려|줄여|있어|없어|넣어|대해|처럼|뿐|때문에|위해|대신|보면|하면|되면|쓰면|이나|거나|삼아|맡아|담아|모아|받아|잡아|거쳐|걸쳐|쓰여|바뀌어|갈라|잘라|옮겨|굽혀|견주어|엮어|묶어|쌓아|덮어|세워|올려|구워|벌려|들고|보며|[가-힣]{2}고)$/, AUX = '있없오왔가갔주준줄버놓둔두낸내';
+  const cl = []; let buf = '', q = false, d = 0, wk = false, pp = false; // cl: [구절, 앞 경계가 약한가]
   for (let i = 0; i < s.length; i++) {
     const c = s[i]; buf += c;
     if (c === "'") q = !q; else if (c === '‘' || c === '“') q = true; else if (c === '’' || c === '”') q = false;
-    else if ('(（「『'.includes(c)) d++; else if (')）」』'.includes(c)) d = Math.max(0, d - 1);
-    else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push([buf, wk]); buf = ''; wk = false; i++; }
-    else if (c === ' ' && !q && !d && WK.test(buf.slice(0, -1)) && s[i + 1] && !AUX.includes(s[i + 1])) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
-    else if (c === ' ' && !q && !d && s[i + 1] && (PTEND.test(buf.slice(0, -1)) || (PTEND2.test(buf.slice(0, -1)) && !PTNOT.test(buf.slice(0, -1))))) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
+    else if ('(（「『'.includes(c)) { if (c === '(' && !d && !q && !pp && buf[buf.length - 2] === '다' && /^[(](?:[^()]|[(][^()]*[)]){9,}[)]/.test(s.slice(i))) { cl.push([buf.slice(0, -1), wk]); buf = c; wk = 'pp'; pp = true; } else d++; } // 문장 끝 긴 괄호 풀이는 괄호 앞에서 넘길 수 있고(pp), 그 안은 보통 글처럼 구절을 나눈다
+    else if (')）」』'.includes(c)) { if (c === ')' && pp && !d) pp = false; else d = Math.max(0, d - 1); }
+    else if (c === ',' && q && !d && s[i + 1] === ' ') { cl.push([buf, wk]); buf = ''; wk = 'wk w4'; i++; } // 묶지 못한 긴 따옴표 말 안의 쉼표: 가장 나중에 쓰는 자리
+    else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push([buf, wk]); wk = commaKind(buf); buf = ''; i++; }
+    else if (c === ' ' && !q && !d && WK.test(buf.slice(0, -1)) && !/(?:그리|[다라])고$/.test(buf.slice(0, -1)) && s[i + 1] && !AUX.includes(s[i + 1])) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = 'wk'; }
+    else if (c === ' ' && !q && !d && s[i + 1] && (PTEND.test(buf.slice(0, -1)) || PTTOP.test(buf.slice(0, -1)) || (PTEND2.test(buf.slice(0, -1)) && !PTNOT.test(buf.slice(0, -1))))) { const last = buf[buf.length - 2], seg = buf.slice(0, -1); cl.push([seg, wk]); buf = ''; wk = '은는'.includes(last) || PTTOP.test(seg) ? 'wk w3' : '이가'.includes(last) ? 'wk w5' : 'wk w4'; } // 주제(…은/…는) 뒤는 w3, 그 밖의 조사 뒤는 w4
   }
   if (buf) cl.push([buf, wk]);
   // 너무 짧은 구절('즉,' 같은 말, 낱말 나열)은 혼자 한 줄에 남지 않게 옆 구절과 합친다
-  for (let i = 0; i < cl.length - 1;) { if (cl[i][0].length < 10) cl.splice(i, 2, [cl[i][0] + ' ' + cl[i + 1][0], cl[i][1]]); else i++; }
-  if (cl.length > 1 && cl[cl.length - 1][0].length < 8) cl.splice(cl.length - 2, 2, [cl[cl.length - 2][0] + ' ' + cl[cl.length - 1][0], cl[cl.length - 2][1]]);
+  const tier = k => !k || k === 'pp' ? 1 : k.includes('w5') ? 5 : k.includes('w4') ? 4 : k.includes('w3') ? 3 : 2, sep = k => k === 'pp' ? '' : ' '; // 앞뒤 경계 가운데 약한 쪽을 없앤다('회의문자로 / 보고 / 풀이' → '회의문자로 보고 / 풀이')
+  for (let i = 0; i < cl.length - 1;) { if (cl[i][0].length >= 3) i++; else if (i && (tier(cl[i][1]) > tier(cl[i + 1][1]) || (tier(cl[i][1]) === tier(cl[i + 1][1]) && cl[i - 1][0].length < cl[i + 1][0].length))) cl.splice(i - 1, 2, [cl[i - 1][0] + sep(cl[i][1]) + cl[i][0], cl[i - 1][1]]); else cl.splice(i, 2, [cl[i][0] + sep(cl[i + 1][1]) + cl[i + 1][0], cl[i][1]]); }
+  if (cl.length > 1 && cl[cl.length - 1][0].length < 3) cl.splice(cl.length - 2, 2, [cl[cl.length - 2][0] + sep(cl[cl.length - 1][1]) + cl[cl.length - 1][0], cl[cl.length - 2][1]]);
   const nb = t => t.split(/('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)/).map((x, k) => k % 2 ? `<span class="nb">${escKo(x)}</span>` : escKo(x)).join('');
-  return cl.length === 1 ? nb(cl[0][0]) : cl.map(x => `<span class="cl${x[1] ? ' wk' : ''}">${nb(x[0])}</span>`).join(' ');
+  return cl.length === 1 ? nb(cl[0][0]) : cl.map((x, k) => `${k ? sep(x[1]) : ''}<span class="cl${x[1] ? ' ' + x[1] : ''}">${nb(x[0])}</span>`).join('');
 }
 const cell = i => `<a href="#/k/${K[i][0]}" title="${esc(K[i][6][0] || '')}"><span class="ch" lang="ja">${K[i][0]}</span><small>${i + 1} ${esc(K[i][5][0] || '')}</small></a>`;
 const grid = ids => `<div class="grid">${ids.map(cell).join('')}</div>`;
@@ -265,7 +292,7 @@ function explain(e, r) {
   const role = p => `<li><b lang="ja">${esc(p.c)}</b> <span class="role">${esc(p.role)}</span>${p.name && p.name !== p.c ? ' ' + esc(p.name) : ''}</li>`; // 이름을 모르는 부품은 글자와 역할만
   document.getElementById('ety').innerHTML = `<div class="etybody">${e.parts && e.parts.length ? `<ul class="roles">${e.parts.map(role).join('')}</ul>` : ''}
     <div class="etytxt"><p class="exp">${String(e.exp).trim().split(/(?<=[.!?])\s+/).map(s => `<span class="sen">${clauseHTML(s)}</span>`).join(' ')}</p><p class="chain">${flowHTML(e.chain, 'b', false)}</p>
-    ${e.note ? `<p class="note">${escKo(e.note)}</p>` : ''}</div></div>`;
+    ${e.note ? `<p class="note">${escKo(modGlue(e.note))}</p>` : ''}</div></div>`;
   const ety = document.getElementById('ety'); fitCl(ety); document.fonts && document.fonts.ready.then(() => fitCl(ety));
 }
 
@@ -533,25 +560,38 @@ var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTim
 // 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
 // 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
 function fitCl(root){
-  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
   var ss=(root||document).querySelectorAll('.exp .sen');
   for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
-    if(n<2||n>12) continue;
+    if(n<2||n>18) continue;
     sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
-    if(!wide) continue;
     var W=sen.clientWidth-1; if(W<200) continue;
-    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
-    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    // 문장을 한 줄로 펴 놓고(.meas) 구절마다 왼쪽·오른쪽 끝을 잰다: j~k 구절을 한 줄에 두면 너비는 R[k]-L[j]
+    sen.classList.add('meas'); var L=[], R=[], nbig=0, q;
+    for(j=0;j<n;j++){ q=cs[j].getBoundingClientRect(); L[j]=q.left; R[j]=q.right; if(R[j]-L[j]>W) nbig++; }
     sen.classList.remove('meas');
-    if(tot<=W||big) continue;
-    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
-    var best=null, nat=Math.ceil(tot/W), strong=0;
-    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
-    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
-      var cur=w[0], lines=1, minw=1e9, ok=true;
-      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
-      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
-      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    var tot=R[n-1]-L[0]; if(tot<=W) continue;
+    // 넘길 자리 고르기(2026-12-24): 쉼표 뒤 → 이음 어미 뒤(.wk) → 주제 …은/…는 뒤(.w3) → 그 밖의 조사 뒤(.w4) → 주어 …이/…가 뒤(.w5) 순서로 좋은 자리.
+    // 칸에 들어가는 모든 나눔 가운데 점수(나쁜 자리·짧은 줄일수록 큼)가 가장 낮은 것을 고른다.
+    // 약한 자리에서 넘기면서 쉼표를 줄 가운데 남겨 두면 감점: 쉼표가 있는 문장은 쉼표에서 먼저 넘긴다.
+    // 한 줄보다 긴 구절은 혼자 줄을 차지하고(앞뒤에서 넘김) 그 안에서는 브라우저가 낱말 단위로 넘긴다.
+    var best=null, nat=Math.ceil(tot/W), tier=[0], narrow=W<parseFloat(getComputedStyle(sen).fontSize)*26, MINW=narrow?[0,.15,.2,.15,.2,.2]:[0,.2,.3,.15,.3,.3], LAST=[0,.15,.2,.25,.25,.25], COST=[0,0,3,4,6,8];
+    for(j=1;j<n;j++){ var cn=cs[j].classList; tier[j]=cn.contains('w5')?5:cn.contains('w4')?4:cn.contains('w3')?3:cn.contains('wk')?2:1; }
+    // 기준에 맞는 나눔이 없으면(rx=1) 짧은 줄 기준과 줄 수 한도를 풀어서 다시 찾는다: 그래도 뜻 자리에서만 넘긴다
+    for(var rx=0;rx<2&&!best;rx++) for(var m=1;m<(1<<(n-1));m++){
+      // 한 줄보다 긴 구절은 브라우저가 안에서 넘긴다: 그 줄(fz)은 남은 너비를 어림만 하고 짧은 줄 기준을 보지 않는다
+      var cur=R[0]-L[0], lines=1, ok=true, cost=0, weak=false, skip=0, lt=1, fz=false;
+      if(cur>W){ lines+=Math.floor(cur/W); cur=cur%W+W*.1; fz=true; }
+      for(j=1;j<n;j++){
+        if(m>>(j-1)&1){ if(!fz){ if(cur<W*MINW[tier[j]]*(rx?.4:1)){ ok=false; break; } cost+=(1-cur/W)*(1-cur/W)*3; }
+          lines++; cur=R[j]-L[j]; fz=false; lt=tier[j]; cost+=COST[lt]; if(lt>1) weak=true; }
+        else { cur+=R[j]-R[j-1]; if(tier[j]===1) skip++; if(cur>W&&(fz||R[j]-L[j]<=W)){ ok=false; break; } }
+        if(cur>W){ lines+=Math.floor(cur/W); cur=cur%W+W*.1; fz=true; }
+      }
+      if(!ok) continue;
+      if(!fz&&cur<W*LAST[lt]*(rx?.4:1)) continue;
+      if(lines>nat+(narrow?2:1)+nbig+rx*2) continue;
+      cost+=(lines>nat?(lines-nat)*2:0)+(weak?skip*6:0);
+      if(!best||cost<best.c) best={m:m,c:cost};
     }
     if(!best) continue;
     sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
