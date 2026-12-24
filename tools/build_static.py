@@ -382,11 +382,21 @@ fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 # 글에 링크·굵은 글씨 태그가 섞여 있어, 태그 안과 괄호·따옴표 안에서는 나누지 않는다.
 FIT_SCRIPT = '<script>\n' + SCRIPT[SCRIPT.index('function fitCl'):]
 
+# 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
+# 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
+MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은)'
+MODGLUE = re.compile('([가-힣·]*' + MODEND + ') (?=([^ ]+))')
+def _glue(m):
+    w, nx = m.group(1), m.group(2)
+    if len(w) < 2 or len(w) + len(nx) > 14 or '¦' in nx[:1] or '\u00a0' in w: return m.group(0)
+    return w + '\u00a0'
+
 def _sen_html(inner):
     tags = []
     def hide(m):
         tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
     t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
+    t = MODGLUE.sub(_glue, t)
     sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
     def end_clause():
         nonlocal buf, cl
@@ -1131,7 +1141,7 @@ TERMS = '''
 <h1>이용약관</h1>
 
 <h2>제1조 (목적)</h2>
-<p>이 약관은 ¦빛나는 일본어(kirakiranihongo.com, 이하 “사이트”)가 제공하는 ¦일본어·한자 학습 서비스의 이용 조건과 ¦운영자와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
+<p>이 약관은 빛나는 일본어(kirakiranihongo.com, 이하 “사이트”)의 학습 서비스에 대해, 이용 조건과 운영자와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
 
 <h2>제2조 (정의)</h2>
 <ul>
