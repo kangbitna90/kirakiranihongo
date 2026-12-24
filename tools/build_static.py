@@ -113,7 +113,7 @@ KJ = None
 def escKo(s):
     s = esc(s)
     s = s.replace(chr(0x2060), '')
-    s = re.sub('([^\\s(])[(]', lambda m: m.group(1) + chr(0x2060) + '(', s)  # 月(달): 글자와 여는 괄호 사이에서 끊지 않는다
+    s = re.sub('([^\\s(])[(](?=[^)]{0,8}[)])', lambda m: m.group(1) + chr(0x2060) + '(', s)  # 月(달): 글자와 여는 괄호 사이에서 끊지 않는다
     s = re.sub('[)](?=[가-힣])', ')' + chr(0x2060), s)
     s = re.sub('([」』’”])(?=[가-힣])', lambda m: m.group(1) + chr(0x2060), s)  # 「虎」를: 조사가 혼자 다음 줄로 떨어지지 않게
     return s
@@ -170,7 +170,7 @@ def clause_html(text):
     s = str(text or '')
     if re.search(r'\s→', s):
         return flow(s)
-    s = MODGLUE.sub(_glue, s)  # 꾸미는 말 뒤에서는 줄을 넘기지 않는다
+    s = mod_glue(s)  # 꾸미는 말 뒤에서는 줄을 넘기지 않는다
     cl, buf, q, d, i, wk = [], '', False, 0, 0, False  # cl: [구절, 앞 경계가 약한가]
     while i < len(s):
         c = s[i]; buf += c
@@ -417,19 +417,46 @@ fitDoc();
 
 # 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
 # 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
-MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)'
-MODGLUE = re.compile('([가-힣·]*' + MODEND + ') (?=([^ ]+))')
-def _glue(m):
-    w, nx = m.group(1), m.group(2)
-    if len(w) < 2 or len(w) + len(nx) > 14 or '¦' in nx[:1] or '\u00a0' in w: return m.group(0)
-    return w + '\u00a0'
+MODEND = '(?:의|하는|되는|있는|없는|않는|같은|아는|보는|쓰는|쓰이는|나오는|남기는|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)'
+# 꾸미는 말·홑낱말 판별(2026-12-24): 줄 끝에 와도 되는 것은 조사·이음 어미로 끝난 말뿐이다. 그래서
+#  (1) 위 목록으로 끝나는 말, (2) 마지막 글자 받침이 ㄴ·ㄹ 인 말(합쳐진·갈라진·만들·큰 …), (3) …는 으로 끝나는 말(깎는·쓴다는 …)
+# 은 다음 낱말과 붙인다. 다만 주제·목적 조사나 이음 어미로 끝난 말(MODNOT)은 붙이지 않는다. app.js modGlue 와 같은 규칙.
+MODNOT = re.compile('(?:을|를|일|만|뿐|란|면|런|에서는|에는|로는|에선|해자는|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는|한국어는|이는|그러나|하지만|또한|한편|본떴는지는|때문|부분|처음|다음|지금|오늘|사람|마을|가을|겨울|본래|원래|함께|모두|다시|따로|서로|각각|아직|이미|매우|가장|주로|바로|새로|처럼|보다|마다|부터|까지|조차|대신|동안|때문에|그리고|여기서|거기서)$')
+MOD1 = set('큰 두 세 네 그 이 저 한 새 옛 각 단 온 첫 여러 이런 그런 어떤 모든 다른'.split())
+MODWORD = re.compile('([가-힣·]+) (?=(\\S+))')
+_MODE = re.compile(MODEND + '$')
+# 줄 끝에 와도 되는 말의 마지막 글자(조사·이음 어미·부사 끝). 이 글자로 끝나지 않는 한글 낱말(시대·지붕·이름 같은 홑이름씨)은 다음 낱말과 한 덩어리다.
+CHUNKEND = set('씩이가을를은는에의로와과도서고며면게지해어아여히리나든데니라다요께만뿐란써봐워져쳐켜려러록듯채때중뒤위앞곧또및즉등후더')
+MODNOUN = re.compile('(?:소리|머리|자리|거리|다리|꼬리|무리|뿌리)$')
+MOD1NOT = set('곧 또 및 즉 등 때 뒤 위 앞 중 후 더 왜 꼭 다'.split())
+def _is_mod(w):
+    if len(w) == 1: return w not in MOD1NOT and '가' <= w <= '힣'
+    if w in MOD1: return True
+    if MODNOT.search(w): return False
+    if _MODE.search(w) or w.endswith('는') or MODNOUN.search(w): return True
+    if (ord(w[-1]) - 0xAC00) % 28 in (4, 8): return True
+    return w[-1] not in CHUNKEND
+def mod_glue(t):
+    out, last, unit = [], 0, 0  # unit: 지금까지 붙여 온 덩어리 길이(붙인 덩어리는 16자를 넘기지 않는다: 폭 320 휴대폰 한 줄에 들어가는 길이)
+    for m in MODWORD.finditer(t):
+        w, nx = m.group(1), m.group(2)
+        ts = max(t.rfind(' ', 0, m.start()), t.rfind('\u00a0', 0, m.start())) + 1  # 이 낱말이 든 토막의 시작('새다'라는 → 따옴표부터)
+        tok = t[ts:m.end() - 1]
+        cur = (unit if out and last == ts else 0) + len(tok)
+        label = nx[:1] == '「' and len(w) <= 4  # 의미부 「日」: 이름표와 낫표 말은 붙여 둔다
+        k = nx.find('(')
+        if k > 0 and ')' not in nx[k:]: nx = nx[:k]  # 긴 괄호 풀이(…입니다(설문해자: …))는 괄호 앞에서 넘어갈 수 있으므로 괄호 앞까지만 센다
+        if len(w) == 1 and tok != w: continue  # 語)는, 兆는: 조사 한 글자는 꾸미는 말이 아니다
+        if '¦' in nx[:1] or tok[-1:] in ',.' or not (label or (_is_mod(w) and cur + 1 + len(nx) <= 16)): continue
+        out.append(t[last:m.end() - 1] + '\u00a0'); last = m.end(); unit = cur + 1
+    return ''.join(out) + t[last:]
 
 def _sen_html(inner):
     tags = []
     def hide(m):
         tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
     t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
-    t = MODGLUE.sub(_glue, t)
+    t = mod_glue(t)
     t = re.sub('([)）」』”’])(?=[가-힣])', '\\1\u2060', t)  # 닫는 괄호·따옴표 뒤 조사(…語)는, 「虎」를)가 혼자 다음 줄로 떨어지지 않게 낱말 이음표를 넣는다
     sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
     def end_clause():

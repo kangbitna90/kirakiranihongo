@@ -5,9 +5,21 @@ const byChar = new Map(K.map((r, i) => [r[0], i]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 한국어에서 ')' 뒤에 조사가 바로 붙은 말(몸(月)의, 입(口)으로)이 줄 끝에서 갈라지지 않게
 // 보이지 않는 끊지 않는 연결자(WORD JOINER)를 넣는다. 화면에는 보이지 않고, 데이터 파일은 건드리지 않는다.
-const escKo = s => esc(s).replace(/\u2060/g, '').replace(/([^\s(])\(/g, '$1\u2060(').replace(/\)(?=[가-힣])/g, ')\u2060').replace(/([」』’”])(?=[가-힣])/g, '$1\u2060'); // 月(달)·「虎」를: 괄호 앞과 닫는 괄호·낫표 뒤 조사에서 줄이 끊기지 않게 (tools/build_static.py escKo 와 같은 규칙)
+const escKo = s => esc(s).replace(/\u2060/g, '').replace(/([^\s(])\((?=[^)]{0,8}\))/g, '$1\u2060(').replace(/\)(?=[가-힣])/g, ')\u2060').replace(/([」』’”])(?=[가-힣])/g, '$1\u2060'); // 月(달)·「虎」를: 괄호 앞과 닫는 괄호·낫표 뒤 조사에서 줄이 끊기지 않게 (tools/build_static.py escKo 와 같은 규칙)
 // 꾸미는 말(…하는, …한, …의) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다. 두 낱말 합이 14자 이하일 때만 (build_static.py MODGLUE 와 같은 규칙)
-const MODGLUE = /([가-힣·]*(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)) (?=([^ ]+))/g, modGlue = s => s.replace(MODGLUE, (all, w, nx) => w.length < 2 || w.length + nx.length > 14 || w.includes('\u00a0') ? all : w + '\u00a0');
+// 줄 끝에 와도 되는 것은 조사·이음 어미로 끝난 말뿐: 꾸미는 말(받침 ㄴ·ㄹ, …는, 목록)과 홑이름씨는 다음 낱말과 붙인다(덩어리 16자까지: 폭 320 휴대폰 한 줄). tools/build_static.py mod_glue 와 같은 규칙.
+const MODE = /(?:의|하는|되는|있는|없는|않는|같은|아는|보는|쓰는|쓰이는|나오는|남기는|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)$/, MODNOT = /(?:을|를|일|만|뿐|란|면|런|에서는|에는|로는|에선|해자는|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는|한국어는|이는|그러나|하지만|또한|한편|본떴는지는|때문|부분|처음|다음|지금|오늘|사람|마을|가을|겨울|본래|원래|함께|모두|다시|따로|서로|각각|아직|이미|매우|가장|주로|바로|새로|처럼|보다|마다|부터|까지|조차|대신|동안|때문에|그리고|여기서|거기서)$/, MOD1 = new Set('큰 두 세 네 그 이 저 한 새 옛 각 단 온 첫 여러 이런 그런 어떤 모든 다른'.split(' ')), CHUNKEND = new Set([...'씩이가을를은는에의로와과도서고며면게지해어아여히리나든데니라다요께만뿐란써봐워져쳐켜려러록듯채때중뒤위앞곧또및즉등후더']), MODNOUN = /(?:소리|머리|자리|거리|다리|꼬리|무리|뿌리)$/, MOD1NOT = new Set('곧 또 및 즉 등 때 뒤 위 앞 중 후 더 왜 꼭 다'.split(' '));
+const isMod = w => w.length === 1 ? !MOD1NOT.has(w) && w >= '가' && w <= '힣' : MOD1.has(w) ? true : MODNOT.test(w) ? false : MODE.test(w) || w.endsWith('는') || MODNOUN.test(w) || [4, 8].includes((w.charCodeAt(w.length - 1) - 0xAC00) % 28) || !CHUNKEND.has(w[w.length - 1]);
+function modGlue(t) {
+  const re = /([가-힣·]+) (?=(\S+))/g; let out = '', last = 0, unit = 0, started = false, m;
+  while ((m = re.exec(t))) { const w = m[1], end = m.index + m[0].length; let nx = m[2]; const k = nx.indexOf('('); if (k > 0 && !nx.slice(k).includes(')')) nx = nx.slice(0, k);
+    const ts = Math.max(t.lastIndexOf(' ', m.index - 1), t.lastIndexOf('\u00a0', m.index - 1)) + 1, tok = t.slice(ts, end - 1);
+    const cur = (started && last === ts ? unit : 0) + tok.length, label = nx[0] === '「' && w.length <= 4;
+    if (w.length === 1 && tok !== w) continue;
+    if (nx[0] === '¦' || ',.'.includes(tok[tok.length - 1]) || !(label || (isMod(w) && cur + 1 + nx.length <= 16))) continue;
+    out += t.slice(last, end - 1) + '\u00a0'; last = end; unit = cur + 1; started = true; }
+  return out + t.slice(last);
+}
 // 조사 뒤 약한 경계: 한자·낫표 말 바로 뒤 조사(號를, 「虎」와), 한글 낱말 뒤 조사 가운데 꾸미는 말과 헷갈리지 않는 것
 const PTEND = /[\u3400-\u9fff)」』’”\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$/, PTEND2 = /(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$/, PTNOT = /(?:인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$/;
 const NS = 'http://www.w3.org/2000/svg';
