@@ -617,6 +617,9 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vchp{display:flex;align-items:center;justify-content:center;gap:1rem;font-size:.85rem;color:var(--sub)}
 .vchn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.3rem;cursor:pointer}.vchn:disabled{opacity:.35}
 .vchs .vfree{margin:0;font-size:.78rem}
+.vagain{align-self:center;min-height:36px;margin:-.2rem 0 -.3rem;padding:0 1rem;border:0;background:none;color:var(--sub);font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-height:700px){.vagain{min-height:28px;margin:-.45rem 0 -.5rem;font-size:.8rem}}
+.vpin .vdel{color:#dc2626}
 .vendb{display:grid;gap:.45rem}
 .vcover{overflow:hidden}.vcover.t1 .vcvf{display:none}.vcover.t2 .vcvl>span{display:none}
 .vcvp{min-height:0;overflow:hidden}.vcvp figure{max-width:min(28vw,18dvh)}

@@ -812,6 +812,42 @@ const vchPeek = (l, i) => VCH[l + '-' + i] || { d: 0, s: [], o: [], x: [], w: []
 // 마지막으로 공부한 장: localStorage 'vlast' = '급수-장번호'
 const vlastGet = () => { const [a, b] = String(localStorage.getItem('vlast') || '').split('-'); return { l: isK(a) ? a : +a || 0, i: +b || 0 }; };
 
+// 처음부터 다시 하기(사용자 요청 2026-12-25): 회독 기록을 급수 하나만(l) 또는 전부(l 없음) 지운다. 정식 구매('vpro')·보기 설정·사이트 한자 기록은 건드리지 않는다.
+const vHasRec = l => Object.keys(VCH).some(k => k.startsWith(l + '-') && (VCH[k].d || VCH[k].s.length)) || Object.values(VS).some(v => v[3] === l);
+function vWipe(l) {
+  const all = l === undefined, mine = k => all || k.startsWith(l + '-');
+  for (const k in VCH) if (mine(k)) delete VCH[k];
+  for (const k in VS) if (all || VS[k][3] === l) delete VS[k];
+  for (const k in VR) if (all || k === String(l)) delete VR[k];
+  const KT = JSON.parse(localStorage.getItem('ktest') || '{}');
+  for (const k in KT) if (mine(k)) delete KT[k];
+  saveVCH(); saveVS(); localStorage.setItem('vround', JSON.stringify(VR)); localStorage.setItem('ktest', JSON.stringify(KT));
+  // 전부 지우면 맨 처음 화면으로, 급수 하나면 마지막 공부 자리가 그 급수일 때만 1장으로 돌린다
+  if (all) localStorage.removeItem('vlast'); else if (vlastGet().l === l) localStorage.setItem('vlast', l + '-0');
+}
+// 무엇을 지울지 고르고, 한 번 더 확인한 뒤에 지운다. 되돌릴 수 없으니 확인 창의 큰 단추는 '취소'
+function vResetAsk(l, done) {
+  const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
+  d.className = 'vsheet vpop';
+  const sure = one => {
+    const nm = one ? vname(l) : '전체';
+    d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="기록 지우기 확인"><h2>${nm} 기록을 지울까요?</h2>
+      <p class="vpd">${one ? '다른 급수의 기록은 그대로 남아요.' : 'N5~N1과 히라가나·가타카나 기록이<br>모두 지워져요.'}<br><b>지우면 되돌릴 수 없어요.</b></p>
+      <button class="btn main" data-a="no">취소</button><button class="btn vdel" data-a="${one ? 'del1' : 'delall'}">${nm} 기록 지우기</button></div>`;
+  };
+  d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="처음부터 다시 하기"><h2>처음부터 다시 할까요?</h2>
+    <p class="vpd">지울 기록을 골라 주세요.</p>
+    <button class="btn" data-a="one">${vname(l)} 기록만 지우기</button><button class="btn" data-a="all">전체 기록 지우기</button><button class="btn main" data-a="no">취소</button></div>`;
+  d.onclick = e => {
+    const a = e.target === d ? 'no' : (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
+    if (a === 'no') close();
+    else if (a === 'one' || a === 'all') sure(a === 'one');
+    else if (a) { vWipe(a === 'del1' ? l : undefined); close(); done(a === 'delall'); }
+  };
+  vkeys = k => { if (k.key === 'Escape') close(); };
+  app.querySelector('.vapp').append(d);
+}
+
 // 2026-12 JLPT 급수 정리(N2 에 섞여 있던 N3 단어 226개를 N3 로 옮김) 뒤에, 예전에 저장한 학습 기록의 급수 칸을 지금 데이터에 맞춘다.
 // 이 급수에 있는 단어인데 기록의 급수가 다르면 급수를 바꾸고 회독 칸(본·맞힌·틀린 회독)을 비워 새 급수에서 다시 세게 한다.
 // 이 급수에서 빠진(급수가 0 인) 기록은 통계에서 빠진다. 다른 급수로 옮겨 간 단어는 그 급수를 열 때 다시 맞춰진다.
@@ -1366,7 +1402,7 @@ function vocabHome() {
     const ti = tl && tl.l === L.l && vplay(tl.ch, L.i, tl.o) ? L.i : 0, tc = tl && vchPeek(tl.l, ti), tn = tl ? vplay(tl.ch, ti, tl.o) - tl.ch[ti][0] : 0;
     // 2026-12-24 사용자: 급수 고르기 화면. 위 주황 머리(이어하기·숫자 세 개) + 아래 크림 시트(가나 두 칸·급수 다섯 줄)
     app.innerHTML = `<div class="vapp vhome vhy"><div class="yhtop"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
-     ${tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">이어하기 →</span></span>
+     ${tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
      <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div></div>
      <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
@@ -1389,9 +1425,10 @@ function vocabChapters(l) {
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
       ${isK(l) ? `<div class="ktools k3"><a class="btn" href="${vhref(l)}/chart">오십음도</a><a class="btn" href="${vhref(l)}/write/1">✍ 쓰기 연습</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
-      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
+      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}${vHasRec(l) ? '<button class="vagain" id="vagain" type="button">처음부터 다시 하기</button>' : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
-    const g = document.getElementById('vchg');
+    const g = document.getElementById('vchg'), ag = document.getElementById('vagain');
+    if (ag) ag.onclick = () => vResetAsk(l, all => { if (all) location.hash = '#/vocab'; else vocabChapters(l); });
     // 한 화면에 장 하나만 크게 보여 주고, ‹ › 나 옆으로 밀어서 다음 장으로 넘긴다(사용자 요청 2026-12-11)
     const tile = i => {
       const e = vplay(ch, i, o), rv = vreview(ch, i), cnt = ch[i][1] - ch[i][0];
@@ -2021,8 +2058,24 @@ function vocab(l, ci) {
       const sr = document.getElementById('vsr');
       sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
       document.getElementById('vreset').onclick = () => {
-        if (!confirm(`${vname(l)} ${ci + 1}장 회독 기록을 지우고 1회독부터 다시 할까요?`)) return;
-        delete VCH[l + '-' + ci]; saveVCH(); vocab(l, ci);
+        // 기기 확인 창(confirm)은 미리보기(iframe)·일부 앱 화면에서 막혀 눌러도 아무 일이 없었다 → 화면 안 팝업으로 묻는다(2026-12-25)
+        const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
+        d.className = 'vsheet vpop';
+        d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="장 기록 지우기 확인"><h2>${vname(l)} ${ci + 1}장 기록을 지울까요?</h2>
+          <p class="vpd">1회독 첫 ${vunit(l)}부터 다시 시작해요.<br><b>지우면 되돌릴 수 없어요.</b></p>
+          <button class="btn main" data-a="no">취소</button><button class="btn vdel" data-a="del">이 장 기록 지우기</button></div>`;
+        vkeys = k => { if (k.key === 'Escape') close(); };
+        d.onclick = e => {
+          const t = e.target.closest('[data-a]'), act = e.target === d ? 'no' : t && t.dataset.a;
+          if (act === 'no') return close();
+          if (act !== 'del') return;
+          close(); delete VCH[l + '-' + ci];
+          // 이 장 단어의 '알아요' 기록도 지운다. 단, 공부한 적 있는 다른 장에도 들어 있는 단어는 그 장의 기록이라 남긴다
+          const used = CH.map((c, i) => [c, vchPeek(l, i)]), kept = new Set(used.flatMap(([, r]) => r.s));
+          rows.forEach((w, n) => { const at = CH[ci][0] + n, k = vkey(w); if (!kept.has(k) && !used.some(([c, r]) => r.d && at >= c[0] && at < c[1])) delete VS[k]; });
+          saveVCH(); saveVS(); vocab(l, ci);
+        };
+        openSheet(false); app.querySelector('.vapp').append(d);
       };
     }
     if (!rows.length) {
