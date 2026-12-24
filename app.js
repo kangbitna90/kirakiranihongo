@@ -2058,8 +2058,24 @@ function vocab(l, ci) {
       const sr = document.getElementById('vsr');
       sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
       document.getElementById('vreset').onclick = () => {
-        if (!confirm(`${vname(l)} ${ci + 1}장 회독 기록을 지우고 1회독부터 다시 할까요?`)) return;
-        delete VCH[l + '-' + ci]; saveVCH(); vocab(l, ci);
+        // 기기 확인 창(confirm)은 미리보기(iframe)·일부 앱 화면에서 막혀 눌러도 아무 일이 없었다 → 화면 안 팝업으로 묻는다(2026-12-25)
+        const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
+        d.className = 'vsheet vpop';
+        d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="장 기록 지우기 확인"><h2>${vname(l)} ${ci + 1}장 기록을 지울까요?</h2>
+          <p class="vpd">1회독 첫 ${vunit(l)}부터 다시 시작해요.<br><b>지우면 되돌릴 수 없어요.</b></p>
+          <button class="btn main" data-a="no">취소</button><button class="btn vdel" data-a="del">이 장 기록 지우기</button></div>`;
+        vkeys = k => { if (k.key === 'Escape') close(); };
+        d.onclick = e => {
+          const t = e.target.closest('[data-a]'), act = e.target === d ? 'no' : t && t.dataset.a;
+          if (act === 'no') return close();
+          if (act !== 'del') return;
+          close(); delete VCH[l + '-' + ci];
+          // 이 장 단어의 '알아요' 기록도 지운다. 단, 공부한 적 있는 다른 장에도 들어 있는 단어는 그 장의 기록이라 남긴다
+          const used = CH.map((c, i) => [c, vchPeek(l, i)]), kept = new Set(used.flatMap(([, r]) => r.s));
+          rows.forEach((w, n) => { const at = CH[ci][0] + n, k = vkey(w); if (!kept.has(k) && !used.some(([c, r]) => r.d && at >= c[0] && at < c[1])) delete VS[k]; });
+          saveVCH(); saveVS(); vocab(l, ci);
+        };
+        openSheet(false); app.querySelector('.vapp').append(d);
       };
     }
     if (!rows.length) {
