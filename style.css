@@ -1347,6 +1347,8 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhy .vbuy{margin:8px 0 0}
 .vhome.vhy.t2 .yhstat{display:none}.vhome.vhy.t3 .yhlab,.vhome.vhy.t3 .yhsub{display:none}
 @media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
+.vhy .yhask{margin:14px 0 0;height:105px;justify-content:center;font-size:32px;font-weight:900;line-height:1.28;letter-spacing:-.02em}
+@media (max-height:700px){.vhy .yhask{margin-top:6px;height:auto;font-size:28px}}
 @media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
 /* 일본어 글씨체 고르기(⚙ 설정 창 맨 위, 공부법). 대문 그림 카드(.vcv2)는 원래 글씨 그대로 */
 .jf-exam .vapp:not(.vcv2) [lang=ja],.jf-exam .vapp:not(.vcv2) .ja{font-family:"KiraExam","Hiragino Mincho ProN","Noto Serif JP","KiraRareHan",serif}

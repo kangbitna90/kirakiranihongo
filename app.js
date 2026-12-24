@@ -1401,9 +1401,11 @@ function vocabHome() {
     // 이어서 공부하기: 마지막으로 공부한 장, 없으면 열려 있는 첫 급수의 1장
     const L = vlastGet(), tl = [...kl, ...lv].find(x => x.l === L.l && x.o) || open[0];
     const ti = tl && tl.l === L.l && vplay(tl.ch, L.i, tl.o) ? L.i : 0, tc = tl && vchPeek(tl.l, ti), tn = tl ? vplay(tl.ch, ti, tl.o) - tl.ch[ti][0] : 0;
+    // 공부 기록이 하나도 없으면(맨 처음) 급수를 정해 주지 않고 말로 묻는다(사용자 2026-12-25: N5 를 먼저 띄우는 것도, '급수를 골라 주세요'도 아님)
+    const fresh = !Object.keys(VS).length && !Object.values(VCH).some(c => c.d || c.s.length);
     // 2026-12-24 사용자: 급수 고르기 화면. 위 주황 머리(이어하기·숫자 세 개) + 아래 크림 시트(가나 두 칸·급수 다섯 줄)
     app.innerHTML = `<div class="vapp vhome vhy"><div class="yhtop"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
-     ${tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
+     ${fresh ? `<p class="yhcont yhask"><span>어느 급수부터<br>시작할까요?</span></p>` : tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
      <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div></div>
      <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
