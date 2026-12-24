@@ -377,6 +377,103 @@ fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 </script>
 '''
 
+# ---------- 글 페이지(소개·문의·약관·가이드·첫 화면 고정 글) 줄바꿈 (2026-12-24 사용자) ----------
+# 한자 해설과 같은 기준: 한 문장씩 줄을 바꾸고(.exp .sen), 한 줄에 안 들어가는 긴 문장은 fitCl 이 쉼표·이음 어미 뒤 구절(.cl)에서 넘긴다.
+# 글에 링크·굵은 글씨 태그가 섞여 있어, 태그 안과 괄호·따옴표 안에서는 나누지 않는다.
+FIT_SCRIPT = '<script>\n' + SCRIPT[SCRIPT.index('function fitCl'):]
+# 2026-12-24 사용자: "어색하게 길다 싶은 거는 쉼표 뒤로 끊어도 된다" → 글 페이지에서는 한 줄에 들어가더라도 칸의 70% 를 넘게 길면
+# 쉼표 뒤(이음 어미·손 표시 경계는 제외)에서 두 줄로 나눈다. 두 줄 길이가 가장 비슷해지는 쉼표를 고르고, 어느 한 줄이 칸의 25% 미만이면 나누지 않는다.
+FIT_SCRIPT = FIT_SCRIPT.replace('</script>', """function fitLong(){
+  if(!(window.matchMedia&&matchMedia('(min-width:821px)').matches)) return;
+  var ss=document.querySelectorAll('.doc .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i]; if(sen.classList.contains('fit')) continue;
+    var cs=sen.querySelectorAll('.cl'), n=cs.length, j; if(n<2) continue;
+    for(j=0;j<n;j++) cs[j].classList.remove('nl'); sen.classList.remove('fit');
+    var W=sen.clientWidth-1; sen.classList.add('meas'); var w=[], tot=0, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); }
+    sen.classList.remove('meas');
+    if(tot>W||tot<W*.7) continue;
+    var best=-1, bd=1e9, a=0;
+    for(j=1;j<n;j++){ a+=w[j-1]+(j>1?sp:0); if(cs[j].classList.contains('wk')||!/,$/.test(cs[j-1].textContent)) continue;
+      var b=tot-a-sp; if(a<W*.25||b<W*.25) continue; if(Math.abs(a-b)<bd){ bd=Math.abs(a-b); best=j; } }
+    if(best<0) continue;
+    sen.classList.add('fit'); cs[best].classList.add('nl');
+  }
+}
+function fitDoc(){ fitCl(); fitLong(); }
+addEventListener('load', fitDoc); if(document.fonts) document.fonts.ready.then(fitDoc);
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitDoc);
+var fitT2; addEventListener('resize', function(){ clearTimeout(fitT2); fitT2=setTimeout(fitDoc,200); });
+fitDoc();
+</script>""")
+
+# 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
+# 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
+MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은)'
+MODGLUE = re.compile('([가-힣·]*' + MODEND + ') (?=([^ ]+))')
+def _glue(m):
+    w, nx = m.group(1), m.group(2)
+    if len(w) < 2 or len(w) + len(nx) > 14 or '¦' in nx[:1] or '\u00a0' in w: return m.group(0)
+    return w + '\u00a0'
+
+def _sen_html(inner):
+    tags = []
+    def hide(m):
+        tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
+    t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
+    t = MODGLUE.sub(_glue, t)
+    t = re.sub('([)）」』”’])(?=[가-힣])', '\\1\u2060', t)  # 닫는 괄호·따옴표 뒤 조사(…語)는, 「虎」를)가 혼자 다음 줄로 떨어지지 않게 낱말 이음표를 넣는다
+    sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
+    def end_clause():
+        nonlocal buf, cl
+        if buf.strip(): cl.append([buf.strip(), wk])
+        buf = ''
+    def end_sentence():
+        nonlocal cl
+        end_clause()
+        j = 0
+        while j < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다
+            if len(cl[j][0]) < 10 and cl[j + 1][1] != 'm': cl[j:j + 2] = [[cl[j][0] + ' ' + cl[j + 1][0], cl[j][1]]]
+            elif len(cl[j][0]) < 10 and j and cl[j][1] != 'm': cl[j - 1:j + 1] = [[cl[j - 1][0] + ' ' + cl[j][0], cl[j - 1][1]]]
+            else: j += 1
+        if len(cl) > 1 and len(cl[-1][0]) < 8 and cl[-1][1] != 'm': cl[-2:] = [[cl[-2][0] + ' ' + cl[-1][0], cl[-2][1]]]
+        if cl:
+            sens.append(cl[0][0] if len(cl) == 1 else ' '.join(f'<span class="cl{" wk" if x[1] else ""}">{x[0]}</span>' for x in cl))
+        cl = []
+    while i < len(t):
+        c = t[i]; buf += c; nx = t[i + 1:i + 2]
+        if 0xE000 <= ord(c) < 0xF000:
+            tg = tags[ord(c) - 0xE000]
+            if tg.startswith('</'): td = max(0, td - 1)
+            elif not tg.endswith('/>') and not tg.lower().startswith('<br'): td += 1
+        elif c == '¦':  # 글쓴이가 손으로 넣은 '여기서 넘겨도 됨' 표시: 쉼표가 없는 긴 문장의 뜻 덩어리 경계. 짧은 구절 합치기로 지워지지 않는다
+            buf = buf[:-1]; end_clause(); wk = 'm'
+        elif c == "'": q = not q
+        elif c in '‘“': q = True
+        elif c in '’”': q = False
+        elif c in '(（「『': d += 1
+        elif c in ')）」』': d = max(0, d - 1)
+        elif c in '.!?' and nx == ' ' and not q and not d and not td and not buf[-2:-1].isdigit() and not buf[-2:-1].isascii():
+            wk_keep = wk; end_sentence(); wk = False; i += 1
+        elif c == ',' and nx == ' ' and not q and not d and not td:
+            end_clause(); wk = False; i += 1
+        elif c == ' ' and not q and not d and not td and WKEND.search(buf[:-1]) and nx and nx not in WKAUX:
+            buf = buf[:-1]; end_clause(); wk = True
+        i += 1
+    end_sentence()
+    out = ' '.join(f'<span class="sen">{x}</span>' for x in sens)
+    return re.sub('[\ue000-\uefff]', lambda m: tags[ord(m.group(0)) - 0xE000], out)
+
+def doc_wrap(body):
+    def rep(m):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        if re.search(r'class="(crumb|updated)"', attrs): return m.group(0)
+        if 'class="' in attrs: attrs = attrs.replace('class="', 'class="exp dexp ', 1)
+        else: attrs = ' class="exp dexp"' + attrs
+        return f'<{tag}{attrs}>{_sen_html(inner)}</{tag}>'
+    return re.sub(r'<(p|li)((?:\s[^>]*)?)>(.*?)</\1>', rep, body, flags=re.S)
+
+
 def svg_color(ch, parts):
     color = {}
     for n, (el, _) in enumerate(parts):
@@ -932,14 +1029,14 @@ ABOUT = '''
 <h1>빛나는 일본어(키라키라니홍고) 소개</h1>
 <p class="lead">일본 상용한자 2,136자를 그림과 소리로 익히는 무료 학습 사이트입니다.</p>
 
-<p>빛나는 일본어(키라키라니홍고, キラキラ日本語)는 일본어를 공부하는 사람이 상용한자 2,136자를 한 자씩 확실히 익히도록 만든 웹사이트입니다.
+<p>빛나는 일본어(키라키라니홍고, キラキラ日本語)는 ¦일본어를 공부하는 사람이 ¦상용한자 2,136자를 한 자씩 확실히 익히도록 만든 웹사이트입니다.
 한자 목록을 눈으로만 훑고 외우는 대신, 글자가 어떻게 만들어졌는지 그림으로 보고, 실제 문장에서 어떻게 읽고 쓰이는지를 소리로 들으며 익히는 방식을 택했습니다.
 회원 가입도, 결제도 없습니다. 필요한 한자를 찾아 바로 펼쳐 보면 됩니다.</p>
 
 <h2>한자 한 자에 담긴 것</h2>
 <ul>
 <li><b>음독과 훈독</b> — 일본 상용한자표에 실린 읽기를 앞에 두고, 표에 없는 읽기는 ‘표 외 읽기’로 따로 구분했습니다.</li>
-<li><b>한국 한자음과 훈음</b> — 한국어로 이미 아는 한자음(예: 學 → 학)을 발판 삼아 일본어 읽기와 뜻을 연결합니다.</li>
+<li><b>한국 한자음과 훈음</b> — ¦한국어로 이미 아는 한자음(예: 學 → 학)을 발판 삼아 ¦일본어 읽기와 뜻을 연결합니다.</li>
 <li><b>모양 해설</b> — 상형·회의·형성 같은 글자 만들기 방식과 부품(그림 조각)의 역할을 풀어 썼습니다.</li>
 <li><b>연상 그림</b> — 부품 자리에 그 부품의 뜻을 그린 그림을 놓아, 글자 전체를 하나의 장면으로 기억하게 합니다.</li>
 <li><b>획순</b> — 획이 그어지는 순서를 애니메이션으로 보여 줍니다. 종이에 두세 번 따라 쓰면 형태가 오래 남습니다.</li>
@@ -961,7 +1058,7 @@ ABOUT = '''
 읽기·예문·후리가나는 표본이 아니라 전수로 검수했습니다. 검수에서 확인된 오류는 데이터에 반영해 다시 배포합니다.
 그래도 사람이 만드는 자료인 만큼 틀린 곳이 남아 있을 수 있습니다. 발견하시면 <a href="/contact/">문의</a>로 알려 주세요. 확인해 고치겠습니다.</p>
 <p>연상 그림과 해설, 음성은 이 사이트를 위해 따로 만들었습니다. 한자를 처음 접하는 사람도 부담 없이 시작할 수 있도록 어려운 용어는 되도록 풀어 썼습니다.</p>
-<p>부품·어원 설명에 인용된 희귀 한자는 하나조노 명조(Hanazono Mincho) 글리프 가운데 필요한 159자만 뽑아 보충 글꼴로 싣고 있습니다. 글리프 출처는 <a href="https://glyphwiki.org/wiki/GlyphWiki:License">GlyphWiki</a>(자유 이용·수정·재배포 허용)입니다.</p>
+<p>부품·어원 설명에 인용된 희귀 한자는 ¦하나조노 명조(Hanazono Mincho) 글리프 가운데 ¦필요한 159자만 뽑아 ¦보충 글꼴로 싣고 있습니다. 글리프 출처는 <a href="https://glyphwiki.org/wiki/GlyphWiki:License">GlyphWiki</a>(자유 이용·수정·재배포 허용)입니다.</p>
 
 <h2>이렇게 쓰면 좋습니다</h2>
 <ol>
@@ -990,16 +1087,16 @@ CONTACT = '''
 
 <h2>이런 내용을 보내 주세요</h2>
 <ul>
-<li><b>오탈자와 오류</b> — 화면에 보이는 한자와 페이지 주소(예: https://kirakiranihongo.com/k/枠/)를 함께 적어 주시면 빨리 찾습니다.
+<li><b>오탈자와 오류</b> — 화면에 보이는 한자와 ¦페이지 주소(예: https://kirakiranihongo.com/k/枠/)를 ¦함께 적어 주시면 빨리 찾습니다.
 읽기, 뜻, 후리가나, 한국어 번역 중 어느 부분이 틀렸는지 알려 주세요.</li>
-<li><b>소리가 나지 않거나 화면이 깨질 때</b> — 쓰시는 기기와 브라우저(예: 아이폰 사파리, 윈도우 크롬)를 적어 주세요.</li>
+<li><b>소리가 나지 않거나 화면이 깨질 때</b> — 쓰시는 기기와 브라우저를 적어 주세요. (예: 아이폰 사파리, 윈도우 크롬)</li>
 <li><b>학습 기능 건의</b> — 있었으면 하는 기능, 헷갈리는 부분, 설명이 어려운 곳.</li>
 <li><b>저작권</b> — 권리자이시고 게시된 자료의 이용 중단을 원하시면 해당 페이지 주소와 권리 관계를 알려 주세요. 확인 후 조치하겠습니다.</li>
 <li><b>제휴·광고</b> — 사이트 성격에 맞는 학습·교육 관련 제안만 검토합니다.</li>
 </ul>
 
 <h2>답장이 늦어질 수 있는 경우</h2>
-<p>개별 한자의 학습 순서나 시험 대비 상담처럼 답이 하나로 정해지지 않는 질문에는 짧게 답하거나 답장이 늦을 수 있습니다.
+<p>개별 한자의 학습 순서나 시험 대비 상담처럼 ¦답이 하나로 정해지지 않는 질문에는 ¦짧게 답하거나 답장이 늦을 수 있습니다.
 사이트에 실린 내용에 대한 확인과 수정 요청을 우선해서 봅니다.</p>
 
 <h2>보내지 말아 주세요</h2>
@@ -1033,8 +1130,7 @@ PRIVACY = '''
 <p>위 목적 밖으로 이용하지 않으며, 이용자의 정보를 판매하거나 제3자에게 제공하지 않습니다. 법령에 따라 요구받는 경우는 예외입니다.</p>
 
 <h2>3. 쿠키와 광고</h2>
-<p>이 사이트는 Google AdSense로 광고를 게재합니다. Google을 포함한 제3자 공급업체는 쿠키를 사용해
-이용자의 이전 방문 기록에 기반한 광고(맞춤형 광고)를 표시할 수 있습니다.</p>
+<p>이 사이트는 Google AdSense로 광고를 게재합니다. Google을 포함한 제3자 공급업체는 ¦쿠키를 사용해 ¦이용자의 이전 방문 기록에 기반한 광고(맞춤형 광고)를 표시할 수 있습니다.</p>
 <ul>
 <li>Google은 광고 쿠키를 사용해 이 사이트와 다른 사이트의 방문 기록에 따라 광고를 게재합니다.</li>
 <li>맞춤형 광고를 원하지 않으면 <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>에서 끌 수 있습니다.
@@ -1071,8 +1167,7 @@ TERMS = '''
 <h1>이용약관</h1>
 
 <h2>제1조 (목적)</h2>
-<p>이 약관은 빛나는 일본어(kirakiranihongo.com, 이하 “사이트”)가 제공하는 일본어·한자 학습 서비스의 이용 조건과
-운영자와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
+<p>이 약관은 빛나는 일본어(kirakiranihongo.com, 이하 “사이트”)의 학습 서비스에 대해, 이용 조건과 운영자와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
 
 <h2>제2조 (정의)</h2>
 <ul>
@@ -1090,13 +1185,12 @@ TERMS = '''
 서비스는 무료이며, 운영자는 사전 예고 없이 내용을 더하거나 바꿀 수 있습니다.</p>
 
 <h2>제5조 (서비스의 중단)</h2>
-<p>서버나 호스팅 점검, 설비 고장, 통신 장애, 천재지변, 그 밖에 운영상 필요한 경우 서비스의 전부나 일부를 잠시 멈출 수 있습니다.
+<p>서버나 호스팅 점검, 설비 고장, 통신 장애, 천재지변, 그 밖에 운영상 필요한 경우 ¦서비스의 전부나 일부를 잠시 멈출 수 있습니다.
 운영자는 중단으로 이용자에게 생긴 손해에 대해 책임지지 않습니다. 다만 가능한 경우에는 미리 알립니다.</p>
 
 <h2>제6조 (지식재산권)</h2>
 <p>사이트가 직접 만든 콘텐츠(한자 해설, 연상 그림, 음성, 번역, 화면 구성)의 저작권은 운영자에게 있습니다.
-개인 학습을 위한 열람과 인쇄는 자유롭게 하실 수 있습니다. 다만 출처를 밝히지 않은 복제·배포, 상업적 이용,
-사이트 전체를 복제한 다른 사이트나 앱 제작은 허락하지 않습니다.</p>
+개인 학습을 위한 열람과 인쇄는 자유롭게 하실 수 있습니다. 다만 출처를 밝히지 않은 복제·배포, 상업적 이용, ¦사이트 전체를 복제한 다른 사이트나 앱 제작은 허락하지 않습니다.</p>
 
 <h2>제7조 (외부 자료의 라이선스)</h2>
 <p>한자 정보, 글자 모양, 예문, 단어 급수 데이터 일부는 아래 자료를 바탕으로 했으며, 각 자료의 라이선스를 따릅니다.</p>
@@ -1183,8 +1277,8 @@ def level_page(l):
 GUIDE = (
     '<p class="crumb"><a href="/">홈</a> › <b>공부 가이드</b></p>\n<h1>한자 공부 가이드</h1>\n'
     '<p class="lead">상용한자 2,136자를 통째로 외우지 않고, 그림 조각과 이야기로 익히는 순서를 안내합니다.</p>\n'
-    '<h2>1. 그림 조각부터 익히기</h2>\n<p>한자는 대부분 몇 개의 그림 조각이 모여 만들어집니다. 예를 들어 支는 十(가지)와 又(손)으로 이루어집니다. 가지를 든 손이라는 그림에서 “받치다, 지탱하다”라는 뜻이 나옵니다. 이렇게 조각의 뜻을 알면 새 글자를 만날 때마다 처음부터 외울 필요가 없습니다. <a href="/#/parts">그림 조각 색인</a>에서 자주 쓰이는 조각을 먼저 훑어보세요. 氵(물), 扌(손), 木(나무), 言(말)처럼 수십 글자에 되풀이해 나오는 조각 스무 개 남짓만 알아도 한자가 훨씬 덜 낯설어집니다.</p>\n'
-    '<h2>2. 그림으로 연상하기</h2>\n<p>각 한자 페이지의 “연상 그림”은 그림 조각 자리에 그 조각이 뜻하는 그림을 놓은 것입니다. 조각별로 색을 나눈 그림과 나란히 보면서, 조각들이 어떻게 하나의 뜻으로 이어지는지 연상 문장을 소리 내어 읽어 보세요. 明은 낮의 해(日)와 밤의 달(月)이 함께 세상을 밝힌다는 이야기로 기억합니다. 사이트에 있는 문장이 와닿지 않으면 자기만의 이야기로 바꾸어도 좋습니다. 직접 만든 이야기가 가장 오래 남습니다.</p>\n'
+    '<h2>1. 그림 조각부터 익히기</h2>\n<p>한자는 대부분 몇 개의 그림 조각이 모여 만들어집니다. 예를 들어 支는 十(가지)와 又(손)으로 이루어집니다. 가지를 든 손이라는 그림에서 “받치다, 지탱하다”라는 뜻이 나옵니다. 이렇게 조각의 뜻을 알면 새 글자를 만날 때마다 처음부터 외울 필요가 없습니다. <a href="/#/parts">그림 조각 색인</a>에서 자주 쓰이는 조각을 먼저 훑어보세요. 氵(물), 扌(손), 木(나무), 言(말)처럼 ¦수십 글자에 되풀이해 나오는 조각 스무 개 남짓만 알아도 ¦한자가 훨씬 덜 낯설어집니다.</p>\n'
+    '<h2>2. 그림으로 연상하기</h2>\n<p>각 한자 페이지의 “연상 그림”은 그림 조각 자리에 그 조각이 뜻하는 그림을 놓은 것입니다. 조각별로 색을 나눈 그림과 나란히 보면서, 조각들이 어떻게 하나의 뜻으로 이어지는지 ¦연상 문장을 소리 내어 읽어 보세요. 明은 낮의 해(日)와 밤의 달(月)이 함께 세상을 밝힌다는 이야기로 기억합니다. 사이트에 있는 문장이 와닿지 않으면 자기만의 이야기로 바꾸어도 좋습니다. 직접 만든 이야기가 가장 오래 남습니다.</p>\n'
     '<h2>3. 획순은 손으로</h2>\n<p>눈으로만 본 글자는 금방 흐려집니다. 획순 애니메이션을 한 번 보고 종이에 두세 번 따라 써 보세요. 위에서 아래로, 왼쪽에서 오른쪽으로 쓰는 큰 원칙만 익혀도 처음 보는 글자의 획순을 대부분 맞힐 수 있습니다. 쓸 때 조각 이름을 속으로 말하면서 쓰면 모양과 뜻이 함께 굳습니다.</p>\n'
     '<h2>4. 읽기는 낱말과 예문으로</h2>\n<p>음독과 훈독을 글자 하나에 붙여 따로 외우면 금방 섞입니다. 페이지 아래의 단어와 예문에서 실제로 어떻게 읽히는지 음성으로 들으며 익히세요. 한국 한자음을 아는 사람은 큰 도움을 받습니다. 한국어로 “학”이라고 읽는 学이 일본어로 ガク인 것처럼 소리가 규칙적으로 대응하는 경우가 많기 때문입니다. 소리부가 같은 글자는 음독도 같은 경우가 많으니 “같은 소리 한자” 묶음도 함께 보세요.</p>\n'
     '<h2>5. 공부하는 순서</h2>\n<p>처음이라면 <a href="/n5/">N5</a>부터 시작해 <a href="/n4/">N4</a>, <a href="/n3/">N3</a>, <a href="/n2/">N2</a>, <a href="/n1/">N1</a> 순서로 올라가세요. 급수 화면의 “그림 조각 먼저 보기”는 획수가 적어 다른 글자의 조각이 되는 글자부터 보여 줍니다. 하루에 새 글자 10~20자를 보고, 다음 날 전날 본 글자를 먼저 다시 본 뒤 새 글자로 넘어가는 방식을 권합니다. 한 번에 완벽히 외우려 하기보다 여러 번 돌려 보는 편이 효과가 큽니다.</p>\n'
@@ -1198,7 +1292,7 @@ HOME_A, HOME_B = '<!--home-static-->', '<!--/home-static-->'
 def home_static():
     cnt = {l: sum(1 for r in K if r[1] == l) for l in (5, 4, 3, 2, 1)}
     lv = ''.join(f'<li><a href="/n{l}/"><b>JLPT N{l} 한자 {cnt[l]:,}자</b></a> — {LVNAME[l]} 과정. {LVSHORT[l]}</li>' for l in (5, 4, 3, 2, 1))
-    return (HOME_A + '<section class="hero" id="home-static"><div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>\n'
+    return doc_wrap(HOME_A + '<section class="hero" id="home-static"><div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>\n'
             '<h1>일본어 상용한자 <em>2,136자</em><br>그림으로 머릿속에 반짝!</h1>\n'
             '<p class="lead">빛나는 일본어(키라키라니홍고)는 일본 상용한자 2,136자를 한 자씩 그림과 소리로 익히는 무료 학습 사이트입니다. 한자마다 그림 조각별 색 구분, 연상 그림, 획순 애니메이션, 음독·훈독, 한국 한자음, 단어와 예문, 일본어 음성을 담았습니다.</p>\n'
             f'<h2>급수별 한자 목록</h2><ul>{lv}</ul>\n'
@@ -1228,7 +1322,7 @@ def build_ads():
 def doc_page(slug):
     title, body, desc = PAGES[slug]
     url = f'{SITE}/{slug}/'
-    return head(title, desc, url, ads=slug in ('about', 'guide')) + header() + '<main class="doc">' + body + '</main>\n' + footer() + '</body>\n</html>\n'
+    return head(title, desc, url, ads=slug in ('about', 'guide')) + header() + '<main class="doc">' + doc_wrap(body) + '</main>\n' + footer() + FIT_SCRIPT + '</body>\n</html>\n'
 
 
 # ---------- 파일 쓰기 ----------
