@@ -1316,11 +1316,11 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhead .vstat span{background:none;border:0;border-radius:0;padding:0;color:var(--hk);font-size:.88rem;font-weight:600}
 .vhead .vstat b{color:var(--hk);font-size:1.5rem;font-weight:800;line-height:1.15}
 @media (max-height:640px){.vhead .vcont>b{font-size:1.7rem}.vhead .vstat b{font-size:1.2rem}}
-/* 2026-12-24: 홈 아래쪽도 고른 시안대로 — 가나 두 칸은 세로선 없는 흰 카드(급수 칸처럼 테두리·그림자가 있어 눌리는 칸으로 보이게) + 동그라미 글자('왕초보' 띠는 홈에서만 숨김), 급수 꼬리표는 오른쪽 위 */
+/* 2026-12-24: 홈 아래쪽도 고른 시안대로 — 가나 두 칸은 세로선 없는 연한 칸에 옅은 그림자(눌리는 칸으로 보이게) + 동그라미 글자('왕초보' 띠는 홈에서만 숨김), 급수 꼬리표는 오른쪽 위 */
 .vhome .vkt{display:none}
 .vhome .vkana{grid-template-columns:1fr 1fr}
-.vhome .vkn{border:1px solid var(--line);border-radius:16px}
-.vhome .vknm>b{flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;background:var(--soft);font-size:1.4rem}
+.vhome .vkn{background:var(--soft);border:0;border-radius:16px;box-shadow:0 1px 2px #7c2d1214,0 4px 10px -4px #7c2d1238}
+.vhome .vknm>b{flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;background:var(--card);font-size:1.4rem}
 .vhome .vlv .tag{align-self:start;margin-top:.15rem}
 /* 숫자 세 개: 같은 너비 세 칸에 가운데 맞춤 + 사이에 가는 세로줄(줄 높이는 글씨 높이만큼만) */
 .vhead .vstat span+span{border-left:1px solid #ffffff59}
