@@ -35,7 +35,10 @@ python tools/build_static.py kanji 枠
 | `k/{한자}/index.html` | 2,136 |
 | `about/`, `contact/`, `privacy/`, `terms/` `index.html` | 4 |
 | `robots.txt` | 1 |
-| `sitemap.xml` (루트 + 4페이지 + 한자 2,136 = 2,141 URL) | 1 |
+| `guide/`, `n5/`~`n1/` `index.html` (가이드·급수 목록) | 6 |
+| 루트 `index.html` 안의 첫 화면 고정 글(`<!--home-static-->` 사이) | 1 |
+| `ads.txt` (애드센스 게시자 확인) | 1 |
+| `sitemap.xml` (루트 + 문서 5 + 급수 5 + 한자 2,136 = 2,147 URL) | 1 |
 
 ## 캐시 표기(주소 뒤 `?v=`) 규칙
 
