@@ -1321,3 +1321,5 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhome .vkn{background:var(--soft);border:0;box-shadow:none;border-radius:16px}
 .vhome .vknm>b{flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;background:var(--card);font-size:1.4rem}
 .vhome .vlv .tag{align-self:start;margin-top:.15rem}
+/* 숫자 세 개: 왼쪽 끝·가운데·오른쪽 끝에 놓아 한쪽으로 쏠려 보이지 않게 (양 끝은 급수 칸 끝과 같은 선) */
+.vhead .vstat span:nth-child(2){text-align:center}.vhead .vstat span:nth-child(3){text-align:right}
