@@ -698,7 +698,8 @@ function guide() {
   <h2>2. 그림으로 연상</h2>${S(C('각 한자 페이지의 <span class="nb">“연상 그림”</span>&#8288;은', '~그림 조각 자리에 그 조각을 뜻하는 그림을 놓은 것입니다.'), C('색 구분 그림과 나란히 보면서', '~스스로 이야기를 만들어 보세요.'))}
   <h2>3. 획순은 손으로</h2>${S(C('획순 애니메이션을 보고', '~종이에 두세 번 따라 쓰면', '~형태가 훨씬 오래 남습니다.'))}
   <h2>4. 순서</h2>${S(C('레벨 페이지의 <b>그림 조각 먼저</b>는', '~획수가 적은 글자(다른 글자의 그림 조각이 되는 글자)부터 보여 줍니다.'), '초보자에게 권합니다.')}
-  <h2>5. 테스트</h2>${S('<a class="nb" href="#/test">암기 테스트</a>는 20문제씩 무작위로 출제됩니다.')}</div>`;
+  <h2>5. 테스트</h2>${S('<a class="nb" href="#/test">암기 테스트</a>는 20문제씩 무작위로 출제됩니다.')}
+  <h2>6. 단어 앱 글씨체 바꾸기</h2>${S(C('같은 한자도 글씨체가 바뀌면', '~낯설게 보일 수 있습니다.'), C('단어 앱에서는 카드 오른쪽 위 톱니바퀴(⚙)를 눌러', '~일본어 글씨체를 고를 수 있습니다.'), '<b>기본</b>은 획이 또렷한 글씨입니다.', '<b>시험 폰트</b>는 시험지처럼 획 끝이 뾰족한 글씨입니다.', '<b>둥근 글씨</b>는 획이 둥글고 부드러운 글씨입니다.')}</div>`;
   fitCl(app); document.fonts && document.fonts.ready.then(() => fitCl(app));
 }
 // ---------- 단어 회독 (#/vocab) ----------
@@ -1602,6 +1603,8 @@ const VG = [
     ['뜻을 펼치면 단어에 든 한자의<br>연상 그림이 나와요.', '그림을 누르면<br>그 한자의 연상 문장을 볼 수 있어요.', '그림과 함께 떠올리면<br>한자가 오래 기억에 남아요.']],
   ['⚙ 설정으로 보기 바꾸기', () => `<div class="vgset"><p class="vgsh"><span class="vggear">${VGEAR}</span>카드 뒷면에 보일 것</p>${VT.map(([, t], n) => `<span>${t}<i class="${n === 0 ? 'off' : ''}"></i></span>`).join('')}</div>`,
     ['카드 오른쪽 위 <b>⚙</b>를 누르면<br>설정 창이 열려요.', '<b>히라가나·한글 뜻·예문·연상 그림</b>을<br>하나씩 켜고 꺼요.', '히라가나를 끄면 읽기 연습,<br>한글 뜻을 끄면 뜻 연습이 돼요.', '이 장 기록을 지우고<br>1회독부터 다시 할 수도 있어요.']],
+  ['글씨체 바꾸기', () => `<div class="vfts vgfts">${VFT.map(([k, t]) => `<span class="vft"><b class="jf${k || 'base'}" lang="ja">日本</b>${t}</span>`).join('')}</div>`,
+    ['카드 오른쪽 위 <b>⚙</b>를 누르면<br>맨 위에서 글씨체를 골라요.', '<b>기본</b>은 획이 또렷한 글씨예요.', '<b>시험 폰트</b>는 시험지처럼<br>획 끝이 뾰족한 글씨예요.', '<b>둥근 글씨</b>는<br>획이 둥글고 부드러운 글씨예요.']],
   // 2026-12-19 사용자 검수 요청: 공부법에 히라가나·가타카나 안내가 없어서 넣음
   ['히라가나·가타카나도 있어요', `<div class="vgch"><span><b>오십음도</b>한눈에 보기</span><span><b>✍ 쓰기 연습</b>따라 쓰기</span><span><b>✓ 테스트</b>외웠는지 확인</span></div>`,
     ['급수 고르기 맨 위에서<br><b>히라가나·가타카나</b>를 골라요.', '카드의 글자를 누르면 소리가 나와요.<br><b>공부하기</b>를 누르면 따라 쓸 수 있어요.', '<b>오십음도</b>로 글자를 한눈에 보고<br><b>테스트</b>로 외웠는지 확인해요.']]
@@ -1670,6 +1673,15 @@ function kstroke(el, c) {
 }
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
+// 일본어 글씨체(사용자 2026-12-25): localStorage 'vfont' = '' 기본 · 'exam' 시험 폰트(Shippori Mincho) · 'round' 둥근 글씨(Zen Maru Gothic). 앱에 쓰는 글자만 추린 파일이 fonts/ 에 있고, 고른 글씨체만 받는다
+const VFT = [['', '기본'], ['exam', '시험 폰트'], ['round', '둥근 글씨']];
+const vFont = () => { const f = localStorage.getItem('vfont'); return f === 'exam' || f === 'round' ? f : ''; };
+function vFontSet(f) {
+  for (const [k] of VFT) if (k) document.documentElement.classList.toggle('jf-' + k, k === f);
+  if (f && document.fonts && document.fonts.load) { const n = f === 'exam' ? 'KiraExam' : 'KiraRound'; Promise.all([400, 700].map(w => document.fonts.load(`${w} 20px ${n}`, '日あ'))).then(() => document.getElementById('vcard') && vfit()).catch(() => {}); }
+}
+vFontSet(vFont());
+const vfontRow = () => `<b class="vsh">일본어 글씨체</b><div class="vfts" id="vfts" role="group" aria-label="일본어 글씨체">${VFT.map(([k, t]) => `<button type="button" class="vft" data-f="${k}" aria-pressed="${k === vFont()}"><b class="jf${k || 'base'}" lang="ja">日本</b>${t}</button>`).join('')}</div>`;
 // 단어 글자 크기의 기준 수(--n): 2026-12-18 빛나님 — 1~3글자는 글자 수 그대로의 크게 보이는 크기를 유지하고,
 // 4~5글자만 같은 크기(5 기준 = 56.55px)로 보여 준다. 전에는 글자 수를 그대로 나눠(4글자 84cqw/4, 5글자 84cqw/5)
 // カンニング이 こじれる보다 20% 작게 나왔고, 5글자로 다 맞추니 名札 같은 2글자까지 절반 가까이 작아졌다.
@@ -2019,7 +2031,7 @@ function vocab(l, ci) {
     const freeTag = `<span class="vfreet">${CE < CH[ci][1] ? `무료 ${rows.length}개 · ` : ''}${vrangeL(l, CH[ci])}</span>`;
     app.innerHTML = `<div class="vapp l${l}${KA ? ' vkana-on' : ''}${!KA && /^[ab]$/.test(VD) ? ' vd vd' + VD : !KA && VD === 'c' ? ' vc' : !KA && VD === 'r' ? ' vc vr' + (/^s\d+$/.test(VRM) ? ' vrs' : '') : ''}${(KA ? KVT : VT).map(([k, , c]) => vOn(k) ? '' : ' ' + c).join('')}"><div class="vbar"><a class="vback" href="${vhref(l)}" aria-label="장 고르기">‹</a>${KA ? `<b>${vname(l)} ${ci + 1}장</b><span class="sp"></span><span class="kcnt" id="kcnt"></span><button class="vgear kgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button>` : `<b>${vname(l)} ${ci + 1}장 <span id="vround"></span></b><span class="sp"></span><a class="vhomeb" href="#/vocab" aria-label="단어 회독 처음으로">홈</a>`}</div>
      <div class="vbox" id="vbox"></div>
-     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
+     <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정">${vfontRow()}<b class="vsh">${KA ? '카드 설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${KA ? `<label class="sw vrow"><span>소리</span><input type="checkbox" id="ksnd"${vSnd() ? ' checked' : ''}><i></i></label>` : ''}
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
@@ -2051,6 +2063,11 @@ function vocab(l, ci) {
       const [, , c] = (KA ? KVT : VT).find(v => v[0] === k), on = e.target.checked;
       if (k === 'kstroke' && flipped) { const kw = document.getElementById('kguide'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.innerHTML = ''; }
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
+    };
+    document.getElementById('vfts').onclick = e => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      localStorage.setItem('vfont', b.dataset.f); vFontSet(b.dataset.f); vfit();
+      document.querySelectorAll('#vfts .vft').forEach(x => x.setAttribute('aria-pressed', x === b));
     };
     const box = document.getElementById('vbox');
     if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
