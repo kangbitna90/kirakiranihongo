@@ -6,7 +6,7 @@
   unicode-range:U+3405, U+342C, U+342E, U+3431, U+3452, U+345E, U+34B3, U+34B8, U+34BC, U+34DE, U+353E, U+355E, U+3563, U+356F, U+3694, U+3761, U+3775, U+37B7, U+3829, U+382F, U+386D, U+387F, U+38FA, U+3905, U+3941, U+396F, U+3AC3-3AC4, U+3AD7, U+3AFA, U+3B0E, U+3BAF, U+3BE5, U+3C43, U+3C7F, U+3CC4, U+3CDF, U+3DB3, U+3E12, U+3E1A, U+414C, U+41C2, U+4343, U+43CD, U+4491, U+45B5, U+4613, U+465D, U+4674, U+470C, U+4836, U+48BD, U+49F9, U+4A23, U+4A2E, U+4A57, U+F9D0, U+FA38, U+20086-20087, U+20089-2008A, U+20094, U+200A2, U+200A4, U+200B9, U+200C9, U+2010E, U+20112, U+20122, U+20207, U+202B1, U+202BB, U+20336, U+20509, U+2053C, U+20674, U+206F1, U+2090E, U+20992, U+2099D, U+20A27, U+20A7A, U+20A9A, U+20AD3, U+20B1D, U+20B2A, U+20B36, U+20B38, U+20B9F, U+20BD1, U+20CCB, U+20DCE, U+211A7, U+211D2, U+2123C, U+212F2, U+2136E, U+21426, U+215D7, U+219CD, U+21A04, U+21AA2, U+21B74, U+21C42, U+21D00, U+21FEA, U+21FFA, U+2201C, U+22189, U+221B6, U+221C5, U+2233F, U+2234F, U+226A7, U+22843, U+2298F, U+229E2, U+22F38, U+22F73, U+22FF1, U+233B5, U+233DF, U+234C0, U+23950, U+23956, U+23A8A, U+23AED, U+23D92, U+241F3, U+241FE, U+24485, U+244FD, U+24514, U+24595, U+24ACA, U+24C08, U+25055, U+250E9, U+25115, U+2574C, U+25CD1, U+26521, U+26612, U+268DE, U+26951, U+26C29, U+27602, U+2761D, U+27751, U+27D2A, U+27DA0, U+28E0F, U+29810, U+29ACF, U+29C2A, U+29D4B, U+2A7B6, U+2C037;
 }
 /* 앱 일본어 글씨체 설정(2026-12-25): 앱에 쓰는 글자만 추린 파일(OFL, fonts/OFL-jp-*.txt). 고르거나 설정 창을 열 때만 받는다 */
-@font-face{font-family:"KiraExam";src:url("/fonts/jp-exam-v1.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"KiraExam";src:url("/fonts/jp-exam-v2.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"KiraRound";src:url("/fonts/jp-round-m-v1.woff2") format("woff2");font-weight:100 500;font-display:swap}
 @font-face{font-family:"KiraRound";src:url("/fonts/jp-round-b-v1.woff2") format("woff2");font-weight:600 900;font-display:swap}
 :root{--bg:#FBF9F5;--card:#fff;--ink:#1E293B;--sub:#64748b;--line:#ece6da;--accent:#D97706;--gold:#F59E0B;--soft:#fff6e8;
@@ -1349,10 +1349,10 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
 @media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
 /* 일본어 글씨체 고르기(⚙ 설정 창 맨 위, 공부법). 대문 그림 카드(.vcv2)는 원래 글씨 그대로 */
-.jf-exam .vapp:not(.vcv2) [lang=ja],.jf-exam .vapp:not(.vcv2) .ja{font-family:"KiraExam","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","KiraRareHan",serif}
+.jf-exam .vapp:not(.vcv2) [lang=ja],.jf-exam .vapp:not(.vcv2) .ja{font-family:"Yu Mincho","KiraExam","Hiragino Mincho ProN","Noto Serif JP","KiraRareHan",serif}
 .jf-round .vapp:not(.vcv2) [lang=ja],.jf-round .vapp:not(.vcv2) .ja{font-family:"KiraRound","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
 :root .vapp:not(.vcv2) .vft .jfbase[lang=ja]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
-:root .vapp:not(.vcv2) .vft .jfexam[lang=ja]{font-family:"KiraExam","Hiragino Mincho ProN",serif}
+:root .vapp:not(.vcv2) .vft .jfexam[lang=ja]{font-family:"Yu Mincho","KiraExam","Hiragino Mincho ProN",serif}
 :root .vapp:not(.vcv2) .vft .jfround[lang=ja]{font-family:"KiraRound","Hiragino Maru Gothic ProN",sans-serif}
 .vfts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.3rem}
 .vft{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--sub);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}

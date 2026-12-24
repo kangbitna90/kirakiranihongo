@@ -1673,7 +1673,7 @@ function kstroke(el, c) {
 }
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
-// 일본어 글씨체(사용자 2026-12-25): localStorage 'vfont' = '' 기본 · 'exam' 시험지폰트(Shippori Mincho) · 'round' 둥근 글씨(Zen Maru Gothic). 앱에 쓰는 글자만 추린 파일이 fonts/ 에 있고, 고른 글씨체만 받는다
+// 일본어 글씨체(사용자 2026-12-25): localStorage 'vfont' = '' 기본 · 'exam' 시험지폰트(윈도우는 기기에 있는 Yu Mincho 이름만 지정, 없으면 Zen Old Mincho. MS·Yu Mincho 파일은 배포 금지라 넣지 말 것) · 'round' 둥근 글씨(Zen Maru Gothic). 앱에 쓰는 글자만 추린 파일이 fonts/ 에 있고, 고른 글씨체만 받는다
 const VFT = [['', '기본'], ['exam', '시험지폰트'], ['round', '둥근 글씨']];
 const vFont = () => { const f = localStorage.getItem('vfont'); return f === 'exam' || f === 'round' ? f : ''; };
 function vFontSet(f) {
