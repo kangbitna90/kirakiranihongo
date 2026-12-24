@@ -158,7 +158,7 @@ ruby{ruby-align:center}ruby.nb,.nw{white-space:nowrap}rt{white-space:nowrap}
 .kety .roles{margin:.05rem 0 0}
 .kety .exp{margin:.1rem 0 0}.exp .sen{display:block}.exp .sen+.sen{margin-top:.3rem} /* 해설은 한 문장씩 줄을 바꾼다 */
 .kety .chain{width:fit-content;max-width:100%;margin:1.1rem 0 0;padding:.55rem 1.1rem;line-height:1.7}
-.kety .note{margin:.9rem 0 0}
+.kety .note{margin:.9rem 0 0}.kety .note.exp{margin:.9rem 0 0;font-size:.9rem}.note.exp .sen+.sen{margin-top:.15rem} /* 주석도 해설과 같은 줄바꿈 기준(문장마다 한 줄, 뜻 자리에서 넘김) */
 .kinfo dl.read{flex:1}
 /* 한국어는 단어 단위로 끊는다 (벼를 거두어… / 나·이 처럼 단어 중간에서 갈라지지 않게) */
 .khead,.kcols,.sh,.excols,.topbar,.chain,.exp,.note,.story,.kmean,.hint,.kor,.wko,.say,.step p,.lvtop p,.eytxt,footer{word-break:keep-all;overflow-wrap:break-word}
@@ -334,8 +334,9 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent)}
 /* 한자 상세 줄맞춤(12-19): 기본 정보는 줄마다 구분선이 끊기지 않게 칸 사이를 붙이고 글씨를 줄 가운데에, 해설은 쉼표 뒤 줄바꿈, 예문 칸은 위에서부터 */
 dl.read{column-gap:0}dl.read dt{padding-right:.9rem;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;column-gap:.3em}
 dl.read dd{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:flex-end;gap:.25rem .35rem}
-/* PC 폭: 해설의 긴 문장은 쉼표 뒤 구절(.cl)에서 줄을 바꾼다. 바꿀지 말지는 fitCl(app.js·고정 페이지 스크립트)이 너비를 재서 정하고(.fit/.nl), 안 맞으면 원래 줄바꿈 그대로. 짧은 따옴표 말(.nb)은 중간에서 끊지 않는다 */
-@media (min-width:821px){.exp .nb{white-space:nowrap}.exp .sen.meas .cl{display:inline-block;white-space:nowrap}.exp .sen.fit{text-wrap:wrap}.exp .sen.fit .cl.nl::before{content:"\A";white-space:pre}} /* 휴대폰 폭은 한 줄이 짧아 구절마다 끊으면 줄 끝이 들쭉날쭉해져 전처럼 흘려 쓴다 */
+/* 해설의 긴 문장은 뜻이 끊기는 자리의 구절(.cl)에서 줄을 바꾼다. 어디서 넘길지는 fitCl(app.js·고정 페이지 스크립트)이 너비를 재서 정하고(.fit/.nl), 안 맞으면 원래 줄바꿈 그대로. 짧은 따옴표 말(.nb)은 중간에서 끊지 않는다. 2026-12-24 부터 휴대폰 폭에서도 같은 기준 */
+.exp .sen.meas{white-space:nowrap}.exp .sen.fit{text-wrap:wrap}.exp .sen.fit .cl.nl::before{content:"\A";white-space:pre}
+@media (min-width:821px){.exp .nb{white-space:nowrap}}
 .exs{align-content:start}
 .kcols+.learn{margin-top:1.2rem}
 .static .grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.static .grid small{padding:0 .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

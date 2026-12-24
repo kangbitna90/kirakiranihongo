@@ -113,8 +113,9 @@ KJ = None
 def escKo(s):
     s = esc(s)
     s = s.replace(chr(0x2060), '')
-    s = re.sub('([가-힣])[(]', lambda m: m.group(1) + chr(0x2060) + '(', s)
+    s = re.sub('([^\\s(])[(](?=[^)]{0,8}[)])', lambda m: m.group(1) + chr(0x2060) + '(', s)  # 月(달): 글자와 여는 괄호 사이에서 끊지 않는다
     s = re.sub('[)](?=[가-힣])', ')' + chr(0x2060), s)
+    s = re.sub('([」』’”])(?=[가-힣])', lambda m: m.group(1) + chr(0x2060), s)  # 「虎」를: 조사가 혼자 다음 줄로 떨어지지 않게
     return s
 
 KW = re.compile(r'[ァ-ヶー・]{2,}')
@@ -159,33 +160,66 @@ def flow(text, last='b'):
 
 # 해설 문장을 쉼표 뒤(따옴표·괄호 밖)에서 구절(.cl)로 묶는다. app.js 의 clauseHTML 과 같은 규칙.
 NBQ = re.compile("('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)")
-WKEND = re.compile('(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$')
+WKEND = re.compile('(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서|보고|삼고|쓰고|놓고|따라|통해|더해|합쳐|붙여|빌려|바꿔|본떠|그려|줄여|있어|없어|넣어|대해|처럼|뿐|때문에|위해|대신|보면|하면|되면|쓰면|이나|거나|삼아|맡아|담아|모아|받아|잡아|거쳐|걸쳐|쓰여|바뀌어|갈라|잘라|옮겨|굽혀|견주어|엮어|묶어|쌓아|덮어|세워|올려|구워|벌려|들고|보며|(?<!그리)(?<![다라])(?<=[가-힣]{2})고)$')
 WKAUX = '있없오왔가갔주준줄버놓둔두낸내'
+PTEND = re.compile('[\u3400-\u9fff)」』’”\'\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$')
+# 한글 낱말 뒤 조사 가운데 꾸미는 말과 헷갈리지 않는 것만(을·를·에서·으로·에게·와·과, 세 글자 이상의 …가, '…문자로·것으로' 같은 말)
+PTEND2 = re.compile('(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|[가-힣]{1,}에|[가-힣]{2,}로|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$')
+LONGPAREN = re.compile(r'[(](?:[^()]|[(][^()]*[)]){9,}[)]')
+QMOD = re.compile("['’”](?:이라는|라는|이라고|라고|는|의)$")
+PTTOP = re.compile('(?:에서는|해자에서|에는|로는|으로는|해자는|해자도|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는)$')
+PTNOT = re.compile('(?:새로|따로|서로|바로|주로|대로|스스로|차례로|실로|홀로|절로|별로|도로|인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$')
+COMMAEND = set('며고서데만나로니어아여해면라자게지요다도은는와과에이써뿐때')
+def comma_kind(seg):
+    # 쉼표의 급: 이음 어미·조사 뒤 쉼표는 가장 좋은 자리(False), 이름씨를 늘어놓은 쉼표(등딱지와 발, 꼬리)는 이음 어미 급('wk'),
+    # 한자·따옴표 말만 늘어놓은 쉼표(藩主(번주), 廃藩…)는 가장 나중에 쓰는 자리('wk w4')
+    w = re.sub(r"[(][^()]*[)]|'[^']*'|‘[^’]*’|“[^”]*”|「[^」]*」", '', seg.split(' ')[-1].replace('\u00a0', ' ').split(' ')[-1])
+    h = re.findall('[가-힣]', w)
+    return 'wk w4' if not h else False if h[-1] in COMMAEND else 'wk'
+
 def clause_html(text):
     s = str(text or '')
     if re.search(r'\s→', s):
         return flow(s)
-    cl, buf, q, d, i, wk = [], '', False, 0, 0, False  # cl: [구절, 앞 경계가 약한가]
+    s = mod_glue(s)  # 꾸미는 말 뒤에서는 줄을 넘기지 않는다
+    cl, buf, q, d, i, wk, pp = [], '', False, 0, 0, False, False  # cl: [구절, 앞 경계의 급]
     while i < len(s):
         c = s[i]; buf += c
         if c == "'": q = not q
         elif c in '‘“': q = True
         elif c in '’”': q = False
-        elif c in '(（「『': d += 1
-        elif c in ')）」』': d = max(0, d - 1)
+        elif c in '(（「『':
+            # 문장 끝에 붙은 긴 괄호 풀이(…풀이합니다(다른 설도 있습니다))는 괄호 앞에서 넘길 수 있다(pp: 빈칸 없이 잇는 경계, 쉼표와 같은 급)
+            if c == '(' and not d and not q and not pp and buf[-2:-1] == '다' and LONGPAREN.match(s, i): cl.append([buf[:-1], wk]); buf = c; wk = 'pp'; pp = True  # 이 괄호 안은 보통 글처럼 구절을 나눈다
+            else: d += 1
+        elif c in ')）」』':
+            if c == ')' and pp and not d: pp = False
+            else: d = max(0, d - 1)
         elif c == ',' and not q and not d and s[i + 1:i + 2] == ' ' and not (buf[-2:-1] in tuple("'’”」』") and s[i + 2:i + 3] in tuple("'‘“「『")):
-            cl.append([buf, wk]); buf = ''; wk = False; i += 1
+            cl.append([buf, wk]); buf = ''; i += 1
+            wk = comma_kind(cl[-1][0])
+        elif c == ',' and q and not d and s[i + 1:i + 2] == ' ':
+            cl.append([buf, wk]); buf = ''; wk = 'wk w4'; i += 1  # 묶지 못한 긴 따옴표 말 안의 쉼표: 가장 나중에 쓰는 자리
         elif c == ' ' and not q and not d and WKEND.search(buf[:-1]) and s[i + 1:i + 2] and s[i + 1] not in WKAUX:
-            cl.append([buf[:-1], wk]); buf = ''; wk = True
+            cl.append([buf[:-1], wk]); buf = ''; wk = 'wk'
+        elif c == ' ' and not q and not d and s[i + 1:i + 2] and QMOD.search(buf[:-1]):
+            cl.append([buf[:-1], wk]); buf = ''; wk = 'wk w5'  # '…'라는 / 뜻으로: 따옴표 말이 길 때만 쓰는 마지막 자리
+        elif c == ' ' and not q and not d and s[i + 1:i + 2] and (PTEND.search(buf[:-1]) or PTTOP.search(buf[:-1]) or (PTEND2.search(buf[:-1]) and not PTNOT.search(buf[:-1]))):
+            # 조사 뒤도 뜻이 끊기는 경계. 주제(…은/…는) 뒤는 w3, 그 밖의 조사 뒤는 w4: fitCl 은 쉼표 → 이음 어미 → 주제 → 그 밖의 조사 순서로 넘길 자리를 고른다
+            last = buf[-2:-1]  # 주어(…이/…가)와 서술어 사이는 가장 나중에 쓰는 자리(w5)
+            cl.append([buf[:-1], wk]); buf = ''; wk = 'wk w3' if last in '은는' or PTTOP.search(cl[-1][0]) else 'wk w5' if last in '이가' else 'wk w4'
         i += 1
     if buf: cl.append([buf, wk])
+    tier = lambda k: 5 if 'w5' in str(k) else 4 if 'w4' in str(k) else 3 if 'w3' in str(k) else 2 if k and k != 'pp' else 1
+    sep = lambda k: '' if k == 'pp' else ' '
     i = 0
-    while i < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다
-        if len(cl[i][0]) < 10: cl[i:i + 2] = [[cl[i][0] + ' ' + cl[i + 1][0], cl[i][1]]]
-        else: i += 1
-    if len(cl) > 1 and len(cl[-1][0]) < 8: cl[-2:] = [[cl[-2][0] + ' ' + cl[-1][0], cl[-2][1]]]
+    while i < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다: 앞뒤 경계 가운데 약한 쪽을 없앤다('회의문자로 / 보고 / 풀이' → '회의문자로 보고 / 풀이')
+        if len(cl[i][0]) >= 3: i += 1
+        elif i and (tier(cl[i][1]) > tier(cl[i + 1][1]) or (tier(cl[i][1]) == tier(cl[i + 1][1]) and len(cl[i - 1][0]) < len(cl[i + 1][0]))): cl[i - 1:i + 1] = [[cl[i - 1][0] + sep(cl[i][1]) + cl[i][0], cl[i - 1][1]]]
+        else: cl[i:i + 2] = [[cl[i][0] + sep(cl[i + 1][1]) + cl[i + 1][0], cl[i][1]]]
+    if len(cl) > 1 and len(cl[-1][0]) < 3: cl[-2:] = [[cl[-2][0] + sep(cl[-1][1]) + cl[-1][0], cl[-2][1]]]
     nb = lambda t: ''.join(f'<span class="nb">{escKo(x)}</span>' if k % 2 else escKo(x) for k, x in enumerate(NBQ.split(t)))
-    return nb(cl[0][0]) if len(cl) == 1 else ' '.join(f'<span class="cl{" wk" if x[1] else ""}">{nb(x[0])}</span>' for x in cl)
+    return nb(cl[0][0]) if len(cl) == 1 else ''.join(f'{sep(x[1]) if k else ""}<span class="cl{" " + x[1] if x[1] else ""}">{nb(x[0])}</span>' for k, x in enumerate(cl))
 
 def jo(r, t):
     n = r[8][t-3] if r[8] else None
@@ -346,25 +380,39 @@ var balT; addEventListener('resize', function(){ clearTimeout(balT); balT=setTim
 // 해설 문장의 쉼표 줄바꿈: 구절(.cl) 너비를 실제로 재서, 모든 줄이 칸에 들어가고 앞줄이 칸의 40% 이상·마지막 줄이 25% 이상일 때만
 // 쉼표 뒤에서 줄을 바꾼다(.fit/.nl). 조건이 안 맞으면 아무것도 하지 않아 원래대로 길이를 고르게 나눈 줄바꿈이 된다. PC 폭(821px 이상)만.
 function fitCl(root){
-  var wide=window.matchMedia&&matchMedia('(min-width:821px)').matches;
   var ss=(root||document).querySelectorAll('.exp .sen');
   for(var i=0;i<ss.length;i++){ var sen=ss[i], cs=sen.querySelectorAll('.cl'), n=cs.length, j;
-    if(n<2||n>12) continue;
+    if(n<2||n>18) continue;
     sen.classList.remove('fit'); for(j=0;j<n;j++) cs[j].classList.remove('nl');
-    if(!wide) continue;
     var W=sen.clientWidth-1; if(W<200) continue;
-    sen.classList.add('meas'); var w=[], tot=0, big=false, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
-    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); if(w[j]>W) big=true; }
+    // 문장을 한 줄로 펴 놓고(.meas) 구절마다 왼쪽·오른쪽 끝을 잰다: j~k 구절을 한 줄에 두면 너비는 R[k]-L[j]
+    sen.classList.add('meas'); var L=[], R=[], nbig=0, q;
+    for(j=0;j<n;j++){ q=cs[j].getBoundingClientRect(); L[j]=q.left; R[j]=q.right; if(R[j]-L[j]>W) nbig++; }
     sen.classList.remove('meas');
-    if(tot<=W||big) continue;
-    // 먼저 쉼표 경계만으로 나눠 보고, 안 되면 이음 어미 경계(.wk)까지 써서 나눠 본다
-    var best=null, nat=Math.ceil(tot/W), strong=0;
-    for(j=1;j<n;j++) if(!cs[j].classList.contains('wk')) strong|=1<<(j-1);
-    for(var pass=0;pass<2&&!best;pass++) for(var m=1;m<(1<<(n-1));m++){ if(!pass&&(m&~strong)) continue;
-      var cur=w[0], lines=1, minw=1e9, ok=true;
-      for(j=1;j<n;j++){ if(m>>(j-1)&1){ minw=Math.min(minw,cur); lines++; cur=w[j]; } else cur+=sp+w[j]; if(cur>W){ ok=false; break; } }
-      if(!ok||lines>nat+1||minw<W*.4||cur<W*.25) continue;
-      if(!best||lines<best.l||(lines===best.l&&minw>best.mw)) best={m:m,l:lines,mw:minw};
+    var tot=R[n-1]-L[0]; if(tot<=W) continue;
+    // 넘길 자리 고르기(2026-12-24): 쉼표 뒤 → 이음 어미 뒤(.wk) → 주제 …은/…는 뒤(.w3) → 그 밖의 조사 뒤(.w4) → 주어 …이/…가 뒤(.w5) 순서로 좋은 자리.
+    // 칸에 들어가는 모든 나눔 가운데 점수(나쁜 자리·짧은 줄일수록 큼)가 가장 낮은 것을 고른다.
+    // 약한 자리에서 넘기면서 쉼표를 줄 가운데 남겨 두면 감점: 쉼표가 있는 문장은 쉼표에서 먼저 넘긴다.
+    // 한 줄보다 긴 구절은 혼자 줄을 차지하고(앞뒤에서 넘김) 그 안에서는 브라우저가 낱말 단위로 넘긴다.
+    var best=null, nat=Math.ceil(tot/W), tier=[0], narrow=W<parseFloat(getComputedStyle(sen).fontSize)*26, MINW=narrow?[0,.15,.2,.4,.2,.2]:[0,.2,.3,.15,.3,.3], LAST=[0,.15,.2,.25,.25,.25], COST=[0,0,3,4,6,8];
+    for(j=1;j<n;j++){ var cn=cs[j].classList; tier[j]=cn.contains('w5')?5:cn.contains('w4')?4:cn.contains('w3')?3:cn.contains('wk')?2:1; }
+    // 기준에 맞는 나눔이 없으면(rx=1) 짧은 줄 기준과 줄 수 한도를 풀어서 다시 찾는다: 그래도 뜻 자리에서만 넘긴다.
+    // 좁은 화면에서는 한 줄에 짧은 주제어(지금은, 설문해자는)만 남기지 않는다(2026-12-24 사용자): 다른 길이 전혀 없을 때(rx=2)만 허용
+    for(var rx=0;rx<3&&!best;rx++) for(var m=1;m<(1<<(n-1));m++){
+      // 한 줄보다 긴 구절은 브라우저가 안에서 넘긴다: 그 줄(fz)은 남은 너비를 어림만 하고 짧은 줄 기준을 보지 않는다
+      var cur=R[0]-L[0], lines=1, ok=true, cost=0, weak=false, skip=0, lt=1, fz=false;
+      if(cur>W){ lines+=Math.floor(cur/W); cur=cur%W+W*.1; fz=true; }
+      for(j=1;j<n;j++){
+        if(m>>(j-1)&1){ if(!fz){ if(cur<W*MINW[tier[j]]*(rx&&!(narrow&&tier[j]===3&&rx<2)?.4:1)){ ok=false; break; } cost+=(1-cur/W)*(1-cur/W)*3; }
+          lines++; cur=R[j]-L[j]; fz=false; lt=tier[j]; cost+=COST[lt]; if(lt>1) weak=true; }
+        else { cur+=R[j]-R[j-1]; if(tier[j]===1) skip++; if(cur>W&&(fz||R[j]-L[j]<=W)){ ok=false; break; } }
+        if(cur>W){ lines+=Math.floor(cur/W); cur=cur%W+W*.1; fz=true; }
+      }
+      if(!ok) continue;
+      if(!fz&&cur<W*LAST[lt]*(rx?.4:1)) continue;
+      if(lines>nat+(narrow?2:1)+nbig+rx*2) continue;
+      cost+=(lines>nat?(lines-nat)*2:0)+(weak?skip*(narrow?10:6):0);
+      if(!best||cost<best.c) best={m:m,c:cost};
     }
     if(!best) continue;
     sen.classList.add('fit'); for(j=1;j<n;j++) if(best.m>>(j-1)&1) cs[j].classList.add('nl');
@@ -409,19 +457,76 @@ fitDoc();
 
 # 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
 # 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
-MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은)'
-MODGLUE = re.compile('([가-힣·]*' + MODEND + ') (?=([^ ]+))')
-def _glue(m):
-    w, nx = m.group(1), m.group(2)
-    if len(w) < 2 or len(w) + len(nx) > 14 or '¦' in nx[:1] or '\u00a0' in w: return m.group(0)
-    return w + '\u00a0'
+MODEND = '(?:의|하는|되는|있는|없는|않는|같은|아는|보는|쓰는|쓰이는|나오는|남기는|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)'
+# 꾸미는 말·홑낱말 판별(2026-12-24): 줄 끝에 와도 되는 것은 조사·이음 어미로 끝난 말뿐이다. 그래서
+#  (1) 위 목록으로 끝나는 말, (2) 마지막 글자 받침이 ㄴ·ㄹ 인 말(합쳐진·갈라진·만들·큰 …), (3) …는 으로 끝나는 말(깎는·쓴다는 …)
+# 은 다음 낱말과 붙인다. 다만 주제·목적 조사나 이음 어미로 끝난 말(MODNOT)은 붙이지 않는다. app.js modGlue 와 같은 규칙.
+MODNOT = re.compile('(?:을|를|일|만|뿐|란|면|런|에서는|에는|로는|에선|해자는|지금은|글자는|문자는|뜻은|모양은|부분은|자형은|소리는|것은|때는|쪽은|본래는|원래는|일본어는|한국어는|이는|그러나|하지만|또한|한편|본떴는지는|때문|부분|처음|다음|지금|오늘|사람|마을|가을|겨울|본래|원래|처럼|보다|마다|부터|까지|조차|대신|동안|때문에|그리고|여기서|거기서)$')
+MOD1 = set('큰 두 세 네 그 이 저 한 새 옛 각 단 온 첫 여러 이런 그런 어떤 모든 다른'.split())
+MODWORD = re.compile('([가-힣·]+|[\u3400-\u9fff]+) (?=([^ ]+))')
+_MODE = re.compile(MODEND + '$')
+# 줄 끝에 와도 되는 말의 마지막 글자(조사·이음 어미·부사 끝). 이 글자로 끝나지 않는 한글 낱말(시대·지붕·이름 같은 홑이름씨)은 다음 낱말과 한 덩어리다.
+CHUNKEND = set('씩이가을를은는에의로와과도서고며면게지해어아여히리나든데니라다요께만뿐란써봐워져쳐켜려러록듯채때중뒤위앞곧또및즉등후더')
+MODNOUN = re.compile('(?:소리|머리|자리|거리|다리|꼬리|무리|뿌리|가지|^에도)$')
+MOD1NOT = set('곧 또 및 즉 등 때 뒤 위 앞 중 후 더 왜 꼭 다 뿐 채 듯 데'.split())
+MODADV = set('따로 함께 다시 모두 서로 각각 아직 이미 매우 가장 주로 바로 새로 널리 흔히 특히 잘 더 덜 안 못 다'.split())
+def _is_mod(w):
+    if w in MODADV or w in MOD1: return True
+    if len(w) == 1: return w not in MOD1NOT and '가' <= w <= '힣'
+    if MODNOT.search(w): return False
+    if _MODE.search(w) or w.endswith('는') or MODNOUN.search(w): return True
+    if (ord(w[-1]) - 0xAC00) % 28 in (4, 8): return True
+    return w[-1] not in CHUNKEND
+def wlen(x):  # 화면 너비 어림: 한글·한자는 1, 그 밖(따옴표·괄호·쉼표·빈칸·숫자·로마자)은 0.5
+    return sum(1 if ord(c) >= 0x1100 else .5 for c in x)
+GLUECAP = 16  # 붙인 덩어리 너비 한도: 폭 320 휴대폰 한 줄에 들어가는 길이
+QUOTED = re.compile("'[^']+'|‘[^’]+’|“[^”]+”|「[^」]+」")
+def _quote_glue(t):
+    # 짧은 따옴표 말('번호, 이름, 부르짖다')은 안에서 줄이 갈라지지 않게 한 덩어리로 만든다.
+    # 다만 따옴표 말에 붙은 꾸미는 말('…'라는 뜻)까지 합쳐 한도를 넘으면 그대로 둔다: 꾸미는 말 뒤에서 끊기는 쪽이 더 어색하다
+    def f(m):
+        a, b = m.start(), m.end()
+        if m.group(0)[0] == '「': return m.group(0).replace(' ', '\u00a0') if wlen(m.group(0)) <= GLUECAP else m.group(0)  # 「한자(뜻)」 덩어리는 갈라지지 않게
+        pre = t[t.rfind(' ', 0, a) + 1:a]
+        e = t.find(' ', b); e = len(t) if e < 0 else e
+        suf = t[b:e]
+        n = wlen(pre + m.group(0) + suf)  # 2026-12-24 사용자: 따옴표 말은 통째로 두고, 길면 '…'라는 뒤에서 넘긴다
+        return m.group(0).replace(' ', '\u00a0') if n <= GLUECAP else m.group(0)
+    return QUOTED.sub(f, t)
+def mod_glue(t):
+    t = _quote_glue(t)
+    end = len(t.rstrip())
+    # 문장 끝 서술어는 앞말과 먼저 묶는다(뜻으로 씁니다.): 그 앞말에 다른 말을 더 붙일 때는 두 낱말 길이를 함께 센다
+    ws = t[:end].split(' ')
+    pen = end - len(ws[-1]) - 1 - len(ws[-2]) if len(ws) > 1 and wlen(ws[-2]) + .5 + wlen(ws[-1]) <= GLUECAP and ws[-2][-1:] not in ',.' else -1
+    out, last, unit = [], 0, 0
+    for m in MODWORD.finditer(t):
+        w, nx = m.group(1), m.group(2)
+        ts = t.rfind(' ', 0, m.start()) + 1  # 이 낱말이 든 토막의 시작('새다'라는 → 따옴표부터)
+        tok = t[ts:m.end() - 1]
+        han = '\u3400' <= w[0] <= '\u9fff'  # 조사 없이 홀로 쓴 한자(去 부분, 鬽 항목)는 다음 낱말과 붙인다
+        if han and tok != w: continue
+        cur = (unit if out and last == ts else 0) + wlen(tok)
+        label = nx[:1] == '「' and tok == w and not han and 1 < len(w) <= 4 and w[-1] not in CHUNKEND  # 의미부 「日」: 이름표와 낫표 말은 붙여 둔다
+        full = nx
+        k = nx.find('(')
+        if k > 0 and ')' not in nx[k:]: nx = nx[:k]  # 긴 괄호 풀이(…입니다(설문해자: …))는 괄호 앞에서 넘어갈 수 있으므로 괄호 앞까지만 센다
+        if '¦' in nx[:1] or tok[-1:] in ',.' or QMOD.search(tok): continue  # '…'라는 뒤는 넘길 수 있는 자리로 둔다(2026-12-24 사용자)
+        mod = han or _is_mod(w) and not (len(w) == 1 and tok != w and w not in MODADV and w != '의')  # 語)는, 兆는: 조사 한 글자는 꾸미는 말이 아니다
+        tail = m.end() + len(full) >= end or full[-1:] in '.!?'  # 문장의 마지막 낱말(서술어)은 혼자 다음 줄로 떨어지지 않게 앞말과 붙인다
+        aux = nx[:1] in '있없않'  # …수 있다, …지 않다
+        need = wlen(nx) + (.5 + wlen(ws[-1]) if m.end() == pen else 0)
+        if m.end() == pen and (mod or label) and cur + .5 + need > GLUECAP >= cur + .5 + wlen(nx): pen = -1; need = wlen(nx)  # 꾸미는 말이 먼저: '…'라는 뜻이 / 나왔습니다
+        if not (label or (tail and pen >= 0 and ts >= pen) or ((mod or tail or aux) and cur + .5 + need <= GLUECAP)): continue
+        out.append(t[last:m.end() - 1] + '\u00a0'); last = m.end(); unit = cur + .5
+    return ''.join(out) + t[last:]
 
 def _sen_html(inner):
     tags = []
     def hide(m):
         tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
     t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
-    t = MODGLUE.sub(_glue, t)
+    t = mod_glue(t)
     t = re.sub('([)）」』”’])(?=[가-힣])', '\\1\u2060', t)  # 닫는 괄호·따옴표 뒤 조사(…語)는, 「虎」를)가 혼자 다음 줄로 떨어지지 않게 낱말 이음표를 넣는다
     sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
     def end_clause():
@@ -849,7 +954,7 @@ def kanji_page(ch):
     if chain:
         ety.append(f'<p class="chain">{flow(chain)}</p>')
     if note:
-        ety.append(f'<p class="note">{escKo(note)}</p>')
+        ety.append('<p class="note exp">' + ' '.join(f'<span class="sen">{clause_html(x)}</span>' for x in re.split(r'(?<=[.!?])\s+', str(note).strip())) + '</p>')  # 주석도 해설과 같은 줄바꿈 기준
     ety.append('</div></div></section>')
 
     # 부품 조합 (formula)
