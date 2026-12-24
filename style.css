@@ -1239,7 +1239,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr #vcard.open .vword{top:calc(56px + var(--wt,0px));height:calc(96px - var(--hz,0px));line-height:1.1em;font-size:calc(var(--wf,72px) - var(--hz,0px) * 1.1);font-weight:600;letter-spacing:-.02em}
 .vc.vr #vcard.open .vfront .vmean{top:calc(152px - var(--hz,0px) + var(--mt,0px));height:32px;line-height:32px;font-size:23px;font-weight:800}
 .vc.vr #vcard.open .vsec{top:calc(var(--oy) + 200px - var(--y0) - var(--hz,0px));height:calc(128px - var(--bz,0px))}
-.vc.vr #vcard.open .vex .ja{margin:16px 16px 0;font-size:19px} /* 2026-12-20 사용자: 단어 72px(앞면과 같게), 예문 19px. 긴 예문만 두 줄에 맞게 vfit 이 줄인다 */
+.vc.vr #vcard.open .vex .ja{margin:16px 16px 0;font-size:20px} /* 2026-12-20 사용자: 단어 72px(앞면과 같게), 예문 19px. 긴 예문만 두 줄에 맞게 vfit 이 줄인다 */
 .vc.vr #vcard.open .vex .kor{margin:4px 16px 0;font-size:13.5px;line-height:20px;max-height:40px;word-break:keep-all;text-wrap:balance} /* 번역도 낱말 중간에서 끊지 않고 두 줄 길이를 고르게 */
 .vc.vr #vcard.open .vpics{left:16px;right:16px;top:calc(var(--oy) + 342px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr #vcard.open .vpks{justify-content:center;gap:10px;height:calc(150px * var(--k))} /* 2026-12-20 사용자: 연상 그림 카드 줄이고 가운데 정렬 */
@@ -1286,7 +1286,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr.vrs #vcard.open .vsec{top:calc(var(--oy) + 198px - var(--y0) - var(--hz,0px));height:calc(166px - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vex{display:flex;flex-direction:column;justify-content:center;padding:11px 0 0}
 .vc.vr.vrs #vcard.open .vex .ja{margin:0 18px;line-height:40px;max-height:80px}
-.vc.vr.vrs #vcard.open .vex .ja .rtx{top:-2px;font-size:10px}
+.vc.vr.vrs #vcard.open .vex .ja .rtx{top:-2px;font-size:11px}
 .vc.vr.vrs #vcard.open .vex .kor{margin:8px 18px 0}
 .vc.vr.vrs #vcard.open .vpics{top:calc(var(--oy) + 390px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vps{top:calc(150px * var(--k) + 10px);text-align:center}

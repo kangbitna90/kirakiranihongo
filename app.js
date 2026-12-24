@@ -1798,7 +1798,8 @@ function vfit() {
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
     if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, t > 0); // 처음엔 다시 재기: 글씨를 줄였으면 예전 간격이 남아 벌어져 보인다(諸君 校長 先生)
-      if (lines() <= 2 || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
+      const hit = () => { const ts = [...el.querySelectorAll('.rtx')].map(x => x.getBoundingClientRect()).filter(r => r.width); for (let k = 1; k < ts.length; k++) if (Math.abs(ts[k].top - ts[k - 1].top) < 3 && ts[k].left < ts[k - 1].right - .5) return true; return false; }; // 2026-12-25 후리가나 10→11px: 줄 끝이라 더 띄울 데가 없어 이웃 후리가나가 닿으면(重量超過) 글씨를 조금 더 줄인다
+      if ((lines() <= 2 && !hit()) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
@@ -1834,7 +1835,10 @@ function vcLayout(card) {
   const vrFix = S => { const rd = card.querySelector('.vread'), cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d')), r1 = v => Math.round(v * 10) / 10 + 'px';
     const sq = e => { e.style.transform = ''; e.style.textAlign = ''; if (e.scrollWidth > e.clientWidth + .5) { const r = e.clientWidth / e.scrollWidth; e.style.textAlign = 'left'; e.style.transformOrigin = '0 0'; e.style.transform = `scaleX(${r.toFixed(3)})`; } };
     const base = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('世'); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; return rr ? rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent : 0; };
-    if (rd) { rd.style.fontSize = '16px'; sq(rd); }
+    if (rd) { rd.style.fontSize = '17px'; sq(rd);
+      // 2026-12-25 읽기 16→17px: 낮은 화면에서 읽기 줄이 🔊 옆에 올 때 긴 읽기(億万長者 등)가 🔊에 닿으면 가운데를 지킨 채 가로로만 살짝 좁힌다
+      const sb = document.getElementById('vsnd'); if (sb && !rd.style.transform) { const g = document.createRange(); g.selectNodeContents(rd); const r = g.getBoundingClientRect(), s = sb.getBoundingClientRect();
+        if (r.width && r.right > s.left - 2 && r.top < s.bottom && r.bottom > s.top) { const k = (s.left - 2 - (r.left + r.right) / 2) * 2 / r.width; if (k < 1 && k > .5) { rd.style.transformOrigin = '50% 50%'; rd.style.transform = `translateY(var(--rt,0px)) scaleX(${k.toFixed(3)})`; } } } }
     if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
     { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || 'a'; // 2026-12-20 사용자 "1안으로 병합해": 긴 단어는 높이 56px 그대로 두고 양옆 28px 안쪽까지 가로로만 좁힘(?vrw=b 는 글씨를 줄이는 안) // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
       if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
