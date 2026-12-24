@@ -1325,8 +1325,10 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .inapp.native .vhy .yhsheet{padding-bottom:max(.7rem,env(safe-area-inset-bottom),34px)}
 .vhy .vlevels{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
 .vhy .yhkana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:0 0 auto}
-.vhy .yhkt{display:flex;align-items:center;gap:12px;height:68px;padding:0 14px;background:#FFF6E8;border-radius:18px;box-shadow:0 2px 7px rgba(124,45,18,.16);text-decoration:none;color:#1E293B}
-.vhy .yhg{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--lc);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vhy .yhkt{--e:color-mix(in srgb,var(--lc) 38%,#fff);display:flex;align-items:center;gap:10px;height:65px;margin-bottom:3px;padding:0 12px;background:#fff;border:1.5px solid color-mix(in srgb,var(--lc) 45%,#fff);border-radius:16px;box-shadow:0 3px 0 var(--e);text-decoration:none;color:#1E293B}
+.vhy .yhkt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--e)} /* 누르면 살짝 눌림 */
+.vhy .yhkt::after{content:"";margin:0 3px 0 auto;width:7px;height:7px;border:solid var(--lc);border-width:2px 2px 0 0;transform:rotate(45deg);flex:0 0 auto}
+.vhy .yhg{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--lc) 14%,#fff);color:var(--lc);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .vhy .yhkt>span{display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:18px;min-width:0}
 .vhy .yhkt small{font-size:11.5px;font-weight:400;color:#64748B;margin-top:4px;white-space:nowrap}
 .vhy .yhlv{flex:1 1 0;max-height:78px;min-height:52px;display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:0 14px;padding:0 12px 0 14px;background:#fff;border:1.5px solid #ECE6DA;border-left:4px solid var(--lc);border-radius:12px;text-decoration:none;color:#1E293B}
@@ -1337,5 +1339,5 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhy .yhtag{align-self:start;margin-top:14px;font-size:10.5px;font-weight:800;color:var(--lc);background:color-mix(in srgb,var(--lc) 13%,transparent);border-radius:99px;padding:4px 9px;line-height:13px;white-space:nowrap}
 .vhy .vbuy{margin:8px 0 0}
 .vhome.vhy.t2 .yhstat{display:none}.vhome.vhy.t3 .yhlab,.vhome.vhy.t3 .yhsub{display:none}
-@media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:58px}}
-@media (max-width:359px){.vhy .yhkt{padding:0 10px;gap:8px}.vhy .yhg{width:38px;height:38px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
+@media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
+@media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
