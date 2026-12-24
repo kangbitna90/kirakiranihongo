@@ -1291,9 +1291,9 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 /* 공부 가이드(#/guide): 한자 해설과 같은 줄바꿈 기준(.exp .sen 한 문장씩, fitCl). 글씨 크기는 카드 본문 그대로 */
 .gexp{font-size:1rem;margin:.6rem 0 0}.gexp a.nb{white-space:nowrap}
 @media (min-width:821px){.gexp{text-wrap:wrap}}
-/* 빠른 검색 칸 오른쪽: '/' 표시 대신 돋보기(2026-12-24 사용자). 누르면 검색. '/' 단축키는 그대로 동작한다. 휴대폰 폭·앱에서는 예전 '/' 처럼 숨긴다 */
+/* 빠른 검색 칸 오른쪽: '/' 표시 대신 돋보기(2026-12-24 사용자). 누르면 검색. '/' 단축키는 그대로 동작한다. 앱에서는 예전 '/' 처럼 숨긴다 */
 #search .sbtn{position:absolute;right:.45rem;top:50%;translate:0 -50%;width:1.3rem;height:1.3rem;padding:0;border:0;background:none;color:var(--sub);cursor:pointer;display:grid;place-items:center}
 #search .sbtn svg{width:.95rem;height:.95rem;display:block}#search .sbtn:hover{color:var(--accent)}
-@media (max-width:760px){#search .sbtn{display:none}}.inapp #search .sbtn{display:none}
+@media (max-width:760px){#search input{padding-right:1.9rem}#search .sbtn{right:.5rem}}.inapp #search .sbtn{display:none} /* 휴대폰 폭에서도 돋보기를 보인다(2026-12-24 사용자). 글자가 돋보기 밑으로 들어가지 않게 입력 칸 오른쪽 여백을 넓힌다 */
 /* 휴대폰 폭의 가이드: 문장 끝에 낱말 하나만 남지 않게 줄 길이를 고르게 */
 @media (max-width:820px){.gexp .sen{text-wrap:balance}}
