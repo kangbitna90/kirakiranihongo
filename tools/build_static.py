@@ -377,6 +377,64 @@ fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 </script>
 '''
 
+# ---------- 글 페이지(소개·문의·약관·가이드·첫 화면 고정 글) 줄바꿈 (2026-12-24 사용자) ----------
+# 한자 해설과 같은 기준: 한 문장씩 줄을 바꾸고(.exp .sen), 한 줄에 안 들어가는 긴 문장은 fitCl 이 쉼표·이음 어미 뒤 구절(.cl)에서 넘긴다.
+# 글에 링크·굵은 글씨 태그가 섞여 있어, 태그 안과 괄호·따옴표 안에서는 나누지 않는다.
+FIT_SCRIPT = '<script>\n' + SCRIPT[SCRIPT.index('function fitCl'):]
+
+def _sen_html(inner):
+    tags = []
+    def hide(m):
+        tags.append(m.group(0)); return chr(0xE000 + len(tags) - 1)
+    t = re.sub(r'<[^>]+>', hide, re.sub(r'\s*\n\s*', ' ', inner.strip()))
+    sens, cl, buf, q, d, td, wk, i = [], [], '', False, 0, 0, False, 0
+    def end_clause():
+        nonlocal buf, cl
+        if buf.strip(): cl.append([buf.strip(), wk])
+        buf = ''
+    def end_sentence():
+        nonlocal cl
+        end_clause()
+        j = 0
+        while j < len(cl) - 1:  # 너무 짧은 구절은 옆 구절과 합친다
+            if len(cl[j][0]) < 10: cl[j:j + 2] = [[cl[j][0] + ' ' + cl[j + 1][0], cl[j][1]]]
+            else: j += 1
+        if len(cl) > 1 and len(cl[-1][0]) < 8: cl[-2:] = [[cl[-2][0] + ' ' + cl[-1][0], cl[-2][1]]]
+        if cl:
+            sens.append(cl[0][0] if len(cl) == 1 else ' '.join(f'<span class="cl{" wk" if x[1] else ""}">{x[0]}</span>' for x in cl))
+        cl = []
+    while i < len(t):
+        c = t[i]; buf += c; nx = t[i + 1:i + 2]
+        if 0xE000 <= ord(c) < 0xF000:
+            tg = tags[ord(c) - 0xE000]
+            if tg.startswith('</'): td = max(0, td - 1)
+            elif not tg.endswith('/>') and not tg.lower().startswith('<br'): td += 1
+        elif c == "'": q = not q
+        elif c in '‘“': q = True
+        elif c in '’”': q = False
+        elif c in '(（「『': d += 1
+        elif c in ')）」』': d = max(0, d - 1)
+        elif c in '.!?' and nx == ' ' and not q and not d and not td and not buf[-2:-1].isdigit() and not buf[-2:-1].isascii():
+            wk_keep = wk; end_sentence(); wk = False; i += 1
+        elif c == ',' and nx == ' ' and not q and not d and not td:
+            end_clause(); wk = False; i += 1
+        elif c == ' ' and not q and not d and not td and WKEND.search(buf[:-1]) and nx and nx not in WKAUX:
+            buf = buf[:-1]; end_clause(); wk = True
+        i += 1
+    end_sentence()
+    out = ' '.join(f'<span class="sen">{x}</span>' for x in sens)
+    return re.sub('[\ue000-\uefff]', lambda m: tags[ord(m.group(0)) - 0xE000], out)
+
+def doc_wrap(body):
+    def rep(m):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        if re.search(r'class="(crumb|updated)"', attrs): return m.group(0)
+        if 'class="' in attrs: attrs = attrs.replace('class="', 'class="exp dexp ', 1)
+        else: attrs = ' class="exp dexp"' + attrs
+        return f'<{tag}{attrs}>{_sen_html(inner)}</{tag}>'
+    return re.sub(r'<(p|li)((?:\s[^>]*)?)>(.*?)</\1>', rep, body, flags=re.S)
+
+
 def svg_color(ch, parts):
     color = {}
     for n, (el, _) in enumerate(parts):
@@ -1198,7 +1256,7 @@ HOME_A, HOME_B = '<!--home-static-->', '<!--/home-static-->'
 def home_static():
     cnt = {l: sum(1 for r in K if r[1] == l) for l in (5, 4, 3, 2, 1)}
     lv = ''.join(f'<li><a href="/n{l}/"><b>JLPT N{l} 한자 {cnt[l]:,}자</b></a> — {LVNAME[l]} 과정. {LVSHORT[l]}</li>' for l in (5, 4, 3, 2, 1))
-    return (HOME_A + '<section class="hero" id="home-static"><div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>\n'
+    return doc_wrap(HOME_A + '<section class="hero" id="home-static"><div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>\n'
             '<h1>일본어 상용한자 <em>2,136자</em><br>그림으로 머릿속에 반짝!</h1>\n'
             '<p class="lead">빛나는 일본어(키라키라니홍고)는 일본 상용한자 2,136자를 한 자씩 그림과 소리로 익히는 무료 학습 사이트입니다. 한자마다 그림 조각별 색 구분, 연상 그림, 획순 애니메이션, 음독·훈독, 한국 한자음, 단어와 예문, 일본어 음성을 담았습니다.</p>\n'
             f'<h2>급수별 한자 목록</h2><ul>{lv}</ul>\n'
@@ -1228,7 +1286,7 @@ def build_ads():
 def doc_page(slug):
     title, body, desc = PAGES[slug]
     url = f'{SITE}/{slug}/'
-    return head(title, desc, url, ads=slug in ('about', 'guide')) + header() + '<main class="doc">' + body + '</main>\n' + footer() + '</body>\n</html>\n'
+    return head(title, desc, url, ads=slug in ('about', 'guide')) + header() + '<main class="doc">' + doc_wrap(body) + '</main>\n' + footer() + FIT_SCRIPT + '</body>\n</html>\n'
 
 
 # ---------- 파일 쓰기 ----------
