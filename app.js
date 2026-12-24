@@ -5,7 +5,11 @@ const byChar = new Map(K.map((r, i) => [r[0], i]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 한국어에서 ')' 뒤에 조사가 바로 붙은 말(몸(月)의, 입(口)으로)이 줄 끝에서 갈라지지 않게
 // 보이지 않는 끊지 않는 연결자(WORD JOINER)를 넣는다. 화면에는 보이지 않고, 데이터 파일은 건드리지 않는다.
-const escKo = s => esc(s).replace(/([가-힣])\(/g, '$1\u2060(').replace(/\)(?=[가-힣])/g, ')\u2060');
+const escKo = s => esc(s).replace(/\u2060/g, '').replace(/([^\s(])\(/g, '$1\u2060(').replace(/\)(?=[가-힣])/g, ')\u2060').replace(/([」』’”])(?=[가-힣])/g, '$1\u2060'); // 月(달)·「虎」를: 괄호 앞과 닫는 괄호·낫표 뒤 조사에서 줄이 끊기지 않게 (tools/build_static.py escKo 와 같은 규칙)
+// 꾸미는 말(…하는, …한, …의) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다. 두 낱말 합이 14자 이하일 때만 (build_static.py MODGLUE 와 같은 규칙)
+const MODGLUE = /([가-힣·]*(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)) (?=([^ ]+))/g, modGlue = s => s.replace(MODGLUE, (all, w, nx) => w.length < 2 || w.length + nx.length > 14 || w.includes('\u00a0') ? all : w + '\u00a0');
+// 조사 뒤 약한 경계: 한자·낫표 말 바로 뒤 조사(號를, 「虎」와), 한글 낱말 뒤 조사 가운데 꾸미는 말과 헷갈리지 않는 것
+const PTEND = /[\u3400-\u9fff)」』’”\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$/, PTEND2 = /(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$/, PTNOT = /(?:인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$/;
 const NS = 'http://www.w3.org/2000/svg';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ko = r => r[5].join('·') || '';
@@ -29,8 +33,9 @@ function flowHTML(text, last = 'b', atomicAll = true) {
 // 해설 문장을 뜻이 끊기는 곳에서 구절(.cl)로 묶는다: 쉼표 뒤(따옴표·괄호·낫표 밖), 그리고 쉼표가 없어도 이음 어미(…보아, …하며, …지만 등) 뒤(.wk, 보조 용언 앞은 제외). 실제로 줄을 바꿀지는 fitCl 이 너비를 재서 정한다.
 // 따옴표·낫표 말을 나열한 쉼표('도매', '내리다')에서는 나누지 않는다. 짧은 따옴표 말('오다, 이르다')은 .nb 로 묶어 중간에서 끊기지 않게 한다. tools/build_static.py 의 clause_html 과 같은 규칙.
 function clauseHTML(text) {
-  const s = String(text);
+  let s = String(text);
   if (/\s→/.test(s)) return flowHTML(s, 'span', false);
+  s = modGlue(s);
   const WK = /(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$/, AUX = '있없오왔가갔주준줄버놓둔두낸내';
   const cl = []; let buf = '', q = false, d = 0, wk = false; // cl: [구절, 앞 경계가 약한가]
   for (let i = 0; i < s.length; i++) {
@@ -39,6 +44,7 @@ function clauseHTML(text) {
     else if ('(（「『'.includes(c)) d++; else if (')）」』'.includes(c)) d = Math.max(0, d - 1);
     else if (c === ',' && !q && !d && s[i + 1] === ' ' && !(/['’”」』],$/.test(buf) && /['‘“「『]/.test(s[i + 2] || ''))) { cl.push([buf, wk]); buf = ''; wk = false; i++; }
     else if (c === ' ' && !q && !d && WK.test(buf.slice(0, -1)) && s[i + 1] && !AUX.includes(s[i + 1])) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
+    else if (c === ' ' && !q && !d && s[i + 1] && (PTEND.test(buf.slice(0, -1)) || (PTEND2.test(buf.slice(0, -1)) && !PTNOT.test(buf.slice(0, -1))))) { cl.push([buf.slice(0, -1), wk]); buf = ''; wk = true; }
   }
   if (buf) cl.push([buf, wk]);
   // 너무 짧은 구절('즉,' 같은 말, 낱말 나열)은 혼자 한 줄에 남지 않게 옆 구절과 합친다

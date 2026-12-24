@@ -113,8 +113,9 @@ KJ = None
 def escKo(s):
     s = esc(s)
     s = s.replace(chr(0x2060), '')
-    s = re.sub('([가-힣])[(]', lambda m: m.group(1) + chr(0x2060) + '(', s)
+    s = re.sub('([^\\s(])[(]', lambda m: m.group(1) + chr(0x2060) + '(', s)  # 月(달): 글자와 여는 괄호 사이에서 끊지 않는다
     s = re.sub('[)](?=[가-힣])', ')' + chr(0x2060), s)
+    s = re.sub('([」』’”])(?=[가-힣])', lambda m: m.group(1) + chr(0x2060), s)  # 「虎」를: 조사가 혼자 다음 줄로 떨어지지 않게
     return s
 
 KW = re.compile(r'[ァ-ヶー・]{2,}')
@@ -161,10 +162,15 @@ def flow(text, last='b'):
 NBQ = re.compile("('[^']{1,12}'|‘[^’]{1,12}’|“[^”]{1,12}”)")
 WKEND = re.compile('(?:며|지만|는데|은데|인데|므로|면서|으나|하여|해서|되어|보아|아서|어서|하고|되고|있고|없고|이고|데서)$')
 WKAUX = '있없오왔가갔주준줄버놓둔두낸내'
+PTEND = re.compile('[\u3400-\u9fff)」』’”\u2060](?:는|은|이|가|을|를|와|과|로|으로|에|에서|도)$')
+# 한글 낱말 뒤 조사 가운데 꾸미는 말과 헷갈리지 않는 것만(을·를·에서·으로·에게·와·과, 세 글자 이상의 …가, '…문자로·것으로' 같은 말)
+PTEND2 = re.compile('(?:[가-힣]{1,}(?:을|를|에서|으로|에게|와|과)|[가-힣]{2,}가|(?:문자|글자|것|꼴|모습|모양|뜻|부분|소리부|의미부|생략형)로)$')
+PTNOT = re.compile('(?:인가|는가|은가|ㄴ가|다가|까|하는가|결과|효과|사과|가을|마을|노을|겨를)$')
 def clause_html(text):
     s = str(text or '')
     if re.search(r'\s→', s):
         return flow(s)
+    s = MODGLUE.sub(_glue, s)  # 꾸미는 말 뒤에서는 줄을 넘기지 않는다
     cl, buf, q, d, i, wk = [], '', False, 0, 0, False  # cl: [구절, 앞 경계가 약한가]
     while i < len(s):
         c = s[i]; buf += c
@@ -177,6 +183,8 @@ def clause_html(text):
             cl.append([buf, wk]); buf = ''; wk = False; i += 1
         elif c == ' ' and not q and not d and WKEND.search(buf[:-1]) and s[i + 1:i + 2] and s[i + 1] not in WKAUX:
             cl.append([buf[:-1], wk]); buf = ''; wk = True
+        elif c == ' ' and not q and not d and s[i + 1:i + 2] and (PTEND.search(buf[:-1]) or (PTEND2.search(buf[:-1]) and not PTNOT.search(buf[:-1]))):
+            cl.append([buf[:-1], wk]); buf = ''; wk = True  # 한자·낫표 말 바로 뒤 조사(號를, 「虎」와) 다음도 뜻이 끊기는 약한 경계
         i += 1
     if buf: cl.append([buf, wk])
     i = 0
@@ -409,7 +417,7 @@ fitDoc();
 
 # 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
 # 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
-MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은)'
+MODEND = '(?:의|하는|되는|있는|없는|않는|같은|한|된|던|할|될|아는|보는|쓰는|쓰이는|나오는|남기는|만든|실린|그린|나눈|생긴|놓은|않은|적은|다른|모든|어려운|쉬운|굽은|줄인|변한|합친|본뜬|이루어진|갈라진|헷갈린|맞는|알맞은|나타내는|가리키는|보이는|이르는|부르는|드는|세다는|이루지)'
 MODGLUE = re.compile('([가-힣·]*' + MODEND + ') (?=([^ ]+))')
 def _glue(m):
     w, nx = m.group(1), m.group(2)
