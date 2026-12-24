@@ -810,6 +810,8 @@ const saveVCH = () => localStorage.setItem('vch', JSON.stringify(VCH));
 const vchOf = (l, i) => VCH[l + '-' + i] ||= { d: 0, s: [], o: [], x: [], w: [] };
 const vchPeek = (l, i) => VCH[l + '-' + i] || { d: 0, s: [], o: [], x: [], w: [] };
 // 마지막으로 공부한 장: localStorage 'vlast' = '급수-장번호'
+// 이 급수에 지울 기록이 있는지: 장 기록·단어 기록·마지막 공부 위치 중 하나라도
+const vlHas = l => Object.keys(VCH).some(k => k.startsWith(l + '-')) || Object.values(VS).some(v => v[3] === l) || (!!localStorage.getItem('vlast') && vlastGet().l === l);
 const vlastGet = () => { const [a, b] = String(localStorage.getItem('vlast') || '').split('-'); return { l: isK(a) ? a : +a || 0, i: +b || 0 }; };
 
 // 2026-12 JLPT 급수 정리(N2 에 섞여 있던 N3 단어 226개를 N3 로 옮김) 뒤에, 예전에 저장한 학습 기록의 급수 칸을 지금 데이터에 맞춘다.
@@ -1389,7 +1391,16 @@ function vocabChapters(l) {
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
       ${isK(l) ? `<div class="ktools k3"><a class="btn" href="${vhref(l)}/chart">오십음도</a><a class="btn" href="${vhref(l)}/write/1">✍ 쓰기 연습</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
       ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}
+      ${vlHas(l) ? `<button class="vlreset" id="vlreset">${vname(l)} 기록 지우고 처음부터 다시하기</button>` : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
+    // 2026-12-24 사용자: 급수 하나의 기록을 통째로 지우고 처음부터 다시 하기(되돌릴 수 없으니 한 번 묻는다). 다른 급수 기록과 구매 상태는 건드리지 않는다
+    if (vlHas(l)) document.getElementById('vlreset').onclick = () => {
+      if (!confirm(`${vname(l)} 공부 기록을 모두 지우고 처음부터 다시 할까요?\n(되돌릴 수 없어요. 다른 급수 기록은 그대로예요.)`)) return;
+      for (const k in VCH) if (k.startsWith(l + '-')) delete VCH[k];
+      for (const k in VS) if (VS[k][3] === l) delete VS[k];
+      saveVCH(); saveVS(); if (localStorage.getItem('vlast') && vlastGet().l === l) localStorage.removeItem('vlast');
+      vocabChapters(l);
+    };
     const g = document.getElementById('vchg');
     // 한 화면에 장 하나만 크게 보여 주고, ‹ › 나 옆으로 밀어서 다음 장으로 넘긴다(사용자 요청 2026-12-11)
     const tile = i => {

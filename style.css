@@ -1324,3 +1324,5 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhome .vlv .tag{align-self:start;margin-top:.15rem}
 /* 숫자 세 개: 같은 너비 세 칸에 가운데 맞춤 + 사이에 가는 세로줄(줄 높이는 글씨 높이만큼만) */
 .vhead .vstat span+span{border-left:1px solid #ffffff59}
+/* 장 고르기 맨 아래: 급수 기록 통째로 지우기(눈에 덜 띄는 작은 글씨 단추) */
+.vlreset{align-self:center;background:none;border:0;color:var(--sub);font-size:.8rem;text-decoration:underline;padding:.15rem .6rem}
