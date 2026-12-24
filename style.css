@@ -1362,3 +1362,22 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vft[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent)}
 .vgfts{width:min(20rem,100%);margin:0}.vgfts .vft{cursor:default}
 @media (max-height:700px){.vsin .vrow{padding:.5rem .2rem}.vsin .vft{padding:6px 4px}}
+
+/* 2026-12-25 휴대폰을 가로로 돌렸을 때: 화면 높이가 모자라 카드·단추가 잘리던 것 → 세로 화면 높이(680px)만큼 그리고 위아래로 밀어 보게 한다 */
+@media (orientation:landscape) and (max-height:520px){
+  .vapp,.vcover{height:800px}
+  /* 단어 카드 앞면은 내용이 적으니 밀지 않고 한 화면에 담는다(단어 글씨만 화면 높이에 맞춰 줄임) */
+  .vapp:not(.vkana-on):has(#vcard:not(.open)){height:auto;min-height:100dvh;gap:.25rem} /* 아주 낮은 화면에서 그래도 넘치면 잘리지 않고 조금 밀린다 */
+  .vapp:not(.vkana-on):has(#vcard:not(.open)) .vbox{gap:.3rem}
+  .vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(calc(90cqw / var(--n,2)),12dvh)}
+  .vapp:not(.vkana-on) #vcard:not(.open) .vfex{margin-top:.1rem;line-height:1.4}
+  .vapp:not(.vkana-on) #vcard:not(.open) .vflip{margin-top:.4rem;padding:.35rem 1.2rem}
+  .vapp:not(.vkana-on):has(#vcard:not(.open)) .vbtns .btn{padding:.65rem}
+  /* 뒷면은 밀어서 보되 몰라요·알아요는 늘 화면 아래에 붙어 있게 */
+  .vapp:has(#vcard.open){overflow:clip}
+  .vapp:has(#vcard.open) .vbtns{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:0 -.8rem -.7rem;padding:.4rem .8rem max(.5rem,env(safe-area-inset-bottom))}
+}
+
+/* 2026-12-25 사용자 "히라가나 크기 1 올려야겠다 너무 작은 거 같네"(카드 앞면 예문, 가로·세로 모두): 앞면 예문만 1px 키움. 뒷면 예문 상자는 그대로 */
+.vfex{font-size:clamp(calc(.9rem + 1px),calc((190cqw - 6rem) / var(--m,20) + 1px),calc(1.05rem + 1px))}
+@media (max-height:720px){.vfex{font-size:clamp(calc(.9rem + 1px),calc((190cqw - 6rem) / var(--m,20) + 1px),calc(1rem + 1px))}}
