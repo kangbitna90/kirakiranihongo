@@ -1147,6 +1147,83 @@ PAGES = {
               '빛나는 일본어 무료 학습 서비스의 이용 조건, 지식재산권, 금지 행위, 면책 조항을 정한 약관입니다.'),
 }
 
+# ---------- 급수 목록·가이드·첫 화면 고정 글 (2026-12-24 애드센스 재심사 대비) ----------
+# 첫 화면과 급수 목록·가이드는 원래 자바스크립트로만 그려져, 스크립트를 돌리지 않는 크롤러에는 빈 페이지로 보였다.
+LVNAME = {5: '입문', 4: '초급', 3: '중급', 2: '중상급', 1: '고급'}
+LVTEXT = {
+    5: 'JLPT N5는 일본어를 처음 배우는 사람이 가장 먼저 만나는 한자입니다. 日·月·人·山처럼 사물의 모양을 본뜬 글자가 많고, 이 글자들이 뒤에 나오는 복잡한 한자의 그림 조각이 됩니다. 숫자, 요일, 방향, 가족처럼 생활에서 매일 쓰는 낱말이 여기에 모여 있으니, 읽기와 뜻을 함께 소리 내어 익혀 두면 N4부터가 훨씬 쉬워집니다.',
+    4: 'JLPT N4는 일상 회화와 짧은 글에 자주 나오는 한자입니다. N5에서 배운 글자가 그림 조각으로 다시 나오기 때문에, 처음 보는 글자도 조각을 나누어 보면 뜻을 짐작할 수 있습니다. 동사와 형용사에 붙는 훈독이 늘어나는 단계라서, 예문 속에서 어떻게 읽히는지 함께 보는 것이 좋습니다.',
+    3: 'JLPT N3는 신문 기사와 책을 읽기 시작할 때 꼭 필요한 한자입니다. 같은 소리부를 가진 글자가 많아져서, 소리부가 같은 글자끼리 묶어 보면 음독을 한꺼번에 익힐 수 있습니다. 뜻이 비슷한 글자와 모양이 닮은 글자를 구별하는 연습도 이 단계에서 시작합니다.',
+    2: 'JLPT N2는 비즈니스 문서와 뉴스에서 자주 보는 한자입니다. 추상적인 뜻을 가진 글자가 늘어나므로, 연상 그림과 이야기로 뜻을 붙잡아 두는 방법이 특히 도움이 됩니다. 두 글자 이상이 모인 한자어의 읽기를 예문과 함께 익혀 보세요.',
+    1: 'JLPT N1은 상용한자 2,136자를 완성하는 심화 한자입니다. 자주 쓰이지 않는 글자도 있지만, 대부분은 앞 단계에서 익힌 그림 조각의 조합입니다. 모양 해설에서 의미부와 소리부를 확인하면 낯선 글자도 구조가 보입니다.',
+}
+
+LVSHORT = {5: '일본어를 처음 배우는 사람이 가장 먼저 만나는 한자입니다.', 4: '일상 회화와 짧은 글에 자주 나오는 한자입니다.', 3: '신문 기사와 책을 읽기 시작할 때 꼭 필요한 한자입니다.',
+           2: '비즈니스 문서와 뉴스에서 자주 보는 한자입니다.', 1: '상용한자 2,136자를 완성하는 심화 한자입니다.'}
+
+def _yomi(r):
+    return '・'.join(x for x in [(jo(r, 3) or [''])[0], kana((jo(r, 4) or [''])[0])] if x)
+
+def level_page(l):
+    ids = [i for i, r in enumerate(K) if r[1] == l]
+    title = f'JLPT N{l} 한자 {len(ids):,}자 목록 · 훈음과 읽기 | 빛나는 일본어'
+    desc = f'JLPT N{l} {LVNAME[l]} 과정 일본 상용한자 {len(ids):,}자를 훈음, 음독·훈독과 함께 한눈에 보는 목록입니다. 글자를 누르면 연상 그림, 획순, 음성, 예문을 볼 수 있습니다.'
+    cards = ''.join(
+        f'<div class="kc"><a href="/k/{enc(K[i][0])}/" title="{esc((K[i][6] or [""])[0])}"><span class="ch" lang="ja">{K[i][0]}</span>'
+        f'<span class="kno">{i + 1} <b>{esc((K[i][5] or [""])[0])}</b></span><small lang="ja">{esc(_yomi(K[i]))}</small></a></div>' for i in ids)
+    others = ' · '.join(f'<a href="/n{x}/">N{x} {LVNAME[x]}</a>' for x in (5, 4, 3, 2, 1) if x != l)
+    body = (f'<section class="lvhead l{l}"><div class="crumb"><a href="/">홈</a> › <b>JLPT N{l} 한자</b><span class="tag">{LVNAME[l]} 과정</span></div>'
+            f'<div class="lvtop"><div><h1>JLPT N{l} 한자 <em>{len(ids):,}자</em></h1><p>{LVTEXT[l]}</p>'
+            f'<p>아래 목록에서 글자를 누르면 그림 조각별 색 구분, 연상 그림, 획순, 음성, 예문이 담긴 상세 페이지가 열립니다. '
+            f'암기 체크와 실력 테스트는 <a href="/#/n{l}">학습 화면</a>에서 할 수 있습니다. 다른 급수: {others} · <a href="/guide/">공부 가이드</a></p></div></div></section>\n'
+            f'<div class="kgrid">{cards}</div>')
+    return head(title, desc, f'{SITE}/n{l}/') + header() + '<main>' + body + '</main>\n' + footer() + '</body>\n</html>\n'
+
+GUIDE = (
+    '<p class="crumb"><a href="/">홈</a> › <b>공부 가이드</b></p>\n<h1>한자 공부 가이드</h1>\n'
+    '<p class="lead">상용한자 2,136자를 통째로 외우지 않고, 그림 조각과 이야기로 익히는 순서를 안내합니다.</p>\n'
+    '<h2>1. 그림 조각부터 익히기</h2>\n<p>한자는 대부분 몇 개의 그림 조각이 모여 만들어집니다. 예를 들어 支는 十(가지)와 又(손)으로 이루어집니다. 가지를 든 손이라는 그림에서 “받치다, 지탱하다”라는 뜻이 나옵니다. 이렇게 조각의 뜻을 알면 새 글자를 만날 때마다 처음부터 외울 필요가 없습니다. <a href="/#/parts">그림 조각 색인</a>에서 자주 쓰이는 조각을 먼저 훑어보세요. 氵(물), 扌(손), 木(나무), 言(말)처럼 수십 글자에 되풀이해 나오는 조각 스무 개 남짓만 알아도 한자가 훨씬 덜 낯설어집니다.</p>\n'
+    '<h2>2. 그림으로 연상하기</h2>\n<p>각 한자 페이지의 “연상 그림”은 그림 조각 자리에 그 조각이 뜻하는 그림을 놓은 것입니다. 조각별로 색을 나눈 그림과 나란히 보면서, 조각들이 어떻게 하나의 뜻으로 이어지는지 연상 문장을 소리 내어 읽어 보세요. 明은 낮의 해(日)와 밤의 달(月)이 함께 세상을 밝힌다는 이야기로 기억합니다. 사이트에 있는 문장이 와닿지 않으면 자기만의 이야기로 바꾸어도 좋습니다. 직접 만든 이야기가 가장 오래 남습니다.</p>\n'
+    '<h2>3. 획순은 손으로</h2>\n<p>눈으로만 본 글자는 금방 흐려집니다. 획순 애니메이션을 한 번 보고 종이에 두세 번 따라 써 보세요. 위에서 아래로, 왼쪽에서 오른쪽으로 쓰는 큰 원칙만 익혀도 처음 보는 글자의 획순을 대부분 맞힐 수 있습니다. 쓸 때 조각 이름을 속으로 말하면서 쓰면 모양과 뜻이 함께 굳습니다.</p>\n'
+    '<h2>4. 읽기는 낱말과 예문으로</h2>\n<p>음독과 훈독을 글자 하나에 붙여 따로 외우면 금방 섞입니다. 페이지 아래의 단어와 예문에서 실제로 어떻게 읽히는지 음성으로 들으며 익히세요. 한국 한자음을 아는 사람은 큰 도움을 받습니다. 한국어로 “학”이라고 읽는 学이 일본어로 ガク인 것처럼 소리가 규칙적으로 대응하는 경우가 많기 때문입니다. 소리부가 같은 글자는 음독도 같은 경우가 많으니 “같은 소리 한자” 묶음도 함께 보세요.</p>\n'
+    '<h2>5. 공부하는 순서</h2>\n<p>처음이라면 <a href="/n5/">N5</a>부터 시작해 <a href="/n4/">N4</a>, <a href="/n3/">N3</a>, <a href="/n2/">N2</a>, <a href="/n1/">N1</a> 순서로 올라가세요. 급수 화면의 “그림 조각 먼저 보기”는 획수가 적어 다른 글자의 조각이 되는 글자부터 보여 줍니다. 하루에 새 글자 10~20자를 보고, 다음 날 전날 본 글자를 먼저 다시 본 뒤 새 글자로 넘어가는 방식을 권합니다. 한 번에 완벽히 외우려 하기보다 여러 번 돌려 보는 편이 효과가 큽니다.</p>\n'
+    '<h2>6. 테스트로 확인하기</h2>\n<p><a href="/#/test">암기 테스트</a>는 20문제씩 무작위로 나옵니다. 틀린 글자는 상세 페이지로 돌아가 연상 그림을 다시 보고, 외운 글자에는 별표로 암기 체크를 해 두면 급수별 달성률을 확인할 수 있습니다. 헷갈리는 글자는 “비슷한 한자” 묶음에서 닮은 글자와 나란히 놓고 어느 조각이 다른지 찾아보세요.</p>\n'
+)
+PAGES['guide'] = ('한자 공부 가이드 · 그림 조각과 연상으로 상용한자 익히기 | 빛나는 일본어', GUIDE,
+                  '일본 상용한자 2,136자를 그림 조각, 연상 그림, 획순, 예문으로 익히는 순서와 요령을 안내하는 공부 가이드입니다.')
+
+HOME_A, HOME_B = '<!--home-static-->', '<!--/home-static-->'
+
+def home_static():
+    cnt = {l: sum(1 for r in K if r[1] == l) for l in (5, 4, 3, 2, 1)}
+    lv = ''.join(f'<li><a href="/n{l}/"><b>JLPT N{l} 한자 {cnt[l]:,}자</b></a> — {LVNAME[l]} 과정. {LVSHORT[l]}</li>' for l in (5, 4, 3, 2, 1))
+    return (HOME_A + '<section class="hero" id="home-static"><div><span class="pill">눈으로 보고 원리로 이해하는 한자 학습</span>\n'
+            '<h1>일본어 상용한자 <em>2,136자</em><br>그림으로 머릿속에 반짝!</h1>\n'
+            '<p class="lead">빛나는 일본어(키라키라니홍고)는 일본 상용한자 2,136자를 한 자씩 그림과 소리로 익히는 무료 학습 사이트입니다. 한자마다 그림 조각별 색 구분, 연상 그림, 획순 애니메이션, 음독·훈독, 한국 한자음, 단어와 예문, 일본어 음성을 담았습니다.</p>\n'
+            f'<h2>급수별 한자 목록</h2><ul>{lv}</ul>\n'
+            '<h2>처음이라면</h2><p>한자는 사물을 본뜬 그림 조각의 조합입니다. <a href="/guide/">한자 공부 가이드</a>에서 그림 조각부터 익히는 순서를 읽어 보고, <a href="/n5/">N5 한자</a>부터 시작해 보세요. 사이트를 만든 까닭과 자료의 출처는 <a href="/about/">소개</a>에 적어 두었습니다.</p>\n'
+            '</div></section>' + HOME_B)
+
+def build_home():
+    p = os.path.join(ROOT, 'index.html')
+    s = open(p, encoding='utf-8').read()
+    a, b = s.index('<main id="app" tabindex="-1">') + len('<main id="app" tabindex="-1">'), s.index('</main>')
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(s[:a] + home_static() + s[b:])
+
+def build_levels():
+    for l in (5, 4, 3, 2, 1):
+        d = os.path.join(ROOT, f'n{l}')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(level_page(l))
+
+def build_ads():
+    # 애드센스 게시자 확인 파일. head() 의 ca-pub 번호와 같아야 한다
+    with open(os.path.join(ROOT, 'ads.txt'), 'w', encoding='utf-8') as f:
+        f.write('google.com, pub-5191355801401899, DIRECT, f08c47fec0a437fb\n')
+
+
 def doc_page(slug):
     title, body, desc = PAGES[slug]
     url = f'{SITE}/{slug}/'
@@ -1183,6 +1260,8 @@ def build_sitemap():
     kanji_today = '2026-12-07'  # 2,136자 개별 페이지 제목·설명에 '일본 한자'를 넣어 실제로 고친 날
     urls = [(f'{SITE}/', today), (f'{SITE}/about/', today), (f'{SITE}/contact/', today),
             (f'{SITE}/privacy/', today), (f'{SITE}/terms/', today)]
+    urls[0] = (f'{SITE}/', '2026-12-24')
+    urls += [(f'{SITE}/guide/', '2026-12-24')] + [(f'{SITE}/n{l}/', '2026-12-24') for l in (5, 4, 3, 2, 1)]
     urls += [(f'{SITE}/k/{enc(r[0])}/', kanji_today) for r in K]
     body = ''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1196,7 +1275,7 @@ if __name__ == '__main__':
     if what in ('all', 'kanji'):
         print('kanji', build_kanji(sys.argv[2] if len(sys.argv) > 2 else None))
     if what in ('all', 'docs'):
-        build_docs(); print('docs 4')
+        build_docs(); build_levels(); build_home(); build_ads(); print('docs 5, levels 5, home, ads.txt')
     if what in ('all', 'robots'):
         build_robots(); print('robots')
     if what in ('all', 'sitemap'):

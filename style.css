@@ -1283,3 +1283,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr.vrs #vcard.open .vpics{top:calc(var(--oy) + 390px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vps{top:calc(150px * var(--k) + 10px);text-align:center}
 } /* 320x568 같은 아주 낮은 화면은 예전 간격 그대로 */
+
+/* 첫 화면 고정 글(#home-static, tools/build_static.py 가 만든다): 스크립트가 화면을 그리기 전과 스크립트 없는 크롤러에 보인다. 다른 화면 주소(#/...)나 앱으로 들어오면 잠깐도 보이지 않게 한다 */
+.nohs #home-static{display:none}
+#home-static{display:block}#home-static .lead,#home-static p,#home-static li{white-space:normal;font-size:1rem;line-height:1.7;max-width:46em}#home-static h2{margin-top:1.6rem}#home-static ul{padding-left:1.2rem}#home-static li{margin:.35rem 0}
