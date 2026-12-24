@@ -1300,3 +1300,44 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (max-width:820px){.gexp .sen{text-wrap:balance}}
 /* 글 페이지(소개·문의·개인정보·약관·가이드) 줄바꿈(2026-12-24 사용자): 양쪽 맞춤 대신 한자 해설과 같은 기준. 한 문장씩 줄을 바꾸고(.exp .sen), 긴 문장은 fitCl 이 뜻이 끊기는 곳에서 넘기며, 그래도 넘어가는 줄은 길이를 고르게 나눈다 */
 .dexp{font-size:1rem}.doc .dexp{text-align:left;text-wrap:balance}.dexp a{white-space:nowrap}
+/* 2026-12-24 급수 고르기 화면(.vhy): 주황 머리 + 아래 둥근 크림 시트. 머리와 시트 안 칸은 양 끝을 14px 에 맞춤 */
+.vapp.vhy,.inapp .vapp.vhy,.inapp.native .vapp.vhy{background:#FBF9F5;color:#1E293B;gap:0;padding-bottom:0!important}
+.vhy .yhtop{position:relative;flex:0 0 auto;background:#D97706;color:#fff;margin:0 -.8rem;padding:0 14px 48px;text-shadow:0 1px 2px rgba(124,45,18,.45)}
+.vhy .yhtop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:300px;background:#D97706}
+/* 아이패드처럼 넓은 화면: 주황 머리와 시트 바탕을 화면 양 끝까지 */
+@media (min-width:600px){.inapp .vapp.vhy{overflow:visible}.vhy .yhtop{z-index:0}.vhy .yhtop::before{z-index:-1;left:50%;right:auto;translate:-50% 0;width:100vw;bottom:0;height:auto;top:-300px}
+.vhy .yhsheet::before{content:"";position:absolute;z-index:-1;left:50%;translate:-50% 0;width:100vw;top:0;bottom:0;background:#FBF9F5;border-radius:30px 30px 0 0}}
+.vhy .vbar{min-height:44px}.vhy .vbar b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.vhy .vback{color:#fff;position:relative;top:-2.4px;margin-left:-6.7px} /* ‹ 글자 안쪽 빈틈만큼 당겨 잉크를 14px 선에 맞춤 */
+.vhy .vhomeb{display:block;box-sizing:border-box;border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;height:32px;line-height:32px;padding:0 14px;font-size:14px;font-weight:700}
+.vhy .yhcont{display:flex;flex-direction:column;text-decoration:none;color:#fff;margin-top:14px}
+.vhy .yhlab{font-size:14px;line-height:16px;font-weight:700}
+.vhy .yhrow{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.vhy .yhrow b{font-size:42px;font-weight:900;line-height:44px;letter-spacing:-.02em;margin-left:-2px}
+.vhy .yhgo{background:#fff;color:#B45309;text-shadow:none;font-size:15px;font-weight:800;border-radius:99px;height:42px;padding:0 18px;display:flex;align-items:center;white-space:nowrap}
+.vhy .yhsub{font-size:15px;line-height:18px;font-weight:600;margin-top:4px}
+.vhy .yhbar{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.4);margin-top:16px;overflow:hidden}
+.vhy .yhbar i{display:block;height:100%;border-radius:9px;background:#fff}
+.vhy .yhstat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;font-size:13px;font-weight:600}
+.vhy .yhstat span{position:relative;display:flex;flex-direction:column;align-items:center;line-height:16px}.vhy .yhstat b{font-size:22px;font-weight:900;line-height:26px}
+.vhy .yhstat span+span::before{content:"";position:absolute;left:0;top:6px;bottom:4px;width:1px;background:rgba(255,255,255,.4)}
+.vhy .yhsheet{position:relative;z-index:1;flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#FBF9F5;border-radius:30px 30px 0 0;margin:-30px -.8rem 0;padding:16px 14px max(.7rem,env(safe-area-inset-bottom))}
+.inapp.native .vhy .yhsheet{padding-bottom:max(.7rem,env(safe-area-inset-bottom),34px)}
+.vhy .vlevels{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
+.vhy .yhkana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:0 0 auto}
+.vhy .yhkt{--e:color-mix(in srgb,var(--lc) 38%,#fff);display:flex;align-items:center;gap:10px;height:65px;margin-bottom:3px;padding:0 12px;background:#fff;border:1.5px solid color-mix(in srgb,var(--lc) 45%,#fff);border-radius:16px;box-shadow:0 3px 0 var(--e);text-decoration:none;color:#1E293B}
+.vhy .yhkt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--e)} /* 누르면 살짝 눌림 */
+.vhy .yhkt::after{content:"";margin:0 3px 0 auto;width:7px;height:7px;border:solid var(--lc);border-width:2px 2px 0 0;transform:rotate(45deg);flex:0 0 auto}
+.vhy .yhg{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--lc) 14%,#fff);color:var(--lc);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vhy .yhkt>span{display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:18px;min-width:0}
+.vhy .yhkt small{font-size:11.5px;font-weight:400;color:#64748B;margin-top:4px;white-space:nowrap}
+.vhy .yhlv{flex:1 1 0;max-height:78px;min-height:52px;display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:0 14px;padding:0 12px 0 14px;background:#fff;border:1.5px solid #ECE6DA;border-left:4px solid var(--lc);border-radius:12px;text-decoration:none;color:#1E293B}
+.vhy .yhlv>b{font-size:23px;font-weight:900}
+.vhy .yhm{display:flex;flex-direction:column;min-width:0;font-size:11.5px;font-weight:600;color:#64748B}
+.vhy .yhm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhy .yhm .yhbar{height:4px;background:#EFE9DD;margin-top:9px}.vhy .yhm .yhbar i{background:var(--lc)}
+.vhy .yhtag{align-self:start;margin-top:14px;font-size:10.5px;font-weight:800;color:var(--lc);background:color-mix(in srgb,var(--lc) 13%,transparent);border-radius:99px;padding:4px 9px;line-height:13px;white-space:nowrap}
+.vhy .vbuy{margin:8px 0 0}
+.vhome.vhy.t2 .yhstat{display:none}.vhome.vhy.t3 .yhlab,.vhome.vhy.t3 .yhsub{display:none}
+@media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
+@media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
