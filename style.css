@@ -1344,3 +1344,9 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhome.vhy.t2 .yhstat{display:none}.vhome.vhy.t3 .yhlab,.vhome.vhy.t3 .yhsub{display:none}
 @media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
 @media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
+/* 2026-12-25: 일본어 글꼴 고르기(⚙ 설정). 기본은 위 .vapp [lang=ja] 그대로, 명조·교과서체는 html[data-jf] 로 바꾼다 */
+[data-jf=m] .vapp [lang=ja],[data-jf=m] .vapp .ja{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","KiraRareHan",serif}
+[data-jf=k] .vapp [lang=ja],[data-jf=k] .vapp .ja{font-family:"Klee One","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
+.vfrow{align-items:center}.vfsel{display:flex;gap:.3rem}
+.vfsel button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:.3rem .7rem;font:inherit;font-size:.85rem;cursor:pointer}
+.vfsel button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}

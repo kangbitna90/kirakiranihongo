@@ -1670,6 +1670,17 @@ function kstroke(el, c) {
 }
 const VT = [['vfuri', '히라가나', 'nofuri'], ['vmean', '한글 뜻', 'nomean'], ['vex', '예문', 'noex'], ['vpic', '연상 그림', 'nopic']]; // 한글 뜻은 단어 뜻과 예문 번역을 함께 숨긴다
 const vOn = k => localStorage.getItem(k) !== '0';
+// 일본어 글꼴 고르기(사용자 요청 2026-12-25): 기본(기기 고딕)·명조·교과서체. 고른 글꼴만, 화면에 나온 글자 조각만 구글 글꼴에서 받아 온다
+// shortcut: 인터넷이 없으면 기본 글꼴로 보인다, 오프라인에서도 써야 하면 글꼴 파일을 앱에 넣는다
+const VF = [['', '기본'], ['m', '명조', 'Noto+Serif+JP:wght@400;600'], ['k', '교과서체', 'Klee+One:wght@400;600']];
+function vFont(f) {
+  const v = VF.find(x => x[0] === f) || VF[0];
+  document.documentElement.dataset.jf = v[0]; localStorage.setItem('vfont', v[0]);
+  if (v[2] && !document.getElementById('jf' + v[0])) document.head.append(Object.assign(document.createElement('link'), { id: 'jf' + v[0], rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${v[2]}&display=swap` }));
+}
+vFont(localStorage.getItem('vfont') || '');
+// 글꼴이 늦게 도착하면 글자 폭이 달라지니 카드 글씨 맞춤을 다시 한다
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (document.getElementById('vcard')) vfit(); });
 // 단어 글자 크기의 기준 수(--n): 2026-12-18 빛나님 — 1~3글자는 글자 수 그대로의 크게 보이는 크기를 유지하고,
 // 4~5글자만 같은 크기(5 기준 = 56.55px)로 보여 준다. 전에는 글자 수를 그대로 나눠(4글자 84cqw/4, 5글자 84cqw/5)
 // カンニング이 こじれる보다 20% 작게 나왔고, 5글자로 다 맞추니 名札 같은 2글자까지 절반 가까이 작아졌다.
@@ -2021,6 +2032,7 @@ function vocab(l, ci) {
      <div class="vbox" id="vbox"></div>
      <div class="vsheet" id="vsheet" hidden><div class="vsin" role="dialog" aria-label="보기 설정"><b class="vsh">${KA ? '설정' : '카드 뒷면에 보일 것'}</b>
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
+      <div class="vrow vfrow"><span>일본어 글꼴</span><span class="vfsel" id="vfsel">${VF.map(([f, t]) => `<button type="button" data-f="${f}" aria-pressed="${(localStorage.getItem('vfont') || '') === f}">${t}</button>`).join('')}</span></div>
       ${KA ? `<label class="sw vrow"><span>소리</span><input type="checkbox" id="ksnd"${vSnd() ? ' checked' : ''}><i></i></label>` : ''}
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
       <p class="vsr" id="vsr"></p>
@@ -2051,6 +2063,10 @@ function vocab(l, ci) {
       const [, , c] = (KA ? KVT : VT).find(v => v[0] === k), on = e.target.checked;
       if (k === 'kstroke' && flipped) { const kw = document.getElementById('kguide'); if (on) kstrLoad(() => kstroke(kw, cur[0])); else kw.innerHTML = ''; }
       localStorage.setItem(k, on ? '1' : '0'); app.querySelector('.vapp').classList.toggle(c, !on); vfit();
+    };
+    document.getElementById('vfsel').onclick = e => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      vFont(b.dataset.f); for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', x === b); vfit();
     };
     const box = document.getElementById('vbox');
     if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
