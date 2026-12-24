@@ -1349,10 +1349,10 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (max-height:700px){.vhy .yhrow b{font-size:34px;line-height:38px}.vhy .yhgo{height:36px}.vhy .yhcont{margin-top:6px}.vhy .yhstat{margin-top:10px}.vhy .yhbar{margin-top:10px}.vhy .yhkt{height:55px}}
 @media (max-width:359px){.vhy .yhkt{padding:0 6px;gap:6px}.vhy .yhg{width:34px;height:34px;font-size:19px}.vhy .yhkt>span{font-size:14px}.vhy .yhkt small{font-size:10.5px}.vhy .yhlv{grid-template-columns:44px 1fr auto;gap:0 10px}}
 /* 일본어 글씨체 고르기(⚙ 설정 창 맨 위, 공부법). 대문 그림 카드(.vcv2)는 원래 글씨 그대로 */
-.jf-exam .vapp:not(.vcv2) [lang=ja],.jf-exam .vapp:not(.vcv2) .ja{font-family:"Yu Mincho","KiraExam","Hiragino Mincho ProN","Noto Serif JP","KiraRareHan",serif}
+.jf-exam .vapp:not(.vcv2) [lang=ja],.jf-exam .vapp:not(.vcv2) .ja{font-family:"KiraExam","Hiragino Mincho ProN","Noto Serif JP","KiraRareHan",serif}
 .jf-round .vapp:not(.vcv2) [lang=ja],.jf-round .vapp:not(.vcv2) .ja{font-family:"KiraRound","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
 :root .vapp:not(.vcv2) .vft .jfbase[lang=ja]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}
-:root .vapp:not(.vcv2) .vft .jfexam[lang=ja]{font-family:"Yu Mincho","KiraExam","Hiragino Mincho ProN",serif}
+:root .vapp:not(.vcv2) .vft .jfexam[lang=ja]{font-family:"KiraExam","Hiragino Mincho ProN",serif}
 :root .vapp:not(.vcv2) .vft .jfround[lang=ja]{font-family:"KiraRound","Hiragino Maru Gothic ProN",sans-serif}
 .vfts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.3rem}
 .vft{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--sub);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
