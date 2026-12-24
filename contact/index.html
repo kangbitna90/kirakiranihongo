@@ -85,6 +85,28 @@ if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListe
 addEventListener('load', function(){ fitCl(); });
 var fitT; addEventListener('resize', function(){ clearTimeout(fitT); fitT=setTimeout(function(){ fitCl(); },150); });
 fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
+function fitLong(){
+  if(!(window.matchMedia&&matchMedia('(min-width:821px)').matches)) return;
+  var ss=document.querySelectorAll('.doc .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i]; if(sen.classList.contains('fit')) continue;
+    var cs=sen.querySelectorAll('.cl'), n=cs.length, j; if(n<2) continue;
+    for(j=0;j<n;j++) cs[j].classList.remove('nl'); sen.classList.remove('fit');
+    var W=sen.clientWidth-1; sen.classList.add('meas'); var w=[], tot=0, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); }
+    sen.classList.remove('meas');
+    if(tot>W||tot<W*.7) continue;
+    var best=-1, bd=1e9, a=0;
+    for(j=1;j<n;j++){ a+=w[j-1]+(j>1?sp:0); if(cs[j].classList.contains('wk')||!/,$/.test(cs[j-1].textContent)) continue;
+      var b=tot-a-sp; if(a<W*.25||b<W*.25) continue; if(Math.abs(a-b)<bd){ bd=Math.abs(a-b); best=j; } }
+    if(best<0) continue;
+    sen.classList.add('fit'); cs[best].classList.add('nl');
+  }
+}
+function fitDoc(){ fitCl(); fitLong(); }
+addEventListener('load', fitDoc); if(document.fonts) document.fonts.ready.then(fitDoc);
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitDoc);
+var fitT2; addEventListener('resize', function(){ clearTimeout(fitT2); fitT2=setTimeout(fitDoc,200); });
+fitDoc();
 </script>
 </body>
 </html>

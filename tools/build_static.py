@@ -381,6 +381,31 @@ fitCl(); if(document.fonts) document.fonts.ready.then(function(){ fitCl(); });
 # 한자 해설과 같은 기준: 한 문장씩 줄을 바꾸고(.exp .sen), 한 줄에 안 들어가는 긴 문장은 fitCl 이 쉼표·이음 어미 뒤 구절(.cl)에서 넘긴다.
 # 글에 링크·굵은 글씨 태그가 섞여 있어, 태그 안과 괄호·따옴표 안에서는 나누지 않는다.
 FIT_SCRIPT = '<script>\n' + SCRIPT[SCRIPT.index('function fitCl'):]
+# 2026-12-24 사용자: "어색하게 길다 싶은 거는 쉼표 뒤로 끊어도 된다" → 글 페이지에서는 한 줄에 들어가더라도 칸의 70% 를 넘게 길면
+# 쉼표 뒤(이음 어미·손 표시 경계는 제외)에서 두 줄로 나눈다. 두 줄 길이가 가장 비슷해지는 쉼표를 고르고, 어느 한 줄이 칸의 25% 미만이면 나누지 않는다.
+FIT_SCRIPT = FIT_SCRIPT.replace('</script>', """function fitLong(){
+  if(!(window.matchMedia&&matchMedia('(min-width:821px)').matches)) return;
+  var ss=document.querySelectorAll('.doc .sen');
+  for(var i=0;i<ss.length;i++){ var sen=ss[i]; if(sen.classList.contains('fit')) continue;
+    var cs=sen.querySelectorAll('.cl'), n=cs.length, j; if(n<2) continue;
+    for(j=0;j<n;j++) cs[j].classList.remove('nl'); sen.classList.remove('fit');
+    var W=sen.clientWidth-1; sen.classList.add('meas'); var w=[], tot=0, sp=parseFloat(getComputedStyle(sen).fontSize)*.3;
+    for(j=0;j<n;j++){ w[j]=cs[j].getBoundingClientRect().width; tot+=w[j]+(j?sp:0); }
+    sen.classList.remove('meas');
+    if(tot>W||tot<W*.7) continue;
+    var best=-1, bd=1e9, a=0;
+    for(j=1;j<n;j++){ a+=w[j-1]+(j>1?sp:0); if(cs[j].classList.contains('wk')||!/,$/.test(cs[j-1].textContent)) continue;
+      var b=tot-a-sp; if(a<W*.25||b<W*.25) continue; if(Math.abs(a-b)<bd){ bd=Math.abs(a-b); best=j; } }
+    if(best<0) continue;
+    sen.classList.add('fit'); cs[best].classList.add('nl');
+  }
+}
+function fitDoc(){ fitCl(); fitLong(); }
+addEventListener('load', fitDoc); if(document.fonts) document.fonts.ready.then(fitDoc);
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitDoc);
+var fitT2; addEventListener('resize', function(){ clearTimeout(fitT2); fitT2=setTimeout(fitDoc,200); });
+fitDoc();
+</script>""")
 
 # 꾸미는 말(…하는, …한, …의 등) 바로 뒤에서는 줄이 넘어가지 않게 다음 낱말과 끊지 않는 공백으로 붙인다(휴대폰 폭 포함).
 # 한 줄이 짧은 휴대폰에서 덩어리가 너무 길어지지 않게 두 낱말 합이 14자 이하일 때만, 연달아 붙이지는 않는다.
