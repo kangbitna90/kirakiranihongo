@@ -1300,8 +1300,8 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (max-width:820px){.gexp .sen{text-wrap:balance}}
 /* 글 페이지(소개·문의·개인정보·약관·가이드) 줄바꿈(2026-12-24 사용자): 양쪽 맞춤 대신 한자 해설과 같은 기준. 한 문장씩 줄을 바꾸고(.exp .sen), 긴 문장은 fitCl 이 뜻이 끊기는 곳에서 넘기며, 그래도 넘어가는 줄은 길이를 고르게 나눈다 */
 .dexp{font-size:1rem}.doc .dexp{text-align:left;text-wrap:balance}.dexp a{white-space:nowrap}
-/* 2026-12-24: 단어 회독 홈 머리를 주황 바탕 + 남색 글씨로. 글씨 왼쪽 끝은 아래 급수 칸의 세로선에, 오른쪽 끝은 칸 오른쪽 끝에 맞춘다 */
-.vhead{--hk:#1E293B;display:flex;flex-direction:column;gap:.55rem;margin:0 -.8rem -.5rem;padding:0 .8rem;background:var(--accent);box-shadow:0 -6rem 0 var(--accent);color:var(--hk)}
+/* 2026-12-24: 단어 회독 홈 머리를 주황 바탕 + 흰 글씨(옅은 그림자)로. 글씨 왼쪽 끝은 아래 급수 칸의 세로선에, 오른쪽 끝은 칸 오른쪽 끝에 맞춘다 */
+.vhead{--hk:#fff;text-shadow:0 1px 2px #7c2d1280;display:flex;flex-direction:column;gap:.55rem;margin:0 -.8rem -.5rem;padding:0 .8rem;background:var(--accent);box-shadow:0 -6rem 0 var(--accent);color:var(--hk)}
 .vhead::after{content:"";height:1.1rem;margin:.25rem -.8rem 0;background:var(--bg);border-radius:1.3rem 1.3rem 0 0}
 .vhead .vback{color:var(--hk);padding-left:0}
 .vhead .vhomeb{background:none;border:0;color:var(--hk);padding-right:0;font-size:.95rem}
@@ -1309,8 +1309,8 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhead .vcont .vct{color:var(--hk);font-size:.92rem;font-weight:700}
 .vhead .vcont>b{grid-column:1;font-size:2.3rem;font-weight:800;line-height:1.15;letter-spacing:-.03em}
 .vhead .vcont .vcm{grid-column:1;text-align:left;color:var(--hk);font-size:.92rem;font-weight:600}
-.vhead .vcont .vgo{grid-column:2;grid-row:2/4;align-self:center;background:var(--hk);color:#fff;padding:.5rem 1.1rem}
-.vhead .vcont .bar{background:color-mix(in srgb,var(--hk) 22%,transparent);margin:.7rem 0 .2rem}.vhead .vcont .bar i{background:var(--hk)}
+.vhead .vcont .vgo{grid-column:2;grid-row:2/4;align-self:center;background:#fff;color:#B45309;text-shadow:none;padding:.5rem 1.1rem}
+.vhead .vcont .bar{background:#ffffff55;margin:.7rem 0 .2rem}.vhead .vcont .bar i{background:var(--hk)}
 .vhead .vstat{text-align:left;gap:.4rem}
 .vhead .vstat span{background:none;border:0;border-radius:0;padding:0;color:var(--hk);font-size:.88rem;font-weight:600}
 .vhead .vstat b{color:var(--hk);font-size:1.5rem;font-weight:800;line-height:1.15}
