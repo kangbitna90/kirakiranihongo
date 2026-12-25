@@ -1789,6 +1789,16 @@ function vfrontFit() {
   const g = document.createRange(); g.selectNodeContents(wd); const sw = g.getBoundingClientRect().width, cw = wd.clientWidth;
   if (cw && sw > cw + .5) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 50%'; wd.style.transform = `scaleX(${(cw / sw).toFixed(3)})`; }
 }
+// 앞면 윗줄 알약('새 단어'·'지난 회독에서 틀림'·'급수 추정')이 "새 …"처럼 잘리지 않게: 자리가 모자라면 알약 옆 여백을 줄이고, 다음은 덜 중요한 '급수 추정'부터 접고, 그래도 모자라면 짧은 말로 바꾼다(2026-12-26)
+function vtopFit() {
+  const cs = [...document.querySelectorAll('.vapp:not(.vkana-on) #vcard:not(.open) .vtop .vst')]; if (!cs.length) return;
+  const a = cs[0], full = a.dataset.t || (a.dataset.t = a.textContent), cut = () => cs.some(c => c.scrollWidth > c.clientWidth + 1);
+  a.textContent = full; cs.forEach(c => { c.style.display = ''; c.style.padding = ''; });
+  if (cut()) cs.forEach(c => { c.style.padding = '.05rem .4rem'; });
+  if (cs[1] && cut()) cs[1].style.display = 'none';
+  if (cut()) a.textContent = full.replace('지난 회독에서 틀림', '지난번 틀림').replace('틀린 단어 다시', '다시');
+  if (cut()) a.style.display = 'none';
+}
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
@@ -1816,7 +1826,7 @@ function vfit() {
       if ((lines() <= 2 && (pass || !hit())) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; }
     if (!isJa || pass || fs >= fs0 - .01) break; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
-  vfrontFit();
+  vfrontFit(); vtopFit();
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
   if (document.querySelector('#vcard.open .kex')) kexAlign();
@@ -1839,12 +1849,12 @@ function vcLayout(card) {
         let f = parseFloat(getComputedStyle(vr0).fontSize); while (f > 10 && r.right > lim) { f -= .5; vr0.style.fontSize = f + 'px'; r = rg.getBoundingClientRect(); } } } }
   // 단어 글씨는 53px 고정. 카드 폭보다 넓어 물리적으로 안 들어가는 단어(7글자 이상 등)만 들어갈 만큼 줄인다
   const wd = card.querySelector('.vword'); if (wd) { wd.style.fontSize = ''; let f = 53; while (wd.scrollWidth > wd.clientWidth + .5 && f > 20) { f -= 1; wd.style.fontSize = f + 'px'; } }
-  const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 12) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
+  const mn0 = card.querySelector('.vfront .vmean'); if (mn0) { mn0.style.fontSize = ''; let f = 20; while (mn0.scrollWidth > mn0.clientWidth + .5 && f > 10) { f -= .5; mn0.style.fontSize = f + 'px'; } } // 긴 뜻만(外堀) 넘치지 않을 만큼 줄인다
   const hun = () => {
     // 2026-12-19 사용자: 예문 상자(.vsec) 안은 위아래 가운데 맞춤 하지 않는다 — 번역이 1줄이거나 한글 뜻을 꺼도
     // 첫 줄 후리가나/일본어가 늘 상자 위 같은 자리(위 16px, 志 기준)에서 시작하도록 CSS 상단 여백 21px 고정
     card.querySelectorAll('.vpk span').forEach(sp => { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); while (sp.scrollWidth > sp.clientWidth + .5 && f > (narrow ? 4 : 6)) { f -= .25; sp.style.fontSize = f + 'px'; } }); // 좁은 화면은 타일 글씨가 5.5px(11px×--k 0.5)이라 4px 까지 더 줄일 수 있게
-    const ps = card.querySelector('#vps'); if (ps) { let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
+    const ps = card.querySelector('#vps'); if (ps) { ps.style.lineHeight = ''; let f = parseFloat(getComputedStyle(ps).fontSize); while (ps.scrollHeight > ps.clientHeight + 1 && f > 10) { f -= .5; ps.style.fontSize = f + 'px'; } if (ps.scrollHeight > ps.clientHeight + 1) ps.style.lineHeight = (ps.clientHeight / 3).toFixed(1) + 'px'; }; // 긴 훈음(供 이바지할 공)만 칸 안에 들어갈 만큼 줄인다
     // 좁은 화면: 번역(.kor)이 2줄(40px)을 넘으면 줄간격은 두고 글씨만 11.5px 까지 줄여 잘림 0
     if (narrow) { const ko = card.querySelector('.vex .kor'); if (ko) { ko.style.fontSize = ''; let f = parseFloat(getComputedStyle(ko).fontSize); while ((ko.scrollHeight > ko.clientHeight + 1 || ko.scrollWidth > ko.clientWidth + .5) && f > 11.5) { f -= .5; ko.style.fontSize = f + 'px'; } } } };
   // 2026-12-20 시안 비교 ?vrm=s56 등: 단어·읽기 글씨는 한 크기로 고정(줄이지 않음), 폭이 넘치는 몇 장만 가로로만 눌러 담는다(높이·자리는 모든 카드 같음)
