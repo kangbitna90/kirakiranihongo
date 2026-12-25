@@ -1387,3 +1387,5 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (min-width:360px){.vc #vcard.open .vex .ja .kn{font-size:calc(1em + 1px)}.vc #vcard.open .vex .ja.jold .kn{font-size:1em}}
 /* 2026-12-26 사용자 "너무 아래쪽에 쏠려 있는 것 같아": 앞면 단어·예문·단추 묶음은 카드 윗줄(✓·🔊·⚙) 밑 남은 칸의 가운데라 카드 한가운데보다 낮았다 → 아래에 여백을 줘서 위로 올린다(여백의 절반만큼 올라감). 가로로 돌린 휴대폰은 칸이 낮아 그대로 */
 @media not all and (orientation:landscape) and (max-height:520px){.vapp:not(.vkana-on) #vcard:not(.open) .vfront{padding-bottom:80px}}
+/* 2026-12-26 높이가 낮은 폰(375x667 등)은 뒷면 읽는 법이 윗줄 숫자와 같은 줄이라, 숫자가 길면 겹쳤다 → 뒷면에서는 전체 수(/2102)를 빼고 맞힌 수·틀린 수만 보인다 */
+@media (max-height:700px) and (orientation:portrait){.vapp:not(.vkana-on) .vcard.open .vtop .vsum small{display:none}}
