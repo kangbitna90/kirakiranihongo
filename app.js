@@ -1480,7 +1480,7 @@ const VCRD = { '日': ['ひ', 'ニチ'], '山': ['やま', 'サン'], '木': ['�
 // 대문 카드에 함께 보일 대표 단어(단어 · 히라가나 · 한국어 뜻). 읽기는 사이트 단어 데이터와 같은 것(日本 にほん, 山道 やまみち, 木曜日 もくようび)
 const VCW = { '日': ['日本', 'にほん', '일본'], '山': ['山道', 'やまみち', '산길'], '木': ['木曜日', 'もくようび', '목요일'] };
 const vcrd = c => VCRD[c] || [K[byChar.get(c)][4][0], K[byChar.get(c)][3][0]].map(v => String(v || '').split('.')[0].replace(/-/g, ''));
-// 대문 디데이(2026-12-26 사용자: 시작하기 버튼 위 한 줄). 시험일은 7월·12월 첫째 일요일 관례로 적은 것 → 공식 공지가 나오면 여기 날짜를 맞출 것.
+// 대문 디데이(2026-12-26 사용자: 시작하기 버튼 위 한 줄). 공식 날짜가 아직 안 나와 날짜 뒤에 '(예상)'(사용자) → 공식 공지로 확인되면 뺄 것. 시험일은 7월·12월 첫째 일요일 관례로 적은 것 → 공식 공지가 나오면 여기 날짜를 맞출 것.
 // 오늘 이후 가장 가까운 시험일까지 남은 날을 세고, 적어 둔 날짜가 다 지나면 줄을 숨긴다
 const VJLPT = ['2027-07-04', '2027-12-05'];
 function vdday(now = new Date()) {
@@ -1508,7 +1508,7 @@ function vocabCover() {
         <div class="cvrow"><b lang="ja">${c}</b><span><i lang="ja">${esc(vcrd(c)[0])}</i><small>${esc(r)}</small></span></div>
         <div class="cvrow w${w[0].length > 2 ? ' l3' : ''}"><b lang="ja">${esc(w[0])}</b><span><i lang="ja">${esc(w[1])}</i><small>${esc(w[2])}</small></span></div></figure>`; }).join('')}</div></div>
     <ul class="cvpills cvrise d5"><li>${cvCk}연상 그림</li><li>${cvCk}누적 회독</li><li>${cvCk}단어·예문 청취</li></ul></div>
-    <i class="cvgap" aria-hidden="true"></i><div class="cvcta cvrise d6">${cvDd ? `<p class="cvdd">${cvDd.y}년 ${cvDd.m}월 ${cvDd.d}일 시험까지<b>${cvDd.n ? 'D-' + cvDd.n : 'D-DAY'}</b></p>` : ''}${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
+    <i class="cvgap" aria-hidden="true"></i><div class="cvcta cvrise d6">${cvDd ? `<p class="cvdd">${cvDd.y}년 ${cvDd.m}월 ${cvDd.d}일(예상) 시험까지<b>${cvDd.n ? 'D-' + cvDd.n : 'D-DAY'}</b></p>` : ''}${cvOk ? `<a class="cvgo cont" href="${vhref(cvL.l)}/${cvL.i + 1}">${vname(cvL.l)} ${cvL.i + 1}장 · ${(vchPeek(cvL.l, cvL.i).d || 0) + 1}회독째 이어서 하기${cvAr}</a>` : `<a class="cvgo" href="#/vocab">시작하기${cvAr}</a>`}
       <a class="cvhow" href="#/vocab/guide">공부법 보기<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     <p class="cvcopy">© KIRAKIRANIHONGO. All rights reserved.</p>
   </div></div>`;
