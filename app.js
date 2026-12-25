@@ -1789,6 +1789,16 @@ function vfrontFit() {
   const g = document.createRange(); g.selectNodeContents(wd); const sw = g.getBoundingClientRect().width, cw = wd.clientWidth;
   if (cw && sw > cw + .5) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 50%'; wd.style.transform = `scaleX(${(cw / sw).toFixed(3)})`; }
 }
+// 앞면 윗줄 알약('새 단어'·'지난 회독에서 틀림'·'급수 추정')이 "새 …"처럼 잘리지 않게: 자리가 모자라면 알약 옆 여백을 줄이고, 다음은 덜 중요한 '급수 추정'부터 접고, 그래도 모자라면 짧은 말로 바꾼다(2026-12-26)
+function vtopFit() {
+  const cs = [...document.querySelectorAll('.vapp:not(.vkana-on) #vcard:not(.open) .vtop .vst')]; if (!cs.length) return;
+  const a = cs[0], full = a.dataset.t || (a.dataset.t = a.textContent), cut = () => cs.some(c => c.scrollWidth > c.clientWidth + 1);
+  a.textContent = full; cs.forEach(c => { c.style.display = ''; c.style.padding = ''; });
+  if (cut()) cs.forEach(c => { c.style.padding = '.05rem .4rem'; });
+  if (cs[1] && cut()) cs[1].style.display = 'none';
+  if (cut()) a.textContent = full.replace('지난 회독에서 틀림', '지난번 틀림').replace('틀린 단어 다시', '다시');
+  if (cut()) a.style.display = 'none';
+}
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
@@ -1816,7 +1826,7 @@ function vfit() {
       if ((lines() <= 2 && (pass || !hit())) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; }
     if (!isJa || pass || fs >= fs0 - .01) break; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
-  vfrontFit();
+  vfrontFit(); vtopFit();
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
   if (document.querySelector('#vcard.open .kex')) kexAlign();
