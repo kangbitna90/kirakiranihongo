@@ -1793,13 +1793,19 @@ function vfit() {
     }
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
+    const isJa = sel === '#vcard .vex .ja' && !!el.closest('.vc'); if (isJa) el.classList.remove('jold');
+    // 2026-12-25 사용자 "글씨가 작아지면 안 되는데": 키운 크기(예문 20·읽는 법 11)로 두 줄에 안 들어가는 카드는 키우기 전 크기(19·10, .jold)로 되돌려 예전과 똑같이 맞춘다 → 어떤 카드도 전보다 작아지지 않는다
+    for (let pass = 0; pass < 2; pass++) {
+    if (pass) { el.classList.add('jold'); el.style.fontSize = ''; el.querySelectorAll('br.vbr').forEach(b => b.remove()); vrtGap(el); }
+    const fs0 = parseFloat(getComputedStyle(el).fontSize); // 줄이기 전 크기(vbal 도 글씨를 줄일 수 있어 그 앞에서 잰다)
     if (sel !== '#vcard #vps') vbal(sel);
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
     if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, t > 0); // 처음엔 다시 재기: 글씨를 줄였으면 예전 간격이 남아 벌어져 보인다(諸君 校長 先生)
       const hit = () => { const ts = [...el.querySelectorAll('.rtx')].map(x => x.getBoundingClientRect()).filter(r => r.width); for (let k = 1; k < ts.length; k++) if (Math.abs(ts[k].top - ts[k - 1].top) < 3 && ts[k].left < ts[k - 1].right - .5) return true; return false; }; // 2026-12-25 후리가나 10→11px: 줄 끝이라 더 띄울 데가 없어 이웃 후리가나가 닿으면(重量超過) 글씨를 조금 더 줄인다
-      if ((lines() <= 2 && !hit()) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
+      if ((lines() <= 2 && (pass || !hit())) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; }
+    if (!isJa || pass || fs >= fs0 - .01 || !document.querySelector('.vrs')) break; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
