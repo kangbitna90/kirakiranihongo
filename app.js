@@ -1715,6 +1715,8 @@ const jaChunks = s => {
 // 덩어리마다 끊지 않는 <span> 으로 감싼다: 줄은 덩어리 사이에서만 바뀌고, 낱말 중간(暑く/て)에서는 바뀌지 않는다
 const jaSoft = s => jaChunks(s).map(c => `<span class="jch">${esc(c)}</span>`).join('');
 // 뒷면 예문([글자, 읽기] 조각들): 같은 덩어리 경계에서 잘라 후리가나(ruby)를 붙인다
+// 히라가나 글자만 .kn 으로 감싼다(단어 앱 뒷면 예문 전용, 2026-12-25 사용자: 뒷면은 한자는 그대로 두고 히라가나만 1px 크게, 앞면은 예문 전체 +1). 태그와 읽는 법(<rt>) 안은 건드리지 않는다
+const vKn = h => h.replace(/(<rt>.*?<\/rt>)|(<[^>]+>)|([ぁ-ゖゝゞ]+)/g, (m, a, b, k) => k ? `<span class="kn">${k}</span>` : m);
 const jaSoften = (segs, ch) => {
   const txt = segs.map(g => g[0]).join(''), chunks = jaChunks(txt), out = [];
   let buf = [], pos = 0, ci = 0; const ends = []; chunks.reduce((a, c) => (ends.push(a + c.length), a + c.length), 0);
@@ -1780,6 +1782,13 @@ function vrtGap(el, keep) {
   }
   clamp();
 }
+// 앞면 단어(2026-12-25 사용자 "이게 낫네"): 긴 단어도 글씨 높이는 짧은 단어와 같게 두고, 칸보다 넓으면 뒷면처럼 가로로만 좁힌다(글씨를 줄이지 않는다)
+function vfrontFit() {
+  const wd = document.querySelector('.vapp:not(.vkana-on) #vcard:not(.open) .vfront .vword'); if (!wd) return;
+  wd.style.transform = ''; wd.style.textAlign = ''; wd.style.transformOrigin = '';
+  const g = document.createRange(); g.selectNodeContents(wd); const sw = g.getBoundingClientRect().width, cw = wd.clientWidth;
+  if (cw && sw > cw + .5) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 50%'; wd.style.transform = `scaleX(${(cw / sw).toFixed(3)})`; }
+}
 function vfit() {
   // 예문(.ja)·앞면 예문(.vfex)과 연상 그림 설명(#vps)을 두 줄 안에: 글씨를 0.5px씩 줄인다
   for (const [sel, min] of [['#vcard .vex .ja', 12], ['#vcard .vfex', 12], ['#vcard #vps', 12]]) {
@@ -1793,13 +1802,21 @@ function vfit() {
     }
     // 2026-12-19: 먼저 원래 크기에서 두 줄로 고르게 나눠 보고(vbal), 그래도 세 줄이면 그때 줄인다.
     // 예전엔 줄이기를 먼저 해서, 낱말 조각에서 끊으면 두 줄에 들어가는 예문(白い)까지 12px로 줄었다
+    const isJa = sel === '#vcard .vex .ja' && !!el.closest('.vc'); if (isJa) el.classList.remove('jold');
+    // 2026-12-25 사용자 "글씨가 작아지면 안 되는데": 히라가나를 키운 크기(.kn +1px·읽는 법 11)로 두 줄에 안 들어가는 카드는 키우기 전 크기(.jold)로 되돌려 예전과 똑같이 맞춘다 → 어떤 카드도 전보다 작아지지 않는다
+    for (let pass = 0; pass < 2; pass++) {
+    if (pass) { el.classList.add('jold'); el.style.fontSize = ''; el.querySelectorAll('br.vbr').forEach(b => b.remove()); if (isJa) vrtGap(el); }
+    const fs0 = parseFloat(getComputedStyle(el).fontSize); // 줄이기 전 크기(vbal 도 글씨를 줄일 수 있어 그 앞에서 잰다)
     if (sel !== '#vcard #vps') vbal(sel);
     let fs = parseFloat(getComputedStyle(el).fontSize);
     const lines = () => Math.round(el.scrollHeight / (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.45));
     while (lines() > 2 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
     if (sel === '#vcard .vex .ja' && el.closest('.vc')) for (let t = 0; t < 6; t++) { vrtGap(el, t > 0); // 처음엔 다시 재기: 글씨를 줄였으면 예전 간격이 남아 벌어져 보인다(諸君 校長 先生)
-      if (lines() <= 2 || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
+      const hit = () => { const ts = [...el.querySelectorAll('.rtx')].map(x => x.getBoundingClientRect()).filter(r => r.width); for (let k = 1; k < ts.length; k++) if (Math.abs(ts[k].top - ts[k - 1].top) < 3 && ts[k].left < ts[k - 1].right - .5) return true; return false; }; // 2026-12-25 후리가나 10→11px: 줄 끝이라 더 띄울 데가 없어 이웃 후리가나가 닿으면(重量超過) 글씨를 조금 더 줄인다
+      if ((lines() <= 2 && (pass || !hit())) || fs <= min) break; fs -= .5; el.style.fontSize = fs + 'px'; }
+    if (!isJa || pass || fs >= fs0 - .01) break; } // 줄이 나뉜 뒤 같은 줄에서 새로 겹친 후리가나만 더 띄우고, 그 때문에 세 줄이 되면 조금 더 줄인다
   }
+  vfrontFit();
   vfitPics();
   // 창 크기·방향이 바뀌거나 설정을 바꿀 때도, 뒤집힌 가나 카드의 예시 단어 알약 맞춤을 다시 계산한다(2026-12-18)
   if (document.querySelector('#vcard.open .kex')) kexAlign();
@@ -1834,7 +1851,10 @@ function vcLayout(card) {
   const vrFix = S => { const rd = card.querySelector('.vread'), cv = (vrFit.cv ||= document.createElement('canvas').getContext('2d')), r1 = v => Math.round(v * 10) / 10 + 'px';
     const sq = e => { e.style.transform = ''; e.style.textAlign = ''; if (e.scrollWidth > e.clientWidth + .5) { const r = e.clientWidth / e.scrollWidth; e.style.textAlign = 'left'; e.style.transformOrigin = '0 0'; e.style.transform = `scaleX(${r.toFixed(3)})`; } };
     const base = e => { const cs = getComputedStyle(e); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('世'); const rg = document.createRange(); rg.selectNodeContents(e); const rr = rg.getClientRects()[0]; return rr ? rr.top + (rr.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent : 0; };
-    if (rd) { rd.style.fontSize = '16px'; sq(rd); }
+    if (rd) { rd.style.fontSize = '17px'; sq(rd);
+      // 2026-12-25 읽기 16→17px: 낮은 화면에서 읽기 줄이 🔊 옆에 올 때 긴 읽기(億万長者 등)가 🔊에 닿으면 가운데를 지킨 채 가로로만 살짝 좁힌다
+      const sb = document.getElementById('vsnd'); if (sb && !rd.style.transform) { const g = document.createRange(); g.selectNodeContents(rd); const r = g.getBoundingClientRect(), s = sb.getBoundingClientRect();
+        if (r.width && r.right > s.left - 2 && r.top < s.bottom && r.bottom > s.top) { const k = (s.left - 2 - (r.left + r.right) / 2) * 2 / r.width; if (k < 1 && k > .5) { rd.style.transformOrigin = '50% 50%'; rd.style.transform = `translateY(var(--rt,0px)) scaleX(${k.toFixed(3)})`; } } } }
     if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
     { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || 'a'; // 2026-12-20 사용자 "1안으로 병합해": 긴 단어는 높이 56px 그대로 두고 양옆 28px 안쪽까지 가로로만 좁힘(?vrw=b 는 글씨를 줄이는 안) // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
       if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
@@ -2136,7 +2156,7 @@ ${kanaCard(w)}</div>
         <div class="vtop"><span class="vsum" id="vsum"></span>${chip}${KA || w[6] ? '' : '<span class="vst" title="JLPT 단어 목록에 없어, 들어간 한자의 급수로 정했습니다">급수 추정</span>'}<span class="sp"></span>${vSndBtn()}<button class="vgear" id="vgear" aria-label="보기 설정" aria-expanded="false">${VGEAR}</button></div>
 ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발음 듣기"><span class="vread" lang="ja">${esc(w[1])}</span><span class="vword" lang="ja" style="--n:${VWN([...w[0]].length)};--len:${[...w[0]].length}">${esc(w[0])}</span></button><div class="vmean">${escKo(w[2])}</div>${w[4] && w[4].length ? `<span class="vfex" lang="ja" role="button" tabindex="0" aria-label="예문 듣기" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoft(w[4].map(g => g[0]).join(''))}</span>` : ''}<button class="vflip" id="vflip">눌러서 뜻 보기</button></div>
         <div class="vbk" id="vbk" hidden>
-          <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${jaSoften(w[4], '')}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
+          <div class="vsec">${w[4] && w[4].length ? `<div class="vex"><p class="ja" lang="ja" style="--m:${Math.max(14, w[4].map(g => g[0]).join('').length)}">${vKn(jaSoften(w[4], ''))}<button class="spk vjspk" data-say="${esc(kanaOf(w[4]))}" data-key="${esc(w[4].map(g => g[0]).join(''))}" aria-label="문장 듣기">🔊</button></p><p class="kor">${escKo(w[5])}</p></div>` : ''}</div>
           ${vpics(w)}
         </div>`}</div>
       <div class="vbtns"><button class="btn vno" id="vno">몰라요</button><button class="btn vyes" id="vyes">알아요</button></div>`;

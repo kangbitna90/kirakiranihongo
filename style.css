@@ -1225,7 +1225,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.nopic #vcard.open .vpics{visibility:hidden}
 
 /* 2026-12-20 사용자: 앞면 단어는 글자 수로 크기를 바꾸지 않고 72px 하나로. 카드 폭을 넘는 긴 단어(5글자 이상 등)만 폭에 맞춰 줄인다 */
-.vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(72px,calc(90cqw / var(--len,2)))}
+.vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(72px,calc(90cqw / min(var(--len,2),4)))} /* 2026-12-25 사용자 "이게 낫네": 긴 단어도 글씨 높이는 그대로 두고(뒷면처럼) 칸보다 넓으면 가로로만 좁힌다(app.js vfrontFit) */
 /* 2026-12-20 사용자: 카드 위 줄(✓맞힘/전체·✗몰라요·새 단어·🔊·⚙)을 키움(약 1.25배), '눌러서 뜻 보기'는 2px 내림 */
 .vapp:not(.vkana-on) .vtop{font-size:.92rem;min-height:2rem}
 .vapp:not(.vkana-on) .vsum{font-size:1.02rem}
@@ -1286,7 +1286,8 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vc.vr.vrs #vcard.open .vsec{top:calc(var(--oy) + 198px - var(--y0) - var(--hz,0px));height:calc(166px - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vex{display:flex;flex-direction:column;justify-content:center;padding:11px 0 0}
 .vc.vr.vrs #vcard.open .vex .ja{margin:0 18px;line-height:40px;max-height:80px}
-.vc.vr.vrs #vcard.open .vex .ja .rtx{top:-2px;font-size:10px}
+.vc.vr.vrs #vcard.open .vex .ja .rtx{top:-2px;font-size:11px}
+.vc.vr.vrs #vcard.open .vex .ja.jold .rtx{font-size:10px} /* 키운 크기로 두 줄에 안 들어가는 예문은 키우기 전 크기 그대로(vfit) */
 .vc.vr.vrs #vcard.open .vex .kor{margin:8px 18px 0}
 .vc.vr.vrs #vcard.open .vpics{top:calc(var(--oy) + 390px - var(--y0) - var(--hz,0px) - var(--bz,0px))}
 .vc.vr.vrs #vcard.open .vps{top:calc(150px * var(--k) + 10px);text-align:center}
@@ -1369,7 +1370,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
   /* 단어 카드 앞면은 내용이 적으니 밀지 않고 한 화면에 담는다(단어 글씨만 화면 높이에 맞춰 줄임) */
   .vapp:not(.vkana-on):has(#vcard:not(.open)){height:auto;min-height:100dvh;gap:.25rem} /* 아주 낮은 화면에서 그래도 넘치면 잘리지 않고 조금 밀린다 */
   .vapp:not(.vkana-on):has(#vcard:not(.open)) .vbox{gap:.3rem}
-  .vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(calc(90cqw / var(--n,2)),12dvh)}
+  .vapp:not(.vkana-on) #vcard:not(.open) .vword{font-size:min(calc(90cqw / min(var(--n,2),4)),12dvh)}
   .vapp:not(.vkana-on) #vcard:not(.open) .vfex{margin-top:.1rem;line-height:1.4}
   .vapp:not(.vkana-on) #vcard:not(.open) .vflip{margin-top:.4rem;padding:.35rem 1.2rem}
   .vapp:not(.vkana-on):has(#vcard:not(.open)) .vbtns .btn{padding:.65rem}
@@ -1378,6 +1379,9 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
   .vapp:has(#vcard.open) .vbtns{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:0 -.8rem -.7rem;padding:.4rem .8rem max(.5rem,env(safe-area-inset-bottom))}
 }
 
-/* 2026-12-25 사용자 "히라가나 크기 1 올려야겠다 너무 작은 거 같네"(카드 앞면 예문, 가로·세로 모두): 앞면 예문만 1px 키움. 뒷면 예문 상자는 그대로 */
+/* 2026-12-25 사용자: 카드 앞면 예문은 글씨 전체를 1px 키운다(가로·세로 모두). */
 .vfex{font-size:clamp(calc(.9rem + 1px),calc((190cqw - 6rem) / var(--m,20) + 1px),calc(1.05rem + 1px))}
 @media (max-height:720px){.vfex{font-size:clamp(calc(.9rem + 1px),calc((190cqw - 6rem) / var(--m,20) + 1px),calc(1rem + 1px))}}
+/* 2026-12-25 사용자 "난 히라가나만 1 키우라고 했는데": 뒷면 예문은 글씨 전체가 아니라 히라가나 글자(.kn, app.js vKn)만 1px 크게. 한자·가타카나는 그대로.
+   키운 탓에 두 줄에 안 들어가는 예문은 vfit 이 .jold 를 붙여 키우지 않은 크기로 둔다. 360px 미만 폭은 이미 대부분 줄어드는 크기라 키우지 않는다 */
+@media (min-width:360px){.vc #vcard.open .vex .ja .kn{font-size:calc(1em + 1px)}.vc #vcard.open .vex .ja.jold .kn{font-size:1em}}
