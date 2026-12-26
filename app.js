@@ -1498,7 +1498,7 @@ function vocabCover() {
   const cvCk = `<i class="cvck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.8 9 10 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   const cvAr = `<i class="cvar" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13M11 4l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   // 2026-12-17 사용자가 준 시안(대문2.html)대로 다시 만든 대문. 그림은 앱의 연상 그림을 그대로 쓴다
-  app.innerHTML = `<div class="vapp vcv2"><i class="cvwash tr" aria-hidden="true"></i><i class="cvwash bl" aria-hidden="true"></i><div class="cvin">
+  app.innerHTML = `<div class="vapp vcv2"><i class="cvwash tr" aria-hidden="true"></i><div class="cvin">
     <div class="cvtop cvrise d1"><span class="cvbadge">JLPT 단어 <span id="vcvn">9,000</span>개</span></div>
     <p class="cveye cvrise d2">KIRAKIRA NIHONGO</p>
     <h1 class="cvh cvrise d3">JLPT 단어는<br><em>그림</em>으로<br>외워요</h1>
