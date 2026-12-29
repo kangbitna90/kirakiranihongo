@@ -18,4 +18,9 @@ sed -i.bak 's/width=device-width,initial-scale=1"/width=device-width,initial-sca
 # 2026-12-18 사용자: 앱에서는 터치로 화면이 확대되지 않게(두 번 누르기·두 손가락 모두). 웹사이트 index.html 은 확대 그대로 둔다
 sed -i.bak 's/viewport-fit=cover"/viewport-fit=cover,maximum-scale=1,user-scalable=no"/' "$www/index.html" && rm "$www/index.html.bak"
 grep -q 'user-scalable=no' "$www/index.html" || { echo "viewport 확대 막기 실패" >&2; exit 1; }
+# 2026-12-30: 한글 글꼴(Pretendard)을 CDN 대신 앱 안의 파일(fonts/pretendard/, CDN v1.3.9 과 같은 조각 글꼴 그대로)로 쓴다 — 인터넷 없이 켜도 글씨 모양이 같게. 웹사이트 index.html 은 CDN 그대로 둔다
+perl -0pi -e 's|<link rel="stylesheet" href="https://cdn\.jsdelivr\.net/gh/orioncactus/pretendard[^"]*">|<link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">|' "$www/index.html"
+sed -i.bak '/rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"/d' "$www/index.html" && rm "$www/index.html.bak"
+if grep -q 'cdn.jsdelivr.net' "$www/index.html" || ! grep -q 'fonts/pretendard/pretendardvariable-dynamic-subset.css' "$www/index.html"; then echo "Pretendard 글꼴을 앱 안 파일로 바꾸기 실패" >&2; exit 1; fi
+[ "$(ls "$www/fonts/pretendard/woff2-dynamic-subset" | wc -l)" -eq 92 ] || { echo "Pretendard 글꼴 조각 92개가 다 있지 않습니다" >&2; exit 1; }
 echo "app/www: $(du -sh "$www" | cut -f1)"
