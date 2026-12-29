@@ -829,7 +829,8 @@ function vWipe(l) {
   if (all) localStorage.removeItem('vlast'); else if (vlastGet().l === l) localStorage.setItem('vlast', l + '-0');
 }
 // 무엇을 지울지 고르고, 한 번 더 확인한 뒤에 지운다. 되돌릴 수 없으니 확인 창의 큰 단추는 '취소'
-function vResetAsk(l, done) {
+// chap: 카드 화면 설정 창에서 부를 때만 준다({ name, go }). '이 장만' 단추를 맨 위에 더한다(2026-12-30: 설정 창에서 전체 지우기를 못 찾음)
+function vResetAsk(l, done, chap) {
   const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
   d.className = 'vsheet vpop';
   const sure = one => {
@@ -840,10 +841,11 @@ function vResetAsk(l, done) {
   };
   d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="처음부터 다시 하기"><h2>처음부터 다시 할까요?</h2>
     <p class="vpd">지울 기록을 골라 주세요.</p>
-    ${vHasRec(l) ? `<button class="btn" data-a="one">${vname(l)} 기록만 지우기</button>` : ''}<button class="btn" data-a="all">전체 기록 지우기</button><button class="btn main" data-a="no">취소</button></div>`;
+    ${chap ? `<button class="btn" data-a="chap">${chap.name} 기록만 지우기</button>` : ''}${vHasRec(l) ? `<button class="btn" data-a="one">${vname(l)} 기록만 지우기</button>` : ''}<button class="btn" data-a="all">전체 기록 지우기</button><button class="btn main" data-a="no">취소</button></div>`;
   d.onclick = e => {
     const a = e.target === d ? 'no' : (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
     if (a === 'no') close();
+    else if (a === 'chap') { close(); chap.go(); }
     else if (a === 'one' || a === 'all') sure(a === 'one');
     else if (a) { vWipe(a === 'del1' ? l : undefined); close(); done(a === 'delall'); }
   };
@@ -2232,8 +2234,8 @@ function vocab(l, ci) {
     if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
     {
       const sr = document.getElementById('vsr');
-      sr.innerHTML = `<span>${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''}</span> <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
-      document.getElementById('vreset').onclick = () => {
+      sr.innerHTML = `<span>${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''}</span> <button class="vreset" id="vreset">기록 지우기</button>`;
+      const chapAsk = () => {
         // 기기 확인 창(confirm)은 미리보기(iframe)·일부 앱 화면에서 막혀 눌러도 아무 일이 없었다 → 화면 안 팝업으로 묻는다(2026-12-25)
         const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
         d.className = 'vsheet vpop';
@@ -2251,8 +2253,10 @@ function vocab(l, ci) {
           rows.forEach((w, n) => { const at = CH[ci][0] + n, k = vkey(w); if (!kept.has(k) && !used.some(([c, r]) => r.d && at >= c[0] && at < c[1])) delete VS[k]; });
           saveVCH(); saveVS(); vocab(l, ci);
         };
-        openSheet(false); app.querySelector('.vapp').append(d);
+        app.querySelector('.vapp').append(d);
       };
+      // 설정 창의 '기록 지우기': 이 장만 / 이 급수만 / 전체 중에서 고른다
+      document.getElementById('vreset').onclick = () => { openSheet(false); vResetAsk(l, all => { location.hash = all ? '#/vocab' : vhref(l); }, { name: `${vname(l)} ${ci + 1}장`, go: chapAsk }); };
     }
     if (!rows.length) {
       box.innerHTML = `<div class="card vend"><h2>🔒 N${l} 단어 ${locked.toLocaleString()}개</h2><p>정식 버전에서 열립니다.</p><p class="btns"><a class="btn main" href="#/vocab/n3">N3 무료 체험 ${VFREE[3]}개</a><a class="btn" href="#/vocab">급수 고르기</a></p>${iapButtons()}</div>`;
