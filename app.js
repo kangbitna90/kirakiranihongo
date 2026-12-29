@@ -1831,14 +1831,25 @@ const jaSoften = (segs, ch) => {
   let buf = [], pos = 0, ci = 0; const ends = []; chunks.reduce((a, c) => (ends.push(a + c.length), a + c.length), 0);
   // 낱말 조각(.jsg): 예문이 한 덩어리(.jch 1개)로 나오는 카드에서도 줄을 낱말 경계에서 고르게 나누고,
   // 문장 끝 구두점(。)만 다음 줄로 떨어지지 않게 하기 위해서다(vbal). 읽기(후리가나)가 붙은 조각은 통째로 두어 ruby 를 깨지 않는다
-  const piece = ([t, r]) => {
+  const piece = ([t, r, u]) => {
+    if (u) return `<span class="jsg" style="white-space:nowrap">${rb(u, ch)}</span>`;
     if (r || !VSEG) return `<span class="jsg">${rb([[t, r]], ch)}</span>`;
     const parts = [...VSEG.segment(t)].map(s => s.segment);
     return parts.length < 2 ? `<span class="jsg">${rb([[t, r]], ch)}</span>`
       : parts.map(p => `<span class="jsg">${rb([[p, '']], ch)}</span>`).join('');
   };
   const push = () => { if (buf.length) out.push(`<span class="jch">${buf.map(piece).join('')}</span>`); buf = []; };
-  for (const [t, r] of segs) {
+  // 셋째 칸이 1인 조각은 앞 조각과 한 낱말이다(["取","と"],["り","",1],["扱","あつか",1]): 후리가나는 한자 위에만 붙이고, 줄은 낱말 중간에서 바꾸지 않는다(2026-12-30)
+  const units = [];
+  for (const g of segs) { if (g[2] && units.length) units[units.length - 1].push(g); else units.push([g]); }
+  for (const un of units) {
+    if (un.length > 1) {
+      const w = un.map(g => g[0]).join('');
+      buf.push([w, '', un.map(g => [g[0], g[1]])]); pos += w.length;
+      if (ci < ends.length && pos >= ends[ci]) { push(); while (ci < ends.length && pos >= ends[ci]) ci++; }
+      continue;
+    }
+    const [t, r] = un[0];
     let rest = t, r0 = r;
     while (rest.length) {
       const room = ci < ends.length ? ends[ci] - pos : Infinity;
