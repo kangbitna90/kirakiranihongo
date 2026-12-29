@@ -815,6 +815,8 @@ const vlastGet = () => { const [a, b] = String(localStorage.getItem('vlast') || 
 
 // 처음부터 다시 하기(사용자 요청 2026-12-25): 회독 기록을 급수 하나만(l) 또는 전부(l 없음) 지운다. 정식 구매('vpro')·보기 설정·사이트 한자 기록은 건드리지 않는다.
 const vHasRec = l => Object.keys(VCH).some(k => k.startsWith(l + '-') && (VCH[k].d || VCH[k].s.length)) || Object.values(VS).some(v => v[3] === l);
+// 기록이 다른 급수에만 있어도 장 고르기에서 '처음부터 다시 하기'가 보이게 한다(2026-12-30: 기록 없는 급수에서는 전체 지우기를 찾을 수 없었음)
+const vHasAny = () => Object.values(VCH).some(c => c.d || c.s.length) || Object.keys(VS).length > 0;
 function vWipe(l) {
   const all = l === undefined, mine = k => all || k.startsWith(l + '-');
   for (const k in VCH) if (mine(k)) delete VCH[k];
@@ -838,7 +840,7 @@ function vResetAsk(l, done) {
   };
   d.innerHTML = `<div class="vsin vpin" role="dialog" aria-label="처음부터 다시 하기"><h2>처음부터 다시 할까요?</h2>
     <p class="vpd">지울 기록을 골라 주세요.</p>
-    <button class="btn" data-a="one">${vname(l)} 기록만 지우기</button><button class="btn" data-a="all">전체 기록 지우기</button><button class="btn main" data-a="no">취소</button></div>`;
+    ${vHasRec(l) ? `<button class="btn" data-a="one">${vname(l)} 기록만 지우기</button>` : ''}<button class="btn" data-a="all">전체 기록 지우기</button><button class="btn main" data-a="no">취소</button></div>`;
   d.onclick = e => {
     const a = e.target === d ? 'no' : (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
     if (a === 'no') close();
@@ -1428,7 +1430,7 @@ function vocabChapters(l) {
     const L = vlastGet(), cur = L.l === l && vplay(ch, L.i, o) ? L.i : -1;
     app.innerHTML = `<div class="vapp vchs l${l}"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>${vname(l)} 장 고르기</b><span class="sp"></span>${isK(l) ? '' : '<a class="vhomeb" href="#/vocab/guide">공부법</a>'}</div>
       ${isK(l) ? `<div class="ktools k3"><a class="btn" href="${vhref(l)}/chart">오십음도</a><a class="btn" href="${vhref(l)}/write/1">✍ 쓰기 연습</a><a class="btn main ktbtn" href="${vhref(l)}/test">✓ 테스트</a></div>` : ''}<div class="vchg" id="vchg"></div>
-      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}${vHasRec(l) ? '<button class="vagain" id="vagain" type="button">처음부터 다시 하기</button>' : ''}
+      ${ch.length > 1 ? `<div class="vchp"><button class="vchn" id="vchprev" aria-label="이전 장">‹</button><span id="vchpi"></span><button class="vchn" id="vchnext" aria-label="다음 장">›</button></div>` : ''}${vHasAny() ? '<button class="vagain" id="vagain" type="button">처음부터 다시 하기</button>' : ''}
       ${locked ? `<p class="vfree">🔒 ${o ? `무료 체험 ${o}개 · 나머지 ` : ''}N${l} 단어 ${locked.toLocaleString()}개는 정식 버전에서 열려요.</p>${iapButtons()}` : ''}</div>`;
     const g = document.getElementById('vchg'), ag = document.getElementById('vagain');
     if (ag) ag.onclick = () => vResetAsk(l, all => { if (all) location.hash = '#/vocab'; else vocabChapters(l); });
