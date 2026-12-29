@@ -356,6 +356,8 @@ body.vmode main{padding:0;margin:0 auto;max-width:560px}
 .vapp{height:100dvh;display:flex;flex-direction:column;gap:.5rem;padding:max(.5rem,env(safe-area-inset-top)) .8rem max(.7rem,env(safe-area-inset-bottom));overflow:hidden;--lc:var(--accent)}
 .vbar{display:flex;align-items:center;gap:.5rem;min-height:2.4rem;font-size:1.05rem}
 .vback{font-size:1.8rem;line-height:1;text-decoration:none;color:var(--ink);padding:0 .3rem}
+/* 2026-12-30: 뒤로(‹)·홈 단추는 모양은 그대로 두고 누르는 자리만 44px 쯤으로 넓힌다(19×29px 라 잘 안 눌렸다) */
+.vback,.vhomeb{position:relative}.vback::after{content:"";position:absolute;inset:-8px -14px}.vhomeb::after{content:"";position:absolute;inset:-9px -4px}
 .vbar #vround{color:var(--lc);font-weight:700;font-size:.9rem}
 /* 머리줄 오른쪽 '홈' 알약 버튼: 단어 회독 처음 화면(#/vocab)으로 */
 .vhomeb{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.05rem .85rem;font-size:.86rem;font-weight:700;line-height:1.7;text-decoration:none}
