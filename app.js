@@ -1240,7 +1240,7 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
         if (right) ok++; else wrong.push(w);
         box.querySelectorAll('.kto button').forEach((x, n) => { if (opts[n] === w) x.classList.add('right'); else if (x === t) x.classList.add('wrong'); });
         if (!snd) say(hira(w[0]));
-        box.dataset.lock = 1; setTimeout(() => { delete box.dataset.lock; i++; ask(); }, right ? 650 : 1400);
+        box.dataset.lock = 1; setTimeout(() => { if (!box.isConnected) return; delete box.dataset.lock; i++; ask(); }, right ? 650 : 1400); // 2026-12-30: 답을 누르고 바로 나가면 다음 화면에서 다음 문제 소리가 나던 것 — 화면을 떠났으면 멈춘다
       };
     };
     const done = () => {
