@@ -1986,7 +1986,8 @@ function vcLayout(card) {
     if (rd) { rd.style.fontSize = '17px'; sq(rd);
       // 2026-12-25 읽기 16→17px: 낮은 화면에서 읽기 줄이 🔊 옆에 올 때 긴 읽기(億万長者 등)가 🔊에 닿으면 가운데를 지킨 채 가로로만 살짝 좁힌다
       const sb = document.getElementById('vsnd'); if (sb && !rd.style.transform) { const g = document.createRange(); g.selectNodeContents(rd); const r = g.getBoundingClientRect(), s = sb.getBoundingClientRect();
-        if (r.width && r.right > s.left - 2 && r.top < s.bottom && r.bottom > s.top) { const k = (s.left - 2 - (r.left + r.right) / 2) * 2 / r.width; if (k < 1 && k > .5) { rd.style.transformOrigin = '50% 50%'; rd.style.transform = `translateY(var(--rt,0px)) scaleX(${k.toFixed(3)})`; } } } }
+        const sm = document.querySelector('#vsum .no') || document.getElementById('vsum'), q = sm && (() => { const g2 = document.createRange(); g2.selectNodeContents(sm); return g2.getBoundingClientRect(); })(), hitL = q && q.width && r.left < q.right + 2 && r.top < q.bottom && r.bottom > q.top; // 2026-12-30: 왼쪽 ✓·✗ 숫자에 닿을 때도 같이 좁힌다(아이폰 8 플러스 폭에서 긴 읽기 40여 장)
+        if (r.width && ((r.right > s.left - 2 && r.top < s.bottom && r.bottom > s.top) || hitL)) { const mid = (r.left + r.right) / 2, k = Math.min((s.left - 2 - mid) * 2 / r.width, hitL ? Math.max(.55, (mid - q.right - 2) * 2 / r.width) : 9); if (k < 1 && k > .5) { rd.style.transformOrigin = '50% 50%'; rd.style.transform = `translateY(var(--rt,0px)) scaleX(${k.toFixed(3)})`; } } } }
     if (!wd) return; const hz = parseFloat(card.style.getPropertyValue('--hz')) || 0, F = S - hz * 1.1; wd.style.fontSize = F + 'px'; wd.style.whiteSpace = 'nowrap'; wd.style.transform = ''; wd.style.textAlign = '';
     { const cw = wd.clientWidth, Wm = cw - 2 * 28, sw = (() => { const rg = document.createRange(); rg.selectNodeContents(wd); return rg.getBoundingClientRect().width; })(), mode = (new URLSearchParams(location.search).get('vrw')) || 'a'; // 2026-12-20 사용자 "1안으로 병합해": 긴 단어는 높이 56px 그대로 두고 양옆 28px 안쪽까지 가로로만 좁힘(?vrw=b 는 글씨를 줄이는 안) // 비교안 ?vrw=a: 긴 단어를 양옆 28px 안쪽까지 가로로만 더 좁힘 / b: 그 폭에 맞게 그 단어만 글씨를 줄임
       if (mode === 'a' && sw > Wm) { wd.style.textAlign = 'left'; wd.style.transformOrigin = '0 0'; wd.style.transform = `translateX(${((cw - Wm) / 2).toFixed(1)}px) scaleX(${(Wm / sw).toFixed(3)})`; }
@@ -2014,7 +2015,7 @@ function vcLayout(card) {
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
     st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && vcVH() >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
     const vs = !!card.closest('.vrs') && vcVH() >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
-    const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
+    const z = Math.min(/^s\d+$/.test(VRM) ? 14 : 36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다. 2026-12-30: 단어가 56px 고정(s56)이 된 뒤로는 14px 까지만(56→약 40px) — 36px 을 다 빼면 아이폰 SE 에서 단어가 16px 로 예문보다 작아졌다. 모자란 높이는 그림 칸(--k)이 줄어든다
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
     const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
     if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
@@ -2229,7 +2230,7 @@ function vocab(l, ci) {
     if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
     {
       const sr = document.getElementById('vsr');
-      sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
+      sr.innerHTML = `<span>${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''}</span> <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
       document.getElementById('vreset').onclick = () => {
         // 기기 확인 창(confirm)은 미리보기(iframe)·일부 앱 화면에서 막혀 눌러도 아무 일이 없었다 → 화면 안 팝업으로 묻는다(2026-12-25)
         const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };
