@@ -18,5 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- 안드로이드 12 이상: 시스템 시작 화면 바탕도 아이콘과 같은 남색으로(2026-12-30) -->
+        <item name="windowSplashScreenBackground">#15263F</item>
     </style>
 </resources>

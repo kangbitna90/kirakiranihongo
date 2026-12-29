@@ -24,12 +24,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="빛나는 일본어">
 <script>if(location.hash.length>2||/[?&]app=1/.test(location.search)||window.Capacitor)document.documentElement.classList.add("nohs")</script>
+<script>if(window.Capacitor||/[?&]splash=1/.test(location.search))document.documentElement.classList.add("spl")</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5191355801401899" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css?v=20261230h">
 </head>
 <body>
+<!--splash: 앱을 켤 때만 보이는 시작 화면(2026-12-30). 기기의 남색 시작 화면에 이어서 해 그림이 움직이고 첫 화면으로 넘어간다. 웹사이트에서는 숨김(확인용 ?splash=1)-->
+<style>#spl{display:none}.spl #spl{display:block;position:fixed;inset:0;z-index:99999;background:#15263F;animation:splo .45s 2.2s ease both}
+#spl .w{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-200px 0 0 -150px}#spl svg{display:block;overflow:visible}
+#spl .b{transform-origin:256px 256px;animation:splp .65s cubic-bezier(.3,1.6,.5,1) both}
+#spl .r{stroke-dasharray:41;stroke-dashoffset:41;opacity:0;animation:splr .28s ease-out both}
+#spl .s1{transform-origin:400px 112px;animation:splt .65s 1.05s cubic-bezier(.3,1.5,.5,1) both}#spl .s2{transform-origin:98px 420px;animation:splt .55s 1.3s cubic-bezier(.3,1.5,.5,1) both}
+#spl p{position:absolute;left:-60px;right:-60px;margin:0;text-align:center;white-space:nowrap;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:800;color:#FFF3DC;line-height:1.2}
+#spl .n{top:348px;font-size:15px;letter-spacing:.22em;text-indent:.22em;animation:splu .5s 1.25s ease-out both}#spl .k{top:382px;font-size:13px;letter-spacing:.12em;text-indent:.12em;opacity:.6;animation:splk .5s 1.4s ease-out both}
+@keyframes splp{0%{transform:scale(.3) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}@keyframes splr{0%{stroke-dashoffset:41;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes splt{0%{transform:scale(0) rotate(-45deg);opacity:0}60%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes splu{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}@keyframes splk{0%{opacity:0;transform:translateY(10px)}100%{opacity:.6;transform:none}}@keyframes splo{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#spl .b,#spl .r,#spl .s1,#spl .s2,#spl .n,#spl .k{animation:none;opacity:1;stroke-dashoffset:0}#spl .k{opacity:.6}.spl #spl{animation-delay:1.2s}}</style>
+<div id="spl" aria-hidden="true"><div class="w"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="300" height="300"><g transform="rotate(-3 256 256)"><g stroke="#FF9E1B" stroke-width="27" stroke-linecap="round"><line class="r" style="animation-delay:0.50s" x1="256" y1="104" x2="256" y2="64"/><line class="r" style="animation-delay:0.57s" x1="146" y1="146" x2="118" y2="118"/><line class="r" style="animation-delay:0.64s" x1="104" y1="256" x2="64" y2="256"/><line class="r" style="animation-delay:0.71s" x1="146" y1="366" x2="118" y2="394"/><line class="r" style="animation-delay:0.78s" x1="256" y1="408" x2="256" y2="448"/><line class="r" style="animation-delay:0.85s" x1="366" y1="366" x2="394" y2="394"/><line class="r" style="animation-delay:0.92s" x1="408" y1="256" x2="448" y2="256"/></g><g class="b"><clipPath id="splc"><rect x="151" y="144" width="210" height="224" rx="46"/></clipPath><g clip-path="url(#splc)"><rect x="151" y="144" width="210" height="112" fill="#FFC42E"/><rect x="151" y="256" width="210" height="112" fill="#FF7A00"/><rect x="151" y="243" width="210" height="26" fill="#15263F"/></g><rect x="151" y="144" width="210" height="224" rx="46" fill="none" stroke="#FFF3DC" stroke-width="11"/></g></g><g class="s1"><path d="M0,-1 C0.13,-0.30 0.30,-0.13 1,0 C0.30,0.13 0.13,0.30 0,1 C-0.13,0.30 -0.30,0.13 -1,0 C-0.30,-0.13 -0.13,-0.30 0,-1 Z" transform="translate(400 112) scale(40)" fill="#FFF3DC"/></g><g class="s2"><path d="M0,-1 C0.13,-0.30 0.30,-0.13 1,0 C0.30,0.13 0.13,0.30 0,1 C-0.13,0.30 -0.30,0.13 -1,0 C-0.30,-0.13 -0.13,-0.30 0,-1 Z" transform="translate(98 420) scale(17)" fill="#FFC42E"/></g></svg><p class="n">KIRAKIRA NIHONGO</p><p class="k">빛나는 일본어</p></div></div>
+<script>(function(){var s=document.getElementById("spl");if(!document.documentElement.classList.contains("spl"))return s.remove();var d=function(){s.remove();document.documentElement.classList.remove("spl")};s.addEventListener("animationend",function(e){if(e.target===s)d()});setTimeout(d,4000)})()</script>
+<!--/splash-->
 <header>
   <a class="logo" href="#/"><span class="spark" aria-hidden="true">✨</span><span><b>빛나는 일본어</b><small lang="ja">キラキラ日本語</small></span></a>
   <nav>
