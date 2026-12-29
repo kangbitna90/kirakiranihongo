@@ -1263,7 +1263,7 @@ function kanaTest(l, gi = +(localStorage.getItem('ktg') || 0), only) {
     const info = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9v5M10 6.2v.1"/></svg>';
     box.innerHTML = `<div class="card ktprog"><p><span>외운 글자</span><span><b>${kn}</b> / 104</span></p><i class="bar"><i style="width:${Math.max(2, kn / 104 * 100)}%"></i></i></div>
       <div class="ktmid"><h2>어떤 글자로 테스트할까요?</h2>
-      <div class="ktg">${KTG.map(([t, x, y], n) => { const k = gk(n), best = KT[l + '-' + n]; return `<button class="${n === gi ? 'on' : ''}" data-g="${n}" aria-pressed="${n === gi}"><span class="ktk${k.length > 1 ? ' s' : ''}"${n === 3 ? '' : ' lang="ja"'}>${k}</span><i class="ktchk" aria-hidden="true"></i><b>${t}</b><small>${y - x}자${best != null ? ` · 최고 ${best}점` : ''}</small></button>`; }).join('')}</div>
+      <div class="ktg">${KTG.map(([t, x, y], n) => { const k = gk(n), best = KT[l + '-' + n]; return `<button class="${n === gi ? 'on' : ''}" data-g="${n}" aria-pressed="${n === gi}"><span class="ktk${k.length > 1 ? ' s' : ''}"${n === 3 ? '' : ' lang="ja"'}>${k}</span><i class="ktchk" aria-hidden="true"></i><b>${t}</b><small>${y - x}자${best != null ? ` · 최고 ${best}/20` : ''}</small></button>`; }).join('')}</div>
       <p class="ktinfo">${info}한 번에 최대 20문제예요</p></div>
       <button class="btn main ktgo" id="ktgo">테스트 시작</button>`;
     box.querySelector('.ktg').onclick = e => { const t = e.target.closest('[data-g]'); if (t) { localStorage.setItem('ktg', t.dataset.g); kanaTest(l, +t.dataset.g); } };
