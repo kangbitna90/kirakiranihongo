@@ -2014,7 +2014,7 @@ function vcLayout(card) {
   if (card.closest('.vr')) { // 2026-12-20 사용자 시안 뒷면: 머리를 아이콘 옆으로 올리고(최대 26px), 그래도 모자라면 그림 타일만 줄인다(예문 상자·글씨는 그대로)
     st('--hz', '0px'); st('--bz', '0px'); st('--mt', '0px'); const NR = card.closest('.vrs') && vcVH() >= 640 ? 608 : 562; if (H >= NR) { st('--oy', (H >= 800 ? Math.round((H - NR) / 2) : 0) + 'px'); vrFit(); hun(); return; }
     const vs = !!card.closest('.vrs') && vcVH() >= 640; let e = NR - H; const y = Math.min(vs ? 44 : 26, e); st('--y0', y + 'px'); e -= y;
-    const z = Math.min(36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다(84px→최소 59px)
+    const z = Math.min(/^s\d+$/.test(VRM) ? 14 : 36, e); st('--hz', z + 'px'); e -= z; // 그다음 큰 단어를 줄여 머리 높이를 덜어낸다. 2026-12-30: 단어가 56px 고정(s56)이 된 뒤로는 14px 까지만(56→약 40px) — 36px 을 다 빼면 아이폰 SE 에서 단어가 16px 로 예문보다 작아졌다. 모자란 높이는 그림 칸(--k)이 줄어든다
     const sc = card.querySelector('.vsec'), lo = card.querySelector('.vex .kor') || card.querySelector('.vex .ja'); const room = sc && lo ? Math.max(0, Math.floor(sc.getBoundingClientRect().bottom - lo.getBoundingClientRect().bottom - 14)) : 0;
     const bz = Math.min(vs ? 30 : 16, e, room); st('--bz', bz + 'px'); e -= bz; // 예문 상자 아래 빈칸을 덜어낸다(128→112)
     if (e > 0) st('--k', Math.max(.3, (150 - e) / 150).toFixed(3));
@@ -2229,7 +2229,7 @@ function vocab(l, ci) {
     if (KA) document.getElementById('ksnd').onchange = e => { const on = e.target.checked; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay(); };
     {
       const sr = document.getElementById('vsr');
-      sr.innerHTML = `${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''} <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
+      sr.innerHTML = `<span>${ci + 1}장 ${vrangeL(l, CH[ci])} · 지금 <b>${C.d + 1}회독째</b>${C.d ? ` · ${C.d}회독 마침` : ''}</span> <button class="vreset" id="vreset">이 장 기록 지우고 1회독부터</button>`;
       document.getElementById('vreset').onclick = () => {
         // 기기 확인 창(confirm)은 미리보기(iframe)·일부 앱 화면에서 막혀 눌러도 아무 일이 없었다 → 화면 안 팝업으로 묻는다(2026-12-25)
         const d = document.createElement('div'), prevKeys = vkeys, close = () => { d.remove(); vkeys = prevKeys; };

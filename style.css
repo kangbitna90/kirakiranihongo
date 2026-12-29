@@ -886,6 +886,8 @@ button.vch{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* 2026-12-16: 이 최소 여백은 실제 앱(.native)에서만. 브라우저 미리보기(?app=1)는 상태바가 화면 밖이라 그대로 두면 전체가 아래로 쏠려 보인다 */
 .inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),3.4rem)}
 .inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + clamp(.95rem,4.7dvh,2.5rem)),4.6rem)}
+/* 2026-12-30: 아이폰 SE 처럼 낮은 화면(높이 700px 이하)은 다이내믹 아일랜드가 없는 기기라 위 여백을 상태 줄(24px)만 남기고 당긴다 — 대문 맨 아래가 잘리고 카드 그림이 작아지던 것 */
+@media (max-height:700px){.inapp.native .vapp{padding-top:max(.5rem,env(safe-area-inset-top,0px),1.5rem)}.inapp.native .vcover{padding-top:max(calc(env(safe-area-inset-top,0px) + .5rem),1.9rem)}}
 /* 브라우저 미리보기(?app=1, 사파리 탭): 상태바는 브라우저 주소창 위에 있어 화면 안에 자리를 비울 필요가 없다.
    59px 를 비워 두면 주소창 밑에 빈 띠가 생겨 전체가 아래로 쏠려 보인다(사용자 캡처 2026-12-17) → 위아래를 같은 여백(20px)으로 */
 .inapp:not(.native):not(.standalone) .vapp{padding-top:max(env(safe-area-inset-top,0px),20px);padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
