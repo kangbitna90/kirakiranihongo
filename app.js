@@ -745,7 +745,7 @@ async function iapInit() {
   const P = iapPlugin(), key = IAP.key[CAP.getPlatform()];
   if (!P || !key) return;
   try {
-    await P.configure({ apiKey: key });
+    if (!IAP.cfg) { await P.configure({ apiKey: key }); IAP.cfg = true; }
     iapApply((await P.getCustomerInfo()).customerInfo);
     const o = await P.getOfferings(), pk = o && o.current && o.current.availablePackages[0];
     if (pk) { IAP.pkg = pk; IAP.price = pk.product.priceString; document.querySelectorAll('.vbuy b').forEach(b => b.textContent = IAP.price); }
@@ -755,8 +755,11 @@ const iapMsg = t => { const m = document.getElementById('vbuymsg'); if (m) m.tex
 async function iapBuy() {
   const P = iapPlugin();
   if (!P || IAP.busy) return;
-  if (!IAP.pkg) return iapMsg('스토어에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.');
   IAP.busy = true;
+  // 앱을 켤 때 인터넷이 없었으면 상품을 못 받아 온 상태다. 누를 때 한 번 더 받아 온다(앱을 껐다 켜지 않아도 되게)
+  if (!IAP.pkg) { iapMsg('스토어에 연결하는 중…'); await iapInit(); }
+  if (!IAP.pkg) { IAP.busy = false; return iapMsg('스토어에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.'); }
+  iapMsg('');
   try { if (!iapApply((await P.purchasePackage({ aPackage: IAP.pkg })).customerInfo)) iapMsg('구매를 확인하지 못했습니다. 잠시 뒤 구매 복원을 눌러 주세요.'); }
   catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(e.message || '')))) iapMsg('구매하지 못했습니다: ' + ((e && e.message) || e)); }
   IAP.busy = false;
