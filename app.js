@@ -1752,7 +1752,9 @@ function vocabGuide() {
 // 뒷면 '그림으로 기억하기': 단어에 든 상용한자마다 연상 그림 타일을 한 줄로 놓고, 고른 한자 하나의 연상 문장만 아래에 보여 준다
 // (한자가 여러 개여도 한 화면에 들어가게). 그림은 사이트의 img/{코드포인트}.webp 그대로 → 앱에 같이 넣으면 오프라인 동작
 const vhun = c => K[byChar.get(c)][6][0].replace(/\s*[（(].*$/, ''); // 그림 타일·제목에는 괄호 풀이를 뺀 훈음만
-const vpics = w => { const cs = [...w[3]].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
+// 단어는 통용 자형(剥·頬·叱)으로 적혀 있고 그림은 상용한자표 자형(剝·頰·𠮟)에 있는 글자를 이어 준다(2026-12-30)
+const VALT = { '剥': '剝', '頬': '頰', '叱': '𠮟' };
+const vpics = w => { const cs = [...w[3], ...[...w[0]].map(c => VALT[c]).filter(c => c && !w[3].includes(c))].filter(c => byChar.has(c)).slice(0, 4); return cs.length ? `<div class="vpics"><div class="vpks">${cs.map((c, n) =>
   `<button class="vpk${n ? '' : ' on'}" data-c="${c}"><img src="img/${c.codePointAt(0).toString(16)}.webp?v=${V}" alt=""><span><b lang="ja">${c}</b> ${esc(vhun(c))}</span></button>`).join('')}</div>
   <div class="vpd"><img class="vbig" id="vbig" src="img/${cs[0].codePointAt(0).toString(16)}.webp?v=${V}" alt=""><div class="vpx"><b class="vpt" id="vpt"><span lang="ja">${cs[0]}</span> ${esc(vhun(cs[0]))}</b><p class="vps" id="vps">${vstory(cs[0])}</p></div></div></div>` : ''; };
 const vstory = c => window.PIC && PIC[c] ? flowHTML(PIC[c], 'b', false) : ''; // 회독 카드에서는 사이트 한자 페이지로 넘어가지 않는다('자세히' 없음, 사용자 결정 2026-12-10)
