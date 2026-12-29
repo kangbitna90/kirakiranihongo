@@ -68,8 +68,8 @@ def main():
             if not isinstance(toks, list) or not toks:
                 errs.append(f'{at}: 예문 조각이 비었습니다')
                 continue
-            for t in toks:
-                if not (isinstance(t, list) and len(t) == 2 and isinstance(t[0], str) and t[0]):
+            for k, t in enumerate(toks):  # 셋째 칸 1 = 앞 조각과 한 낱말(첫 조각에는 못 붙음)
+                if not (isinstance(t, list) and (len(t) == 2 or (len(t) == 3 and t[2] == 1 and k)) and isinstance(t[0], str) and t[0]):
                     errs.append(f'{at}: 예문 조각 모양이 틀렸습니다: {t}')
                     break
                 if KANJI.search(t[0]):
