@@ -1416,7 +1416,7 @@ function vocabHome() {
      ${fresh ? `<p class="yhcont yhask"><span>어느 급수부터<br>시작할까요?</span></p>` : tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
      <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div></div>
-     <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
+     <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${VLK_OK ? `<a class="yhlk" href="#/vocab/lock"><svg viewBox="0 0 18 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="19" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="M5.5 11h7M5.5 14.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>잠금화면에 단어 띄우기</b><span>꾸미기</span><svg class="yhlka" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="yhm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="yhbar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="yhtag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
      ${INAPP && vPro() ? '' : iapButtons()}</div></div>`;
@@ -2401,6 +2401,244 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
 const notFound = () => { app.innerHTML = '<h1>찾을 수 없습니다</h1><p><a href="#/">처음으로</a></p>'; };
 
 // ---------- 라우터 ----------
+// ---------- 잠금화면에 단어 띄우기 (#/vocab/lock, 사용자 2026-12-30) ----------
+// 아이폰은 앱이 배경화면을 스스로 못 바꾼다. 그래서 ①여기서 배경 그림 한 장과 단어 그림(투명 PNG) 여러 장을 미리 만들어 앱 안에 저장하고
+// ②아이폰 쪽 단축어 동작(app/ios/App/App/LockWord.swift)이 둘을 겹쳐 한 장을 돌려주면 ③단축어의 '배경화면 설정'이 잠금화면에 넣는다.
+// 설정은 localStorage 'vlock' = { l 급수, x·y 단어 가운데 자리(0~1), s 크기, f 글씨체, c 글자 색, bg 'def'|'photo'|'solid', bc 단색, on 쓰는 중, t 마지막으로 만든 시각 }
+// 고른 사진은 미리보기용 작은 그림만 localStorage 'vlockbg' 에, 원본 크기는 앱 안 파일(lockword/photo.jpg)에 둔다.
+const VLK_OK = PREVIEW || (INAPP && !!CAP.getPlatform && CAP.getPlatform() === 'ios');
+const VLK_DIR = 'lockword', VLK_N = 300, VLK_S = [.5, 1.8];
+const VLK_COL = ['#ffffff', '#111111', '#ffd166', '#ff9f6b', '#ff8fa3', '#c9a7f5', '#9ad1ff', '#b8e6b0'];
+const VLK_JF = { '': '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif', exam: '"KiraExam","Hiragino Mincho ProN","KiraRareHan",serif', round: '"KiraRound","Hiragino Maru Gothic ProN","KiraRareHan",sans-serif' };
+const VLK_KF = '"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+const VLK_DEF = { l: 0, x: .5, y: .62, s: 1, f: '', c: '#ffffff', bg: 'def', bc: '#334155', on: 0, t: 0 };
+const vlkGet = () => { try { return Object.assign({}, VLK_DEF, JSON.parse(localStorage.getItem('vlock') || '{}')); } catch (e) { return Object.assign({}, VLK_DEF); } };
+const vlkSet = c => { try { localStorage.setItem('vlock', JSON.stringify(c)); } catch (e) {} };
+// 잠금화면 그림 크기(기기 픽셀). 미리보기(?app=1)는 아이폰 15 크기로 본다
+const vlkScreen = () => { if (!INAPP) return [1179, 2556]; const d = window.devicePixelRatio || 1; return [Math.round(Math.min(screen.width, screen.height) * d), Math.round(Math.max(screen.width, screen.height) * d)]; };
+const vlkPool = (l, all) => vPro() ? all : all.slice(0, VFREE[l] || 0);
+const vlkDark = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return false; const n = parseInt(m[1], 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255 < .45; };
+const vlkFile = () => INAPP && CAP.registerPlugin ? (vlkFile.p || (vlkFile.p = CAP.registerPlugin('Filesystem'))) : null;
+// 단어 한 덩이(읽기·단어·뜻)를 가운데 (cx, cy) 에 그린다. W = 그림 너비(px). dry 면 재기만 한다. [너비, 높이] 를 돌려준다
+function vlkDraw(ctx, w, c, W, cx, cy, dry) {
+  const word = w[0], read = w[1] && w[1] !== w[0] ? w[1] : '', mean = w[2] || '';
+  const jf = VLK_JF[c.f] || VLK_JF[''], wt = c.f === 'exam' ? 600 : 700, maxW = W * .9;
+  const mw = (font, t) => { ctx.font = font; return ctx.measureText(t).width; };
+  let fs = W * .19 * c.s, ww = mw(`${wt} ${fs}px ${jf}`, word);
+  if (ww > maxW) { fs *= maxW / ww; ww = maxW; }
+  let rs = fs * .36, rw = read ? mw(`${wt} ${rs}px ${jf}`, read) : 0;
+  if (rw > maxW) { rs *= maxW / rw; rw = maxW; }
+  // 뜻이 길면 쉼표에서 두 줄로 나누고, 그래도 넘치면 글씨를 줄인다
+  let ms = fs * .42, lines = mean ? [mean] : [];
+  const kf = () => `700 ${ms}px ${VLK_KF}`;
+  if (mean && mw(kf(), mean) > maxW) {
+    const cut = [...mean.matchAll(/, /g)].map(m => m.index).sort((a, b) => Math.abs(a - mean.length / 2) - Math.abs(b - mean.length / 2))[0];
+    if (cut !== undefined) lines = [mean.slice(0, cut + 1), mean.slice(cut + 2)];
+    const big = Math.max(...lines.map(t => mw(kf(), t)));
+    if (big > maxW) ms *= maxW / big;
+  }
+  const lw = lines.map(t => mw(kf(), t));
+  const hr = read ? rs * 1.4 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? ms * .25 : 0;
+  const bw = Math.max(ww, rw, ...lw, 1), bh = hr + hw + top + hm * lines.length;
+  if (dry) return [bw, bh];
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.c;
+  ctx.shadowColor = vlkDark(c.c) ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)'; ctx.shadowBlur = W * .014; ctx.shadowOffsetY = W * .003;
+  let y = cy - bh / 2;
+  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; ctx.fillText(read, cx, y + hr / 2); y += hr; }
+  ctx.font = `${wt} ${fs}px ${jf}`; ctx.fillText(word, cx, y + hw / 2); y += hw + top;
+  ctx.font = kf(); lines.forEach(t => { ctx.fillText(t, cx, y + hm / 2); y += hm; });
+  ctx.restore();
+  return [bw, bh];
+}
+// 배경: 기본(하늘·풀밭 빛깔, 사용자 2026-12-30 고름) · 단색 · 고른 사진(가득 차게 잘라 넣는다)
+function vlkBg(ctx, W, H, c, img) {
+  if (c.bg === 'photo' && img && img.width) {
+    const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  } else if (c.bg === 'solid') { ctx.fillStyle = c.bc; ctx.fillRect(0, 0, W, H); }
+  else {
+    const g = ctx.createLinearGradient(W * .42, 0, W * .58, H);
+    g.addColorStop(0, '#7fb2d9'); g.addColorStop(.45, '#cfe3ee'); g.addColorStop(.46, '#6f8f5a'); g.addColorStop(1, '#3f6b3c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+// 단어가 시계(위)와 손전등·카메라 단추(아래)를 가리지 않게, 화면 밖으로도 나가지 않게 가운데 자리를 고친다
+function vlkClamp(c, bw, bh, W, H) {
+  const hx = Math.min(.5, bw / W / 2 + .05), y0 = .34 + bh / H / 2, y1 = .9 - bh / H / 2;
+  c.x = Math.min(1 - hx, Math.max(hx, c.x)); c.y = y0 > y1 ? (y0 + y1) / 2 : Math.min(y1, Math.max(y0, c.y));
+}
+const vlkImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const vlkFonts = (c, w) => document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`700 40px ${VLK_JF[c.f] || VLK_JF['']}`, w[0] + (w[1] || '')), document.fonts.load(`700 40px ${VLK_KF}`, w[2] || '가')]).catch(() => {}) : Promise.resolve();
+// 실제 앱: 배경 한 장 + 단어 그림 n 장 + 설정 파일을 앱 안(Library/lockword)에 쓴다. rows = 그 급수에서 열려 있는 단어, big = 고른 사진(원본 크기 dataURL, 없으면 저장해 둔 파일을 읽는다)
+async function vlkWrite(c, rows, big, tick) {
+  const fsys = vlkFile(); if (!fsys) throw new Error('nofs');
+  const [W, H] = vlkScreen(), wr = (name, data) => fsys.writeFile({ path: `${VLK_DIR}/${name}`, data, directory: 'LIBRARY', recursive: true });
+  const b64 = u => u.slice(u.indexOf(',') + 1);
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  let img = null;
+  if (c.bg === 'photo') {
+    if (big) await wr('photo.jpg', b64(big));
+    else { try { big = 'data:image/jpeg;base64,' + (await fsys.readFile({ path: `${VLK_DIR}/photo.jpg`, directory: 'LIBRARY' })).data; } catch (e) { big = ''; } }
+    img = await vlkImg(big || localStorage.getItem('vlockbg'));
+  }
+  cv.width = W; cv.height = H; vlkBg(ctx, W, H, c, img);
+  await wr('bg.jpg', b64(cv.toDataURL('image/jpeg', .92)));
+  const pick = rows.map((r, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, VLK_N).map(x => rows[x[1]]);
+  let far = 0; // 가장 큰 단어 덩이로 자리를 고쳐 둔다(어느 단어도 시계를 가리지 않게)
+  for (let i = 0; i < pick.length; i++) {
+    const w = pick[i]; await vlkFonts(c, w);
+    const [bw, bh] = vlkDraw(ctx, w, c, W, 0, 0, true), pad = Math.ceil(W * .04);
+    far = Math.max(far, bh);
+    cv.width = Math.ceil(bw) + pad * 2; cv.height = Math.ceil(bh) + pad * 2;
+    vlkDraw(ctx, w, c, W, cv.width / 2, cv.height / 2);
+    await wr(`w${i}.png`, b64(cv.toDataURL('image/png')));
+    if (tick && i % 5 === 4) tick(i + 1, pick.length);
+  }
+  const k = Object.assign({}, c); vlkClamp(k, 0, far, W, H);
+  await wr('config.json', btoa(JSON.stringify({ w: W, h: H, cx: Math.round(k.x * W), cy: Math.round(k.y * H), n: pick.length })));
+  c.on = 1; c.t = Date.now(); vlkSet(c);
+  return pick.length;
+}
+// 앱을 켤 때: 쓰는 중이고 만든 지 하루쯤 지났으면 단어 묶음을 새로 뽑아 조용히 다시 만든다
+function vlkRefresh() {
+  const c = vlkGet(); if (!(INAPP && VLK_OK && c.on && c.l && Date.now() - c.t > 20 * 3600e3)) return;
+  const go = rows => { const p = vlkPool(c.l, rows); if (p.length) vlkWrite(c, p, '').catch(() => {}); };
+  if (VOC[c.l]) return go(VOC[c.l]);
+  const old = window.VB; window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
+  const s = document.createElement('script'); s.src = `data/vocab/n${c.l}.js?v=${V}`;
+  s.onload = () => { s.remove(); if (old) window.VB = old; if (VOC[c.l]) go(VOC[c.l]); }; s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
+function vocabLock() {
+  if (!VLK_OK) return void location.replace('#/vocab');
+  document.body.classList.add('vmode');
+  const c = vlkGet(), [SW, SH] = vlkScreen();
+  const openL = l => vPro() || !!VFREE[l];
+  if (!c.l || !openL(c.l)) { const L = vlastGet().l; c.l = L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3; }
+  let rows = null, sample = ['約束', 'やくそく', '약속'], img = null, big = '', box = [0, 0], busy = false;
+  const chip = (k, v, t, on, x) => `<button type="button" class="vlkc${on ? ' on' : ''}" data-${k}="${v}"${x || ''}>${t}</button>`;
+  app.innerHTML = `<div class="vapp vlk"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>잠금화면에 단어 띄우기</b></div></div>
+    <div class="vlkpv" id="vlkpv"><canvas id="vlkcv" aria-label="잠금화면 미리보기"></canvas></div>
+    <p class="vlkhint" id="vlkhint">단어를 손가락으로 끌어서 옮겨요</p>
+    <div class="vlkrows">
+    <b class="vlkh">글자 크기</b><div class="vlksz"><span>가</span><input type="range" id="vlks" min="${VLK_S[0]}" max="${VLK_S[1]}" step="0.01" value="${c.s}" aria-label="글자 크기"><span>가</span></div>
+    <b class="vlkh">배경</b><div class="vlkr" id="vlkbg">${chip('bg', 'def', '기본', c.bg === 'def')}<label class="vlkc${c.bg === 'photo' ? ' on' : ''}" data-bg="photo">내 사진<input type="file" id="vlkph" accept="image/*"></label><label class="vlkc${c.bg === 'solid' ? ' on' : ''}" data-bg="solid">단색<input type="color" id="vlkbc" value="${c.bc}"></label></div>
+    <b class="vlkh">급수</b><div class="vlkr" id="vlkl">${[5, 4, 3, 2, 1].map(l => chip('l', l, (openL(l) ? '' : '🔒 ') + 'N' + l, c.l === l, openL(l) ? '' : ' data-lock="1"')).join('')}</div>
+    <b class="vlkh">글꼴</b><div class="vlkr" id="vlkf">${VFT.map(([k, t]) => chip('f', k, `<i class="jf${k || 'base'}" lang="ja">日本</i> ${t}`, c.f === k)).join('')}</div>
+    <b class="vlkh">글자 색</b><div class="vlkcol" id="vlkcol">${VLK_COL.map(h => `<button type="button" class="vlksw${c.c === h ? ' on' : ''}" data-c="${h}" style="background:${h}" aria-label="글자 색 ${h}"></button>`).join('')}<label class="vlksw vlkany${VLK_COL.includes(c.c) ? '' : ' on'}" aria-label="다른 색 고르기"><i>+</i><input type="color" id="vlkcc" value="${c.c}"></label></div>
+    </div>
+    <div class="vbtns one"><button class="btn main" id="vlkgo">잠금화면에 쓰기</button></div></div>`;
+  const pv = document.getElementById('vlkpv'), cv = document.getElementById('vlkcv'), ctx = cv.getContext('2d'), hint = document.getElementById('vlkhint'), goB = document.getElementById('vlkgo');
+  const say = t => { hint.textContent = t || '단어를 손가락으로 끌어서 옮겨요'; hint.classList.toggle('warn', !!t); };
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  let PW = 0, PH = 0;
+  const paint = () => {
+    if (!cv.isConnected || !PW) return;
+    const W = cv.width, H = cv.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    vlkBg(ctx, W, H, c, img);
+    { // 시계 자리(진짜 잠금화면에서는 아이폰이 그린다)
+      const d = new Date(), dark = c.bg === 'solid' && !vlkDark(c.bc);
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = dark ? '#111' : '#fff'; if (!dark) { ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = W * .012; }
+      ctx.font = `600 ${W * .058}px ${VLK_KF}`; ctx.fillText(`${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`, W / 2, H * .135);
+      ctx.font = `700 ${W * .25}px ${VLK_KF}`; ctx.fillText(`${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`, W / 2, H * .215);
+      ctx.restore();
+    }
+    box = vlkDraw(ctx, sample, c, W, 0, 0, true); vlkClamp(c, box[0], box[1], W, H);
+    const cx = c.x * W, cy = c.y * H, p = W * .035;
+    vlkDraw(ctx, sample, c, W, cx, cy);
+    ctx.save(); ctx.lineWidth = Math.max(1, W * .006); ctx.strokeStyle = vlkDark(c.c) ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.9)'; ctx.setLineDash([W * .022, W * .016]);
+    rr(cx - box[0] / 2 - p, cy - box[1] / 2 - p, box[0] + p * 2, box[1] + p * 2, W * .04); ctx.stroke(); ctx.restore();
+  };
+  const fit = () => {
+    if (!cv.isConnected) return removeEventListener('resize', fit);
+    cv.style.width = cv.style.height = '0px';
+    const h = Math.floor(pv.clientHeight), w = Math.floor(Math.min(pv.clientWidth, h * SW / SH)), d = Math.min(3, window.devicePixelRatio || 1);
+    PH = Math.floor(w * SH / SW); PW = w; cv.style.width = PW + 'px'; cv.style.height = PH + 'px'; cv.width = Math.round(PW * d); cv.height = Math.round(PH * d);
+    paint();
+  };
+  const redraw = () => vlkFonts(c, sample).then(paint);
+  const save = () => vlkSet(c);
+  const setLevel = l => { c.l = l; rows = null; loadVocab(l, all => { rows = vlkPool(l, all); if (rows.length) sample = rows[0]; redraw(); }); };
+  addEventListener('resize', fit); fit(); setLevel(c.l);
+  if (c.bg === 'photo') vlkImg(localStorage.getItem('vlockbg')).then(i => { if (i) img = i; else c.bg = 'def'; marks(); paint(); });
+  function marks() {
+    document.querySelectorAll('#vlkbg .vlkc').forEach(b => b.classList.toggle('on', b.dataset.bg === c.bg));
+    document.querySelectorAll('#vlkl .vlkc').forEach(b => b.classList.toggle('on', +b.dataset.l === c.l));
+    document.querySelectorAll('#vlkf .vlkc').forEach(b => b.classList.toggle('on', b.dataset.f === c.f));
+    document.querySelectorAll('#vlkcol .vlksw').forEach(b => b.classList.toggle('on', b.dataset.c ? b.dataset.c === c.c : !VLK_COL.includes(c.c)));
+    const any = document.querySelector('#vlkcol .vlkany'); any.style.setProperty('--pick', VLK_COL.includes(c.c) ? '#fff' : c.c);
+  }
+  marks();
+  // 끌어서 옮기기 · 두 손가락으로 크기 바꾸기
+  const pts = new Map(); let pinch = 0;
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, at(e)); pinch = 0; say(''); e.preventDefault(); });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const was = pts.get(e.pointerId), now = at(e); pts.set(e.pointerId, now);
+    if (pts.size === 1) { c.x += now[0] - was[0]; c.y += now[1] - was[1]; }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], dist = Math.hypot((a[0] - b[0]) * PW, (a[1] - b[1]) * PH);
+      if (pinch) { c.s = Math.min(VLK_S[1], Math.max(VLK_S[0], c.s * dist / pinch)); szB.value = c.s; szFill(); }
+      pinch = dist;
+    }
+    paint();
+  });
+  const up = e => { if (pts.delete(e.pointerId)) { pinch = 0; save(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const szB = document.getElementById('vlks'), szFill = () => szB.style.setProperty('--p', (c.s - VLK_S[0]) / (VLK_S[1] - VLK_S[0]) * 100 + '%');
+  szB.oninput = e => { c.s = +e.target.value; szFill(); paint(); save(); }; szFill();
+  document.getElementById('vlkbg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { c.bg = 'def'; marks(); paint(); save(); } };
+  document.getElementById('vlkbc').oninput = e => { c.bc = e.target.value; c.bg = 'solid'; marks(); paint(); save(); };
+  document.getElementById('vlkbc').onclick = () => { c.bg = 'solid'; marks(); paint(); save(); };
+  document.getElementById('vlkph').onchange = e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    const u = URL.createObjectURL(f);
+    vlkImg(u).then(i => {
+      URL.revokeObjectURL(u); if (!i) return say('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.');
+      const t = document.createElement('canvas'), x = t.getContext('2d'), cc = { bg: 'photo' };
+      t.width = SW; t.height = SH; vlkBg(x, SW, SH, cc, i); big = t.toDataURL('image/jpeg', .92);
+      t.width = 360; t.height = Math.round(360 * SH / SW); vlkBg(x, t.width, t.height, cc, i);
+      const small = t.toDataURL('image/jpeg', .8); try { localStorage.setItem('vlockbg', small); } catch (err) {}
+      vlkImg(small).then(s => { img = s; c.bg = 'photo'; marks(); paint(); save(); });
+    });
+  };
+  document.getElementById('vlkl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.lock) return say('이 급수는 정식 버전에서 열려요.'); say(''); setLevel(+b.dataset.l); marks(); save(); };
+  document.getElementById('vlkf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; c.f = b.dataset.f; marks(); redraw(); save(); };
+  document.getElementById('vlkcol').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b) return; c.c = b.dataset.c; marks(); paint(); save(); };
+  document.getElementById('vlkcc').oninput = e => { c.c = e.target.value; marks(); paint(); save(); };
+  goB.onclick = () => {
+    if (busy) return; if (!rows || !rows.length) return say('단어를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');
+    save();
+    if (!INAPP) return void (location.hash = '#/vocab/lock/guide'); // 미리보기: 파일은 만들지 않고 안내만 보여 준다
+    busy = true; goB.disabled = true; goB.textContent = '단어 그림 만드는 중…';
+    vlkWrite(c, rows, big, (i, n) => { goB.textContent = `단어 그림 만드는 중 ${i}/${n}`; })
+      .then(() => { location.hash = '#/vocab/lock/guide'; })
+      .catch(() => { busy = false; goB.disabled = false; goB.textContent = '잠금화면에 쓰기'; say('만들지 못했어요. 앱을 껐다 켠 뒤 다시 해 주세요.'); });
+  };
+}
+// 처음 한 번 하는 단축어 설정 안내 (#/vocab/lock/guide)
+const VLKG = [
+  ['단축어 앱 열기', '아래 가운데 <b>자동화</b>를 누르고<br>오른쪽 위 <b>+</b>를 눌러요.'],
+  ['‘특정 시간’ 고르기', '단어가 바뀔 시각을 정하고<br><b>즉시 실행</b>을 고른 뒤 <b>다음</b>을 눌러요.'],
+  ['‘키라키라’ 동작 넣기', '<b>새로운 빈 자동화</b>를 누르고 검색 칸에 <b>키라키라</b>를 쳐서<br><b>단어 배경화면 만들기</b>를 골라요.'],
+  ['‘배경화면 설정’ 넣기', '검색 칸에 <b>배경화면</b>을 쳐서 <b>배경화면 설정</b>을 골라요.<br><b>잠금 화면</b>만 고르고 <b>미리보기 보기</b>는 꺼요.'],
+  ['완료 누르기', '이제 정한 시각마다 단어가 바뀌어요.<br>더 자주 바꾸려면 시각을 바꿔 가며 한 번 더 만들어요.'],
+];
+function vocabLockGuide() {
+  if (!VLK_OK) return void location.replace('#/vocab');
+  document.body.classList.add('vmode');
+  app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
+    <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
+    <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 앱 열기</button></div></div>`;
+  document.getElementById('vlkopen').onclick = () => { if (INAPP) location.href = 'shortcuts://'; else alert('실제 앱에서는 단축어 앱이 열려요.'); };
+  { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
+    const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1');
+  }
+}
 function route() {
   const [p, qs] = decodeURIComponent(location.hash.slice(2)).split('?'), [a, b, c, d] = p.split('/'), q = new URLSearchParams(qs);
   document.body.classList.toggle('home', !a); document.body.classList.remove('vmode'); vkeys = null;
@@ -2414,7 +2652,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !(INAPP || PREVIEW)) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다 (?app=1 미리보기는 허용)
-  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
+  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : b === 'lock' ? (c === 'guide' ? vocabLockGuide() : vocabLock()) : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();
@@ -2427,6 +2665,7 @@ if (INAPP || PREVIEW) {
   document.body.classList.add('inapp'); if (INAPP) document.body.classList.add('native'); else if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.body.classList.add('standalone'); // 홈 화면에 추가해 전체 화면으로 연 경우: 상태바 밑에서 바로 시작(실제 앱과 같은 자리) // .native = 실제 앱: 상태바 밑까지 그리므로 위 최소 여백이 필요하다
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
+  if (INAPP) setTimeout(vlkRefresh, 5000); // 잠금화면 단어 묶음을 하루에 한 번쯤 새로 뽑는다
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
 }
 addEventListener('hashchange', route); route();

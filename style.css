@@ -1398,3 +1398,44 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media not all and (orientation:landscape) and (max-height:520px){.vapp:not(.vkana-on) #vcard:not(.open) .vfront{padding-bottom:80px}}
 /* 2026-12-26 높이가 낮은 폰(375x667 등)은 뒷면 읽는 법이 윗줄 숫자와 같은 줄이라, 숫자가 길면 겹쳤다 → 뒷면에서는 전체 수(/2102)를 빼고 맞힌 수·틀린 수만 보인다 */
 @media (max-height:700px) and (orientation:portrait){.vapp:not(.vkana-on) .vcard.open .vtop .vsum small{display:none}}
+/* ---------- 잠금화면에 단어 띄우기 (#/vocab/lock, 2026-12-30) ---------- */
+.vhy .yhlk{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 12px 0 14px;background:#fff;border:1.5px solid #ECE6DA;border-radius:12px;text-decoration:none;color:#1E293B}
+.vhy .yhlk>svg:first-child{width:18px;height:22px;color:#D97706;flex:none}.vhy .yhlk b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.vhy .yhlk span{margin-left:auto;font-size:12.5px;font-weight:600;color:#94A3B8}.vhy .yhlk .yhlka{width:8px;height:14px;color:#F97316;flex:none}
+@media (max-height:700px){.vhy .yhlk{height:40px}}
+.vapp.vlk,.inapp .vapp.vlk{background:#FBF9F5;color:#1E293B;gap:0}
+.vlk .vlktop{position:relative;flex:0 0 auto;background:#D97706;color:#fff;margin:0 -.8rem;padding:0 14px 8px}
+.vlk .vlktop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:200px;background:#D97706}
+.vlk .vbar{min-height:44px}.vlk .vbar b{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.vlk .vback{color:#fff;position:relative;top:-2.4px;margin-left:-6.7px}
+.vlk .vlkpv{flex:1 1 0;min-height:120px;display:flex;justify-content:center;align-items:center;margin-top:12px}
+.vlk #vlkcv{display:block;border-radius:9% / 4.2%;box-shadow:0 0 0 4px #111;touch-action:none;-webkit-user-select:none;user-select:none}
+.vlk .vlkhint{flex:0 0 auto;margin:10px 0 0;text-align:center;font-size:13px;font-weight:600;color:#7A6F60;line-height:1.3}.vlk .vlkhint.warn{color:#C2410C}
+.vlk .vlkrows{flex:0 0 auto;padding:0 6px}
+.vlk .vlkh{display:block;font-size:13px;font-weight:700;color:#7A6F60;margin:9px 0 5px;line-height:1.3}
+.vlk .vlkr{display:flex;gap:8px}
+.vlk .vlkc{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.3em;height:38px;padding:0 4px;border-radius:12px;background:#fff;border:1.5px solid #E7E0D2;font-family:inherit;font-size:14px;font-weight:700;line-height:1;color:#3B342A;white-space:nowrap;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vlk .vlkc.on{background:#D97706;border-color:#D97706;color:#fff}.vlk .vlkc[data-lock]{color:#A8A29E}
+.vlk .vlkc i{font-style:normal;font-weight:700}
+.vlk .vlkc .jfbase{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif}.vlk .vlkc .jfexam{font-family:"KiraExam","Hiragino Mincho ProN",serif}.vlk .vlkc .jfround{font-family:"KiraRound","Hiragino Maru Gothic ProN",sans-serif}
+.vlk .vlkc input,.vlk .vlksw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.vlk .vlksz{display:flex;align-items:center;gap:12px;height:30px}.vlk .vlksz span{font-weight:800;color:#3B342A;font-size:13px;line-height:1}.vlk .vlksz span:last-child{font-size:22px}
+.vlk .vlksz input{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;outline:0;background:transparent;-webkit-appearance:none;appearance:none}
+.vlk .vlksz input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#D97706 var(--p,50%),#E7E0D2 var(--p,50%))}
+.vlk .vlksz input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.vlk .vlksz input::-moz-range-track{height:6px;border-radius:3px;background:#E7E0D2}.vlk .vlksz input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.vlk .vlkcol{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 3px}
+.vlk .vlksw{position:relative;flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #E7E0D2;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.vlk .vlksw.on{box-shadow:0 0 0 2.5px #FBF9F5,0 0 0 5px #D97706}
+.vlk .vlkany{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:block}
+.vlk .vlkany i{position:absolute;inset:5px;border-radius:50%;background:var(--pick,#fff);color:#D97706;font-size:15px;font-weight:800;line-height:18px;font-style:normal;text-align:center}
+.vlk .vlkany.on i{color:transparent}
+.vlk .vbtns{flex:0 0 auto;margin-top:12px;padding:0 6px}.vlk .vbtns .btn{padding:.85rem;font-size:1.05rem;border-radius:16px;background:#D97706;border-color:#D97706}
+.vlk .vbtns .btn:disabled{opacity:.75}
+.vlkg .vlkgp{flex:0 0 auto;margin:16px 6px 12px;font-size:15px;line-height:1.5;color:#5C5246}
+.vlkg .vlkgl{flex:1 1 0;min-height:0;overflow:hidden;list-style:none;margin:0;padding:0 6px;display:flex;flex-direction:column;gap:9px}
+.vlkg .vlkgl li{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E7E0D2;border-radius:16px;padding:11px 14px}
+.vlkg .vlkgl li>i{flex:none;width:30px;height:30px;border-radius:50%;background:#FDEBD0;color:#D97706;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.vlkg .vlkgl b{font-size:16px;color:#2B241A}.vlkg .vlkgl p{margin:2px 0 0;font-size:13.5px;line-height:1.42;color:#7A6F60}.vlkg .vlkgl p b{font-size:inherit;color:#3B342A}
+.vlkg .vlkgl.t1 li{padding:8px 12px}.vlkg .vlkgl.t1 p{font-size:12.5px;line-height:1.35}.vlkg .vlkgl.t1{gap:6px}
+@media (max-height:740px){.vlk .vlkrows{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-top:8px}.vlk .vlkh{margin:0}.vlk .vlkc{height:34px;font-size:13px}.vlk .vlkcol{height:36px}.vlk .vlksw{width:28px;height:28px}.vlk .vlkpv{margin-top:9px}.vlk .vlkhint{margin-top:7px;font-size:12px}.vlk .vbtns{margin-top:9px}.vlk .vbtns .btn{padding:.7rem}}
