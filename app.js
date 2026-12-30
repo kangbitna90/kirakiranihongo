@@ -2464,7 +2464,8 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.c;
   ctx.shadowColor = vlkDark(c.c) ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)'; ctx.shadowBlur = W * .014; ctx.shadowOffsetY = W * .003;
   let y = cy - bh / 2;
-  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; ctx.fillText(read, cx, y + rs * .6); y += hr; }
+  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; if (c.f === 'exam') { // 시험지폰트는 두께가 하나뿐이라 읽기는 테두리를 덧그려 굵게 한다(사용자 2026-12-30)
+    ctx.lineWidth = rs * .07; ctx.lineJoin = 'round'; ctx.strokeStyle = c.c; ctx.strokeText(read, cx, y + rs * .6); } ctx.fillText(read, cx, y + rs * .6); y += hr; }
   ctx.font = `${wt} ${fs}px ${jf}`; ctx.fillText(word, cx, y + hw / 2); y += hw + top;
   ctx.font = kf(); lines.forEach(t => { ctx.fillText(t, cx, y + hm / 2); y += hm; });
   ctx.restore();
