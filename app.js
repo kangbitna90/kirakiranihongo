@@ -2457,15 +2457,18 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
     if (big > maxW) ms *= maxW / big;
   }
   const lw = lines.map(t => mw(kf(), t));
-  const hr = read ? rs * 1.2 + fs * .17 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? fs * -.015 : 0; // 단어↔뜻 빈 곳 = 읽기↔단어와 같은 약 24% (사용자 2026-12-30 고름, 앱 카드 33% 는 떨어져 보인다고 함)
+  const hr = read ? rs * 1.2 + fs * .085 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? fs * -.015 : 0; // 단어↔뜻 빈 곳 = 읽기↔단어와 같은 약 24% (사용자 2026-12-30 고름, 앱 카드 33% 는 떨어져 보인다고 함)
   const bw = Math.max(ww, rw, ...lw, 1), bh = hr + hw + top + hm * lines.length;
   if (dry) return [bw, bh];
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.c;
   ctx.shadowColor = vlkDark(c.c) ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)'; ctx.shadowBlur = W * .014; ctx.shadowOffsetY = W * .003;
-  let y = cy - bh / 2;
-  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; ctx.fillText(read, cx, y + rs * .6); y += hr; }
-  ctx.font = `${wt} ${fs}px ${jf}`; ctx.fillText(word, cx, y + hw / 2); y += hw + top;
+  let y = cy - bh / 2 + fs * .04; // 글자 덩이가 점선 칸 가운데에 오게
+  // 글꼴마다 글자가 칸 안에서 놓이는 높이가 달라(명조는 낮게) 간격이 달라 보인다 → 기준 글자의 실제 잉크 위치를 재서 맞춘다
+  const ink = t => { const m = ctx.measureText(t); return (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2; };
+  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; if (c.f === 'exam') { // 시험지폰트는 두께가 하나뿐이라 읽기는 테두리를 덧그려 굵게 한다(사용자 2026-12-30)
+    ctx.lineWidth = rs * .07; ctx.lineJoin = 'round'; ctx.strokeStyle = c.c; ctx.strokeText(read, cx, y + rs * .6 - ink('あいう')); } ctx.fillText(read, cx, y + rs * .6 - ink('あいう')); y += hr; }
+  ctx.font = `${wt} ${fs}px ${jf}`; { const m = ctx.measureText('日本'), wy = y + fs * .019 + m.actualBoundingBoxAscent; ctx.fillText(word, cx, wy); y = wy + m.actualBoundingBoxDescent + fs * .135; } // 뜻 글자 위 끝이 단어 아래 끝에서 약 24% 떨어지게
   ctx.font = kf(); lines.forEach(t => { ctx.fillText(t, cx, y + hm / 2); y += hm; });
   ctx.restore();
   return [bw, bh];
