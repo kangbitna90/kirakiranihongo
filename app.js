@@ -2457,7 +2457,7 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
     if (big > maxW) ms *= maxW / big;
   }
   const lw = lines.map(t => mw(kf(), t));
-  const hr = read ? rs * 1.2 + fs * .17 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? fs * -.015 : 0; // 단어↔뜻 빈 곳 = 읽기↔단어와 같은 약 24% (사용자 2026-12-30 고름, 앱 카드 33% 는 떨어져 보인다고 함)
+  const hr = read ? rs * 1.2 + fs * .085 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? fs * -.015 : 0; // 단어↔뜻 빈 곳 = 읽기↔단어와 같은 약 24% (사용자 2026-12-30 고름, 앱 카드 33% 는 떨어져 보인다고 함)
   const bw = Math.max(ww, rw, ...lw, 1), bh = hr + hw + top + hm * lines.length;
   if (dry) return [bw, bh];
   ctx.save();
