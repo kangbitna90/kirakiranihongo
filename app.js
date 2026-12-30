@@ -1812,6 +1812,9 @@ const VWN = n => n < 4 ? Math.max(2, n) : Math.max(5, n);
 // 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
 const vSnd = () => localStorage.getItem('vsnd') !== '0';
 const vSay = (t, k) => { if (vSnd()) say(t, k); };
+// 읽기가 가나 한 글자인 단어(木 き·手 て …)는 가나 카드와 읽기가 같아 같은 파일(가나 카드용 녹음)이 나왔다. 단어 카드에서는 'w:'+읽기 로 만든 단어 목소리 파일을 쓴다(2026-12-30 사용자가 듣고 고름). 가나 카드·오십음도는 그대로
+const VWK = new Set('ご き て め せ え く こ し ど に ひ ち け ゆ じ あ た の よ み さ ね わ い お す か ちゃ ま や ほ も'.split(' '));
+const vWKey = r => VWK.has(r) ? 'w:' + r : undefined;
 const vSndBtn = () => `<button class="vsnd${vSnd() ? '' : ' off'}" id="vsnd" aria-pressed="${vSnd()}" aria-label="소리 ${vSnd() ? '끄기' : '켜기'}">${vSnd() ? '🔊' : '🔇'}</button>`;
 
 // ⚙ 아이콘: 앞면 카드 오른쪽 위(발음 버튼 옆)에 두고 보기 설정 창을 연다. 카드를 다시 그릴 때마다 새로 넣으므로 문자열로 둔다
@@ -2307,7 +2310,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
-      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1]); };
+      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1], vWKey(cur[1])); };
       if (KA) { kpadInit(document.getElementById('kpad')); document.getElementById('krd').onclick = () => { if (swiped) return; ksay(cur); if (vOn('kstroke')) kstroke(document.getElementById('kguide'), cur[0]); }; }
       if (!KA) document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
@@ -2362,7 +2365,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       document.getElementById('vcard').classList.add('open');
       vfit();
       if (KA) kexAlign();
-      KA ? ksay(cur) : vSay(cur[1]);
+      KA ? ksay(cur) : vSay(cur[1], vWKey(cur[1]));
       if (KA && vOn('kstroke')) { const kw = document.getElementById('kguide'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };
     const answer = ok => {
