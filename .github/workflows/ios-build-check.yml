@@ -1,0 +1,36 @@
+# 아이폰 앱이 빌드되는지만 확인한다(서명·업로드 없음). 아이폰 쪽 코드(app/ 폴더)를 고친 PR 에서 돈다.
+# Mac 없이 Swift 코드를 고치므로, 병합 전에 클라우드 Mac 에서 컴파일 오류를 잡기 위한 것이다.
+name: iOS build check
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/ios-build-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 웹 파일 복사와 Capacitor 동기화
+        working-directory: app
+        run: |
+          npm ci
+          npm run www
+          npx cap sync ios
+      - name: 시뮬레이터용 빌드(서명 없이)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild build \
+            -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
