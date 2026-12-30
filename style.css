@@ -1403,10 +1403,11 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vhy .yhlk a{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:9px;padding:0 4px 0 13px;text-decoration:none;color:#fff}
 .vhy .yhlk a svg{width:17px;height:21px;flex:none}.vhy .yhlk b{font-size:15px;font-weight:800;letter-spacing:-.01em}
 .vhy .yhlk a span{margin-left:auto;font-size:12.5px;font-weight:600;opacity:.9}
-.vhy .yhlk button{flex:none;width:40px;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid rgba(255,255,255,.28);padding:0;color:#fff;cursor:pointer;text-shadow:none}
+.vhy .yhlk button{flex:none;width:40px;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid rgba(255,255,255,.28);border-radius:0;padding:0;color:#fff;cursor:pointer;text-shadow:none}
 .vhy .yhlk button svg{width:11px;height:11px}
 .vhy .yhlk p{flex:1;margin:0;text-align:center;font-size:13.5px;font-weight:700}
 @media (max-height:700px){.vhy .yhlk{height:36px;margin-top:9px}}
+.vhy .yhgear{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:-4px;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}.vhy .yhgear::after{content:"";position:absolute;inset:-7px -6px}.vhy .yhgear svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(124,45,18,.45))}
 .vhy .vbar b{white-space:nowrap}.vhy button.vhomeb{font-family:inherit;cursor:pointer;text-shadow:inherit;white-space:nowrap;flex:none}.vhy a.vhomeb{white-space:nowrap;flex:none}.vhy .vsheet{text-shadow:none}
 @media (max-width:359px){.vhy .vbar{gap:.3rem}.vhy .vbar b{font-size:18px}.vhy .vhomeb{padding:0 10px;font-size:13px}}
 .vsin .vlkrow{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink)}.vsin .vlkrow svg{width:8px;height:14px;color:#F97316;flex:none;margin-right:.35rem}
