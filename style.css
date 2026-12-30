@@ -1400,11 +1400,11 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 @media (max-height:700px) and (orientation:portrait){.vapp:not(.vkana-on) .vcard.open .vtop .vsum small{display:none}}
 /* ---------- 잠금화면에 단어 띄우기 (#/vocab/lock, 2026-12-30) ---------- */
 .vhy .yhlk{display:flex;align-items:center;height:42px;margin-top:14px;background:rgba(255,255,255,.2);border-radius:12px;color:#fff}
-.vhy .yhlk a{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:9px;padding:0 4px 0 13px;text-decoration:none;color:#fff}
-.vhy .yhlk a svg{width:17px;height:21px;flex:none}.vhy .yhlk b{font-size:15px;font-weight:800;letter-spacing:-.01em}
-.vhy .yhlk a span{margin-left:auto;font-size:12.5px;font-weight:600;opacity:.9}
-.vhy .yhlk button{flex:none;width:40px;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid rgba(255,255,255,.28);border-radius:0;padding:0;color:#fff;cursor:pointer;text-shadow:none}
-.vhy .yhlk button svg{width:11px;height:11px}
+.vhy .yhlk a{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:9px;padding:0 0 0 13px;text-decoration:none;color:#fff}
+.vhy .yhlk a svg:first-child{width:17px;height:21px;flex:none}.vhy .yhlk b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.vhy .yhlk .yhlka{width:7px;height:12px;flex:none;margin-left:-3px;opacity:.9}
+.vhy .yhlk button{flex:none;width:38px;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:0;padding:0;color:#fff;opacity:.7;cursor:pointer;text-shadow:none}
+.vhy .yhlk button svg{width:10px;height:10px}
 .vhy .yhlk p{flex:1;margin:0;text-align:center;font-size:13.5px;font-weight:700}
 @media (max-height:700px){.vhy .yhlk{height:36px;margin-top:9px}}
 .vhy .yhgear{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:-4px;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}.vhy .yhgear::after{content:"";position:absolute;inset:-7px -6px}.vhy .yhgear svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(124,45,18,.45))}
