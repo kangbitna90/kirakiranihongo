@@ -2482,9 +2482,9 @@ function vlkBg(ctx, W, H, c, img) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 }
-// 단어가 시계(위)와 손전등·카메라 단추(아래)를 가리지 않게, 화면 밖으로도 나가지 않게 가운데 자리를 고친다
+// 단어가 화면 밖으로 나가지 않게만 가운데 자리를 고친다
 function vlkClamp(c, bw, bh, W, H) {
-  const hx = Math.min(.5, bw / W / 2 + .05), y0 = .28 + bh / H / 2, y1 = .9 - bh / H / 2;
+  const hx = Math.min(.5, bw / W / 2 + .05), y0 = .02 + bh / H / 2, y1 = .98 - bh / H / 2; // 시계·아래 단추 자리도 막지 않는다(사용자 2026-12-30: 놓고 싶은 곳에 놓게)
   c.x = Math.min(1 - hx, Math.max(hx, c.x)); c.y = y0 > y1 ? (y0 + y1) / 2 : Math.min(y1, Math.max(y0, c.y));
 }
 const vlkImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
