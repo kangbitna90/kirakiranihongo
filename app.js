@@ -2445,11 +2445,11 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
   const mw = (font, t) => { ctx.font = font; return ctx.measureText(t).width; };
   let fs = W * .19 * c.s, ww = mw(`${wt} ${fs}px ${jf}`, word);
   if (ww > maxW) { fs *= maxW / ww; ww = maxW; }
-  let rs = fs * .36, rw = read ? mw(`${wt} ${rs}px ${jf}`, read) : 0;
+  let rs = fs * .3, rw = read ? mw(`400 ${rs}px ${jf}`, read) : 0; // 읽기·뜻의 크기·굵기·간격은 앱 단어 카드 뒷면 비율(단어 56 · 읽기 17 · 뜻 23px)을 따른다
   if (rw > maxW) { rs *= maxW / rw; rw = maxW; }
   // 뜻이 길면 쉼표에서 두 줄로 나누고, 그래도 넘치면 글씨를 줄인다
-  let ms = fs * .42, lines = mean ? [mean] : [];
-  const kf = () => `700 ${ms}px ${VLK_KF}`;
+  let ms = fs * .41, lines = mean ? [mean] : [];
+  const kf = () => `800 ${ms}px ${VLK_KF}`;
   if (mean && mw(kf(), mean) > maxW) {
     const cut = [...mean.matchAll(/, /g)].map(m => m.index).sort((a, b) => Math.abs(a - mean.length / 2) - Math.abs(b - mean.length / 2))[0];
     if (cut !== undefined) lines = [mean.slice(0, cut + 1), mean.slice(cut + 2)];
@@ -2457,14 +2457,14 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
     if (big > maxW) ms *= maxW / big;
   }
   const lw = lines.map(t => mw(kf(), t));
-  const hr = read ? rs * 1.4 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? ms * .25 : 0;
+  const hr = read ? rs * 1.2 + fs * .17 : 0, hw = fs * 1.16, hm = ms * 1.42, top = lines.length ? fs * .13 : 0;
   const bw = Math.max(ww, rw, ...lw, 1), bh = hr + hw + top + hm * lines.length;
   if (dry) return [bw, bh];
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.c;
   ctx.shadowColor = vlkDark(c.c) ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)'; ctx.shadowBlur = W * .014; ctx.shadowOffsetY = W * .003;
   let y = cy - bh / 2;
-  if (read) { ctx.font = `${wt} ${rs}px ${jf}`; ctx.fillText(read, cx, y + hr / 2); y += hr; }
+  if (read) { ctx.font = `400 ${rs}px ${jf}`; ctx.fillText(read, cx, y + rs * .6); y += hr; }
   ctx.font = `${wt} ${fs}px ${jf}`; ctx.fillText(word, cx, y + hw / 2); y += hw + top;
   ctx.font = kf(); lines.forEach(t => { ctx.fillText(t, cx, y + hm / 2); y += hm; });
   ctx.restore();
