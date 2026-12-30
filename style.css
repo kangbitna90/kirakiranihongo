@@ -1399,10 +1399,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 /* 2026-12-26 높이가 낮은 폰(375x667 등)은 뒷면 읽는 법이 윗줄 숫자와 같은 줄이라, 숫자가 길면 겹쳤다 → 뒷면에서는 전체 수(/2102)를 빼고 맞힌 수·틀린 수만 보인다 */
 @media (max-height:700px) and (orientation:portrait){.vapp:not(.vkana-on) .vcard.open .vtop .vsum small{display:none}}
 /* ---------- 잠금화면에 단어 띄우기 (#/vocab/lock, 2026-12-30) ---------- */
-.vhy .yhlk{display:flex;align-items:center;gap:9px;height:42px;margin-top:14px;padding:0 12px 0 13px;background:rgba(255,255,255,.2);border-radius:12px;text-decoration:none;color:#fff}
-.vhy .yhlk>svg:first-child{width:17px;height:21px;flex:none}.vhy .yhlk b{font-size:15px;font-weight:800;letter-spacing:-.01em}
-.vhy .yhlk span{margin-left:auto;font-size:12.5px;font-weight:600;opacity:.85}.vhy .yhlk .yhlka{width:8px;height:14px;flex:none}
-@media (max-height:700px){.vhy .yhlk{height:36px;margin-top:9px}}
+.vsin .vlkrow{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink)}.vsin .vlkrow svg{width:8px;height:14px;color:#F97316;flex:none;margin-right:.35rem}
 .vapp.vlk,.inapp .vapp.vlk{background:#FBF9F5;color:#1E293B;gap:0}
 .vlk .vlktop{position:relative;flex:0 0 auto;background:#D97706;color:#fff;margin:0 -.8rem;padding:0 14px 8px}
 .vlk .vlktop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:200px;background:#D97706}

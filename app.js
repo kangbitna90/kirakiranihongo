@@ -732,6 +732,8 @@ const CAP = window.Capacitor, INAPP = !!(CAP && CAP.isNativePlatform && CAP.isNa
 // 한 번 ?app=1 로 들어오면 sessionStorage 에 남겨, 주소에서 파라미터가 빠진 뒤의 해시 이동에서도 유지한다.
 const PREVIEWQ = new URLSearchParams(location.search).get('app') === '1';
 const PREVIEW = PREVIEWQ || (() => { try { return sessionStorage.getItem('vpreview') === '1'; } catch (e) { return false; } })();
+// 잠금화면에 단어 띄우기(#/vocab/lock)를 보여 줄지: 미리보기와 아이폰 앱에서만
+const VLK_OK = PREVIEW || (INAPP && !!CAP.getPlatform && CAP.getPlatform() === 'ios');
 if (PREVIEWQ) { try { sessionStorage.setItem('vpreview', '1'); } catch (e) {} }
 const IAP = { key: { ios: '', android: '' }, ent: 'pro', pkg: null, price: '', busy: false };
 const iapPlugin = () => INAPP && CAP.registerPlugin ? (IAP.p ||= CAP.registerPlugin('Purchases')) : null;
@@ -1415,7 +1417,7 @@ function vocabHome() {
     app.innerHTML = `<div class="vapp vhome vhy"><div class="yhtop"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
      ${fresh ? `<p class="yhcont yhask"><span>어느 급수부터<br>시작할까요?</span></p>` : tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
-     <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div>${VLK_OK ? `<a class="yhlk" href="#/vocab/lock"><svg viewBox="0 0 18 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="19" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="M5.5 11h7M5.5 14.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>잠금화면에 단어 띄우기</b><span>꾸미기</span><svg class="yhlka" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}</div>
+     <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div></div>
      <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="yhm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="yhbar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="yhtag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
@@ -2203,6 +2205,7 @@ function vocab(l, ci) {
       <div id="vtg">${(KA ? KVT : VT).map(([k, t]) => `<label class="sw vrow"><span>${t}</span><input type="checkbox" data-k="${k}"${vOn(k) ? ' checked' : ''}><i></i></label>`).join('')}</div>
       ${KA ? `<label class="sw vrow"><span>소리</span><input type="checkbox" id="ksnd"${vSnd() ? ' checked' : ''}><i></i></label>` : ''}
       ${locked ? `<p class="vfree">🔒 무료 체험 ${open}개 · 나머지 ${locked.toLocaleString()}개는 정식 버전${INAPP ? ' <button class="vfbuy" data-iap="buy">열기</button>' : ''}</p>` : ''}
+      ${VLK_OK ? `<a class="vrow vlkrow" href="#/vocab/lock"><span>잠금화면에 단어 띄우기</span><svg viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}
       <p class="vsr" id="vsr"></p>
       <button class="btn main vsclose" id="vsclose">닫기</button></div></div></div>`;
     const sheet = document.getElementById('vsheet');
@@ -2406,7 +2409,6 @@ const notFound = () => { app.innerHTML = '<h1>찾을 수 없습니다</h1><p><a 
 // ②아이폰 쪽 단축어 동작(app/ios/App/App/LockWord.swift)이 둘을 겹쳐 한 장을 돌려주면 ③단축어의 '배경화면 설정'이 잠금화면에 넣는다.
 // 설정은 localStorage 'vlock' = { l 급수, x·y 단어 가운데 자리(0~1), s 크기, f 글씨체, c 글자 색, bg 'def'|'photo'|'solid', bc 단색, on 쓰는 중, t 마지막으로 만든 시각 }
 // 고른 사진은 미리보기용 작은 그림만 localStorage 'vlockbg' 에, 원본 크기는 앱 안 파일(lockword/photo.jpg)에 둔다.
-const VLK_OK = PREVIEW || (INAPP && !!CAP.getPlatform && CAP.getPlatform() === 'ios');
 const VLK_DIR = 'lockword', VLK_N = 300, VLK_S = [.5, 1.8];
 const VLK_COL = ['#ffffff', '#111111', '#ffd166', '#ff9f6b', '#ff8fa3', '#c9a7f5', '#9ad1ff', '#b8e6b0'];
 const VLK_JF = { '': '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif', exam: '"KiraExam","Hiragino Mincho ProN","KiraRareHan",serif', round: '"KiraRound","Hiragino Maru Gothic ProN","KiraRareHan",sans-serif' };
