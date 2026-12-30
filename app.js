@@ -1414,17 +1414,30 @@ function vocabHome() {
     // 공부 기록이 하나도 없으면(맨 처음) 급수를 정해 주지 않고 말로 묻는다(사용자 2026-12-25: N5 를 먼저 띄우는 것도, '급수를 골라 주세요'도 아님)
     const fresh = !Object.keys(VS).length && !Object.values(VCH).some(c => c.d || c.s.length);
     // 2026-12-24 사용자: 급수 고르기 화면. 위 주황 머리(이어하기·숫자 세 개) + 아래 크림 시트(가나 두 칸·급수 다섯 줄)
-    app.innerHTML = `<div class="vapp vhome vhy"><div class="yhtop"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a></div>
+    app.innerHTML = `<div class="vapp vhome vhy"><div class="yhtop"><div class="vbar"><a class="vback" href="#/vocab/start" aria-label="대문으로">‹</a><b>JLPT 단어 회독</b><span class="sp"></span><a class="vhomeb" href="#/vocab/guide">공부법</a><button type="button" class="vhomeb" id="yhset" aria-expanded="false">설정</button></div>
      ${fresh ? `<p class="yhcont yhask"><span>어느 급수부터<br>시작할까요?</span></p>` : tl ? `<a class="yhcont" href="${vhref(tl.l)}/${ti + 1}"><span class="yhlab">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어서 하기' : '여기서 시작하기'}</span><span class="yhrow"><b>${vname(tl.l)} ${ti + 1}장</b><span class="yhgo">${localStorage.getItem('vlast') && (tc.d || tc.s.length) ? '이어하기' : '시작하기'} →</span></span>
       <span class="yhsub">${tc.d + 1}회독째 · ${vrangeL(tl.l, tl.ch[ti])}</span><i class="yhbar"><i style="width:${Math.max(2, tc.s.length / tn * 100)}%"></i></i></a>` : ''}
      <div class="yhstat"><span><b>${known.toLocaleString()}</b>알아요 단어</span><span><b>${chDone.toLocaleString()}</b>회독한 장</span><span><b>${openAll.toLocaleString()}</b>공부할 단어</span></div>${VLK_OK && localStorage.getItem('vlockhide') !== '1' ? `<div class="yhlk" id="yhlk"><a href="#/vocab/lock"><svg viewBox="0 0 18 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="19" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="M5.5 11h7M5.5 14.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>잠금화면에 단어 띄우기</b><span>꾸미기 ›</span></a><button type="button" id="yhlkx" aria-label="이 줄 숨기기"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>` : ''}</div>
      <div class="yhsheet"><div class="vlevels"><div class="yhkana">${kl.map(({ l }) => `<a class="yhkt l${l}" href="${vhref(l)}"><b class="yhg" lang="ja">${l === 'h' ? 'あ' : 'ア'}</b><span>${vname(l)}<small>외운 글자 ${kKnown(l)}/104</small></span></a>`).join('')}</div>${lv.map(({ l, n, o, ch, done }) => `<a class="yhlv l${l}${o ? '' : ' vlock'}" href="#/vocab/n${l}"><b>N${l}</b>
       <span class="yhm"><span>${o ? `${done} / ${ch.length}장 회독 · ${o.toLocaleString()}개` : `단어 ${n.toLocaleString()}개`}</span><i class="yhbar"><i style="width:${Math.max(2, done / (ch.length || 1) * 100)}%"></i></i></span>
       <span class="yhtag">${o === n ? LV[l][0] : o ? `무료 ${o}개` : '🔒 정식'}</span></a>`).join('')}</div>
-     ${INAPP && vPro() ? '' : iapButtons()}</div></div>`;
-    { // 잠금화면 줄의 ✕: 숨기고, 어디서 다시 여는지 잠깐 알려 준 뒤 줄을 없앤다. 다시 여는 곳은 단어 카드의 ⚙ 설정 창
+     ${INAPP && vPro() ? '' : iapButtons()}</div>
+     <div class="vsheet" id="yhsetsh" hidden><div class="vsin" role="dialog" aria-label="설정">${vfontRow()}
+      ${VLK_OK ? `<a class="vrow vlkrow" href="#/vocab/lock"><span>잠금화면에 단어 띄우기</span><svg viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}
+      <button class="btn main vsclose" id="yhsetx">닫기</button></div></div></div>`;
+    { // 급수 화면의 '설정'(사용자 2026-12-30): 글씨체와 잠금화면 단어. 카드 화면의 ⚙ 설정 창과 같은 모양
+      const sh = document.getElementById('yhsetsh'), bt = document.getElementById('yhset'), open = on => { sh.hidden = !on; bt.setAttribute('aria-expanded', on); };
+      bt.onclick = () => open(true); document.getElementById('yhsetx').onclick = () => open(false);
+      sh.onclick = e => { if (e.target === sh) open(false); };
+      document.getElementById('vfts').onclick = e => {
+        const b = e.target.closest('[data-f]'); if (!b) return;
+        localStorage.setItem('vfont', b.dataset.f); vFontSet(b.dataset.f);
+        document.querySelectorAll('#vfts .vft').forEach(x => x.setAttribute('aria-pressed', x === b));
+      };
+    }
+    { // 잠금화면 줄의 ✕: 숨기고, 어디서 다시 여는지 잠깐 알려 준 뒤 줄을 없앤다. 다시 여는 곳은 이 화면 오른쪽 위 '설정'과 단어 카드의 ⚙ 설정 창
       const k = document.getElementById('yhlk'), x = document.getElementById('yhlkx');
-      if (x) x.onclick = () => { try { localStorage.setItem('vlockhide', '1'); } catch (e) {} k.innerHTML = '<p>단어 카드의 ⚙ 설정 창에서 다시 열 수 있어요</p>'; setTimeout(() => { if (k.isConnected) vocabHome(); }, 2600); };
+      if (x) x.onclick = () => { try { localStorage.setItem('vlockhide', '1'); } catch (e) {} k.innerHTML = '<p>오른쪽 위 설정에서 다시 열 수 있어요</p>'; setTimeout(() => { if (k.isConnected) vocabHome(); }, 2600); };
     }
     { // 급수 칸이 눌려 아래 설명과 겹치면(칸 안에서 넘치면) 덜 중요한 것부터 숨긴다
       const h = app.querySelector('.vhome'), g = h.querySelector('.vlevels'), over = () => h.scrollHeight > h.clientHeight + 1 || g.scrollHeight > g.clientHeight + 1;
