@@ -2463,7 +2463,7 @@ function vlkDraw(ctx, w, c, W, cx, cy, dry) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.c;
   ctx.shadowColor = vlkDark(c.c) ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)'; ctx.shadowBlur = W * .014; ctx.shadowOffsetY = W * .003;
-  let y = cy - bh / 2;
+  let y = cy - bh / 2 + fs * .04; // 글자 덩이가 점선 칸 가운데에 오게
   // 글꼴마다 글자가 칸 안에서 놓이는 높이가 달라(명조는 낮게) 간격이 달라 보인다 → 기준 글자의 실제 잉크 위치를 재서 맞춘다
   const ink = t => { const m = ctx.measureText(t); return (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2; };
   if (read) { ctx.font = `${wt} ${rs}px ${jf}`; if (c.f === 'exam') { // 시험지폰트는 두께가 하나뿐이라 읽기는 테두리를 덧그려 굵게 한다(사용자 2026-12-30)
