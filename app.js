@@ -334,7 +334,7 @@ function say(text, key) {
   const h = ttsHash(key || text);
   // 2026-12-14에 가나 음성을 앞 0.15초·뒤 0.35초 무음 여유를 넣어 다시 만들었다. 아이폰 사파리가 예전에
   // 끊겨 들리던 짧은 파일을 캐시에서 계속 쓰지 않도록, 다시 만든 가나 음성(KV)만 주소에 버전을 붙인다(다른 18,000여 개는 그대로).
-  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${AZ.has(h) ? '?v=20261217e' : AY.has(h) ? '?v=20261217d' : AX.has(h) ? '?v=20261217c' : AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
+  const a = new Audio(`audio/${h.slice(0, 2)}/${h}.mp3${BA.has(h) ? '?v=20261230m' : AZ.has(h) ? '?v=20261217e' : AY.has(h) ? '?v=20261217d' : AX.has(h) ? '?v=20261217c' : AW.has(h) ? '?v=20261217b' : KV.has(h) ? '?v=20261215c' : AV.has(h) ? '?v=20261217a' : ''}`);
   let said = false;
   // mp3 가 없거나 재생 실패: 내장 음성으로. 이미 다른 소리로 바뀌었으면 아무 것도 하지 않는다
   const fallback = () => { if (said || curAudio !== a) return; said = true; speak(text); };
@@ -745,7 +745,7 @@ async function iapInit() {
   const P = iapPlugin(), key = IAP.key[CAP.getPlatform()];
   if (!P || !key) return;
   try {
-    await P.configure({ apiKey: key });
+    if (!IAP.cfg) { await P.configure({ apiKey: key }); IAP.cfg = true; }
     iapApply((await P.getCustomerInfo()).customerInfo);
     const o = await P.getOfferings(), pk = o && o.current && o.current.availablePackages[0];
     if (pk) { IAP.pkg = pk; IAP.price = pk.product.priceString; document.querySelectorAll('.vbuy b').forEach(b => b.textContent = IAP.price); }
@@ -755,8 +755,11 @@ const iapMsg = t => { const m = document.getElementById('vbuymsg'); if (m) m.tex
 async function iapBuy() {
   const P = iapPlugin();
   if (!P || IAP.busy) return;
-  if (!IAP.pkg) return iapMsg('스토어에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.');
   IAP.busy = true;
+  // 앱을 켤 때 인터넷이 없었으면 상품을 못 받아 온 상태다. 누를 때 한 번 더 받아 온다(앱을 껐다 켜지 않아도 되게)
+  if (!IAP.pkg) { iapMsg('스토어에 연결하는 중…'); await iapInit(); }
+  if (!IAP.pkg) { IAP.busy = false; return iapMsg('스토어에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.'); }
+  iapMsg('');
   try { if (!iapApply((await P.purchasePackage({ aPackage: IAP.pkg })).customerInfo)) iapMsg('구매를 확인하지 못했습니다. 잠시 뒤 구매 복원을 눌러 주세요.'); }
   catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(e.message || '')))) iapMsg('구매하지 못했습니다: ' + ((e && e.message) || e)); }
   IAP.busy = false;
@@ -1197,6 +1200,7 @@ const AX = new Set([
 const AY = new Set(['2zomagzvj04on', '1fev6q86pyrmb', '19swqtt9k9xb0', '16hclvsz8rq9s', '48i3fra5wv96', '3329byr3rag76']);
 // 2026-12-17: は·へ를 わ·え로 읽던 예문 7개(部屋の有り様·すり減る·働いています·はれて·母は·葉·花)를 같은 경로에 다시 녹음해 덮어썼다(한자 원문 기준, 읽기가 바로 서도록 표기는 조금 다듬음).
 const AZ = new Set(['1fxqshwpfekkr', '1m29r4sex5vb4', '1r1wd4pejkshr', '25kaimpaugc0', '2fr9wasyoojiq', '2jtu8rpzm2fqc', '56hb1ln4ux3g']);
+const BA = new Set(['2nfxqupbt8mpo', '2m1zsoirk15oh', '1fftjssxtoy0q']); // 2026-12-30 竜·肥沃·言及 다시 만듦(사용자가 듣고 고름)
 
 
 // 행 = [글자, 로마자, 한글 읽기, 예시 단어, 예시 뜻] — 단어 회독 행처럼 vkey(글자|로마자)로 기록한다
@@ -1808,6 +1812,9 @@ const VWN = n => n < 4 ? Math.max(2, n) : Math.max(5, n);
 // 회독 카드 소리 켜기/끄기 (카드 위 🔊 버튼). 끄면 단어를 눌러도, 뜻을 펼쳐도 소리가 나지 않는다
 const vSnd = () => localStorage.getItem('vsnd') !== '0';
 const vSay = (t, k) => { if (vSnd()) say(t, k); };
+// 읽기가 가나 한 글자인 단어(木 き·手 て …)는 가나 카드와 읽기가 같아 같은 파일(가나 카드용 녹음)이 나왔다. 단어 카드에서는 'w:'+읽기 로 만든 단어 목소리 파일을 쓴다(2026-12-30 사용자가 듣고 고름). 가나 카드·오십음도는 그대로
+const VWK = new Set('ご き て め せ え く こ し ど に ひ ち け ゆ じ あ た の よ み さ ね わ い お す か ちゃ ま や ほ も は と'.split(' '));
+const vWKey = r => VWK.has(r) ? 'w:' + r : undefined;
 const vSndBtn = () => `<button class="vsnd${vSnd() ? '' : ' off'}" id="vsnd" aria-pressed="${vSnd()}" aria-label="소리 ${vSnd() ? '끄기' : '켜기'}">${vSnd() ? '🔊' : '🔇'}</button>`;
 
 // ⚙ 아이콘: 앞면 카드 오른쪽 위(발음 버튼 옆)에 두고 보기 설정 창을 연다. 카드를 다시 그릴 때마다 새로 넣으므로 문자열로 둔다
@@ -2303,7 +2310,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       vfit(); // 앞면 예문을 두 줄에 고르게
       document.getElementById('vgear').onclick = () => openSheet(sheet.hidden);
       document.getElementById('vflip').onclick = () => { if (!swiped) flip(); };
-      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1]); };
+      document.getElementById('vsayw').onclick = () => { if (swiped) return; KA ? ksay(cur) : vSay(cur[1], vWKey(cur[1])); };
       if (KA) { kpadInit(document.getElementById('kpad')); document.getElementById('krd').onclick = () => { if (swiped) return; ksay(cur); if (vOn('kstroke')) kstroke(document.getElementById('kguide'), cur[0]); }; }
       if (!KA) document.getElementById('vsnd').onclick = e => { // 소리 켜기/끄기
         const on = !vSnd(), t = e.currentTarget; localStorage.setItem('vsnd', on ? '1' : '0'); if (!on) stopSay();
@@ -2358,7 +2365,7 @@ ${`        <div class="vfront"><button class="vsayw" id="vsayw" aria-label="발�
       document.getElementById('vcard').classList.add('open');
       vfit();
       if (KA) kexAlign();
-      KA ? ksay(cur) : vSay(cur[1]);
+      KA ? ksay(cur) : vSay(cur[1], vWKey(cur[1]));
       if (KA && vOn('kstroke')) { const kw = document.getElementById('kguide'), c0 = cur[0]; kstrLoad(() => { if (cur && cur[0] === c0) kstroke(kw, c0); }); }
     };
     const answer = ok => {
