@@ -1813,7 +1813,7 @@ const VWN = n => n < 4 ? Math.max(2, n) : Math.max(5, n);
 const vSnd = () => localStorage.getItem('vsnd') !== '0';
 const vSay = (t, k) => { if (vSnd()) say(t, k); };
 // 읽기가 가나 한 글자인 단어(木 き·手 て …)는 가나 카드와 읽기가 같아 같은 파일(가나 카드용 녹음)이 나왔다. 단어 카드에서는 'w:'+읽기 로 만든 단어 목소리 파일을 쓴다(2026-12-30 사용자가 듣고 고름). 가나 카드·오십음도는 그대로
-const VWK = new Set('ご き て め せ え く こ し ど に ひ ち け ゆ じ あ た の よ み さ ね わ い お す か ちゃ ま や ほ も'.split(' '));
+const VWK = new Set('ご き て め せ え く こ し ど に ひ ち け ゆ じ あ た の よ み さ ね わ い お す か ちゃ ま や ほ も は と'.split(' '));
 const vWKey = r => VWK.has(r) ? 'w:' + r : undefined;
 const vSndBtn = () => `<button class="vsnd${vSnd() ? '' : ' off'}" id="vsnd" aria-pressed="${vSnd()}" aria-label="소리 ${vSnd() ? '끄기' : '켜기'}">${vSnd() ? '🔊' : '🔇'}</button>`;
 
