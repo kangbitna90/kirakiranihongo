@@ -94,21 +94,18 @@ struct KiraWidgetView: View {
                  ? "\(entry.word.word) \(entry.word.mean)"
                  : "\(entry.word.word) \(entry.word.read) \(entry.word.mean)")
         default:
-            VStack(alignment: .center, spacing: 0) {
-                if !entry.word.read.isEmpty {
-                    Text(entry.word.read)
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
+            // 단어를 크게, 읽기와 뜻은 아래 한 줄로 (12-31 사용자: "너무 안 보인다")
+            VStack(alignment: .center, spacing: 1) {
                 Text(entry.word.word)
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.system(size: 38, weight: .bold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                Text(entry.word.mean)
-                    .font(.system(size: 13, weight: .semibold))
+                    .minimumScaleFactor(0.35)
+                Text(entry.word.read.isEmpty || entry.word.read == entry.word.word
+                     ? entry.word.mean
+                     : "\(entry.word.read) · \(entry.word.mean)")
+                    .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
