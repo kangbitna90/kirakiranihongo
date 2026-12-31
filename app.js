@@ -2780,6 +2780,14 @@ function vocabLockWidget() {
   document.getElementById('vlkl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.lock) return say('이 급수는 정식 버전에서 열려요.', 1); say(''); setLevel(+b.dataset.l); };
   setLevel(c.l);
   { const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1'); }
+  // 아이폰 쪽(WidgetBridge.swift)이 적어 둔 연결 여부를 읽어 알려 준다
+  const fsys = INAPP && vlkFile();
+  if (fsys && fsys.readFile) fsys.readFile({ path: `${VLK_DIR}/widget-status.json`, directory: 'LIBRARY' }).then(r => {
+    let ok; try { ok = JSON.parse(typeof r.data === 'string' ? atob(r.data) : '{}').ok; } catch (e) { return; }
+    if (!hint.isConnected || hint.classList.contains('warn')) return;
+    if (ok === true) hint.textContent = '✓ 위젯 준비됨 · 30분마다 다음 단어로 바뀌어요.';
+    else if (ok === false) { hint.textContent = '위젯에 급수가 전달되지 않고 있어요.'; hint.classList.add('warn'); }
+  }).catch(() => {});
 }
 // 처음 한 번 하는 단축어 설정 안내 (#/vocab/lock/guide)
 // 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
@@ -2787,7 +2795,7 @@ const VLK_SC = 'https://www.icloud.com/shortcuts/731e1d8d681848718e0c91570692bb0
 const VLKG = [
   ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>단축어 앱이 열리면<br>파란 <b>단축어 추가</b>를 눌러요.'],
   ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br><b>새로운 자동화</b>나 오른쪽 위 <b>+</b>를 눌러요.<br><b>특정 시간</b>을 고르고 시각을 정해요.<br>그 아래 <b>즉시 실행</b>을 고른 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
-  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는<br><b>키라키라 잠금화면</b>을<br>한 번 누르면 끝나요.'],
+  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는<br><b>키라키라 잠금화면</b>을 한 번 눌러요.<br>목록에 한 줄이 생기면 끝난 거예요.'],
 ];
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
@@ -2795,7 +2803,7 @@ function vocabLockGuide() {
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
     <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-    <p class="vlkgn">정한 시각마다 잠금화면 단어가 바뀌어요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
+    <p class="vlkgn">처음 바뀔 때 묻는 창이 뜨면 <b>허용</b>을 눌러요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
     <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
   document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
   { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
