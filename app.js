@@ -2827,7 +2827,7 @@ function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
-    <p class="vlkgp">처음 한 번만 설정해 두면<br>정한 시각마다 단어가 바뀌어요.</p>
+    <div class="vlkgt"><p class="vlkgp">처음 한 번만 설정해 두면<br>정한 시각마다 단어가 바뀌어요.</p><img src="img/kira-mascot.webp?v=${V}" alt=""></div>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
     <p class="vlkgn">하루에 여러 번 바뀌게 하려면<br>자동화를 다른 시각으로 하나 더 추가해요.</p>
     <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
