@@ -2727,11 +2727,11 @@ function vocabLock() {
 }
 // 처음 한 번 하는 단축어 설정 안내 (#/vocab/lock/guide)
 // 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
-const VLK_SC = 'https://www.icloud.com/shortcuts/aa65aaebd0144bd3b94a7329c0e78354';
+const VLK_SC = 'https://www.icloud.com/shortcuts/731e1d8d681848718e0c91570692bb00';
 const VLKG = [
   ['단축어 받기', '아래 <b>단축어 받기</b>를 누르면 단축어 앱이 열려요.<br>파란 <b>단축어 추가</b>를 누르면 받아져요.'],
   ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br>파란 <b>새로운 자동화</b>를 눌러요.<br><b>특정 시간</b>을 고르고 단어가 바뀔 시각을 정한 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
-  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는 방금 받은 단축어를<br>한 번 누르면 끝나요.'],
+  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는 <b>키라키라 잠금화면</b>을<br>한 번 누르면 끝나요.'],
 ];
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
