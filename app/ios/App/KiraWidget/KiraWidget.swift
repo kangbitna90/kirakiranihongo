@@ -94,7 +94,7 @@ struct KiraWidgetView: View {
                  ? "\(entry.word.word) \(entry.word.mean)"
                  : "\(entry.word.word) \(entry.word.read) \(entry.word.mean)")
         default:
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .center, spacing: 0) {
                 if !entry.word.read.isEmpty {
                     Text(entry.word.read)
                         .font(.system(size: 11, weight: .medium))
@@ -110,7 +110,7 @@ struct KiraWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
     }
 }
