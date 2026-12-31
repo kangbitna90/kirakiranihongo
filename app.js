@@ -2726,12 +2726,12 @@ function vocabLock() {
   };
 }
 // 처음 한 번 하는 단축어 설정 안내 (#/vocab/lock/guide)
+// 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
+const VLK_SC = 'https://www.icloud.com/shortcuts/aa65aaebd0144bd3b94a7329c0e78354';
 const VLKG = [
-  ['단축어 앱 열기', '아래 가운데 <b>자동화</b>를 누르고<br>오른쪽 위 <b>+</b>를 눌러요.'],
-  ['‘특정 시간’ 고르기', '단어가 바뀔 시각을 정하고<br><b>즉시 실행</b>을 고른 뒤 <b>다음</b>을 눌러요.'],
-  ['‘키라키라’ 동작 넣기', '<b>새로운 빈 자동화</b>를 누르고 검색 칸에 <b>키라키라</b>를 쳐서<br><b>단어 배경화면 만들기</b>를 골라요.'],
-  ['‘배경화면 설정’ 넣기', '검색 칸에 <b>배경화면</b>을 쳐서 <b>배경화면 설정</b>을 골라요.<br><b>잠금 화면</b>만 고르고 <b>미리보기 보기</b>는 꺼요.'],
-  ['완료 누르기', '이제 정한 시각마다 단어가 바뀌어요.<br>더 자주 바꾸려면 시각을 바꿔 가며 한 번 더 만들어요.'],
+  ['단축어 받기', '아래 <b>단축어 받기</b>를 누르면 단축어 앱이 열려요.<br>파란 <b>단축어 추가</b>를 누르면 받아져요.'],
+  ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br>파란 <b>새로운 자동화</b>를 눌러요.<br><b>특정 시간</b>을 고르고 단어가 바뀔 시각을 정한 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
+  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는 방금 받은 단축어를<br>한 번 누르면 끝나요.'],
 ];
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
@@ -2739,8 +2739,9 @@ function vocabLockGuide() {
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
     <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 앱 열기</button></div></div>`;
-  document.getElementById('vlkopen').onclick = () => { if (INAPP) location.href = 'shortcuts://'; else alert('실제 앱에서는 단축어 앱이 열려요.'); };
+    <p class="vlkgn">정한 시각마다 잠금화면 단어가 바뀌어요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
+    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
+  document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
   { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
     const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1');
   }
