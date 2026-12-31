@@ -23,4 +23,11 @@ perl -0pi -e 's|<link rel="stylesheet" href="https://cdn\.jsdelivr\.net/gh/orion
 sed -i.bak '/rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"/d' "$www/index.html" && rm "$www/index.html.bak"
 if grep -q 'cdn.jsdelivr.net' "$www/index.html" || ! grep -q 'fonts/pretendard/pretendardvariable-dynamic-subset.css' "$www/index.html"; then echo "Pretendard 글꼴을 앱 안 파일로 바꾸기 실패" >&2; exit 1; fi
 [ "$(ls "$www/fonts/pretendard/woff2-dynamic-subset" | wc -l)" -eq 92 ] || { echo "Pretendard 글꼴 조각 92개가 다 있지 않습니다" >&2; exit 1; }
+# 2026-12-31: Capacitor 코어 스크립트를 앱에 넣는다. 이것이 없으면 window.Capacitor.registerPlugin 이 없어서
+# 플러그인(파일 저장 = 잠금화면 단어, 결제)을 하나도 부를 수 없다. 웹사이트 index.html 에는 넣지 않는다
+core="$root/app/node_modules/@capacitor/core/dist/capacitor.js"
+[ -f "$core" ] || { echo "Capacitor 코어 스크립트가 없습니다. app 폴더에서 npm ci 를 먼저 실행하세요: $core" >&2; exit 1; }
+cp "$core" "$www/capacitor.js"
+perl -0pi -e 's|(<script src="data/index\.js)|<script src="capacitor.js"></script>\n$1|' "$www/index.html"
+grep -q '<script src="capacitor.js"></script>' "$www/index.html" || { echo "Capacitor 코어 스크립트 넣기 실패" >&2; exit 1; }
 echo "app/www: $(du -sh "$www" | cut -f1)"
