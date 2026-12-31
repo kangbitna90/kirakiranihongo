@@ -1440,12 +1440,15 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vlk .vlkany.on i{color:transparent}
 .vlk .vbtns{flex:0 0 auto;margin-top:12px;padding:0 6px}.vlk .vbtns .btn{padding:.85rem;font-size:1.05rem;border-radius:16px;background:#D97706;border-color:#D97706}
 .vlk .vbtns .btn:disabled{opacity:.75}
-.vlkg .vlkgp{flex:0 0 auto;margin:16px 6px 12px;font-size:15px;line-height:1.5;color:#5C5246}
+.vlkg .vlkgp{flex:0 0 auto;margin:16px 6px 12px;font-size:16.5px;line-height:1.5;color:#5C5246;text-wrap:wrap}
 .vlkg .vlkgl{flex:1 1 0;min-height:0;overflow:hidden;list-style:none;margin:0;padding:0 6px;display:flex;flex-direction:column;gap:9px}
-.vlkg .vlkgl li{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E7E0D2;border-radius:16px;padding:11px 14px}
-.vlkg .vlkgl li>i{flex:none;width:30px;height:30px;border-radius:50%;background:#FDEBD0;color:#D97706;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
-.vlkg .vlkgl b{font-size:16px;color:#2B241A}.vlkg .vlkgl p{margin:2px 0 0;font-size:13.5px;line-height:1.42;color:#7A6F60}.vlkg .vlkgl p b{font-size:inherit;color:#3B342A}
-.vlkg .vlkgn{flex:0 0 auto;margin:12px 6px 4px;font-size:13.5px;line-height:1.5;color:#7A6F60;text-align:center}
-.vlkg .vlkgl.t1 li{padding:8px 12px}.vlkg .vlkgl.t1 p{font-size:12.5px;line-height:1.35}.vlkg .vlkgl.t1{gap:6px}
+.vlkg .vlkgl li{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E7E0D2;border-radius:16px;padding:12px 14px}
+.vlkg .vlkgl li>i{flex:none;width:32px;height:32px;border-radius:50%;background:#FDEBD0;color:#D97706;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.vlkg .vlkgl li>div{flex:1 1 0;min-width:0}
+/* 아이폰은 text-wrap:pretty 가 줄을 일찍 끊어 적어 둔 줄바꿈과 어긋난다 → 이 화면은 적은 자리에서만 줄을 바꾼다 */
+.vlkg .vlkgl b{font-size:18px;color:#2B241A}.vlkg .vlkgl p{margin:3px 0 0;font-size:15.5px;line-height:1.45;color:#7A6F60;text-wrap:wrap}.vlkg .vlkgl p b{font-size:inherit;color:#3B342A}
+.vlkg .vlkgn{flex:0 0 auto;margin:12px 6px 4px;font-size:14.5px;line-height:1.5;color:#7A6F60;text-align:center;text-wrap:wrap}
+.vlkg .vlkgl.t1 li{padding:6px 12px}.vlkg .vlkgl.t1 li>div>b{font-size:15.5px}.vlkg .vlkgl.t1 p{font-size:13px;line-height:1.32;margin-top:0}.vlkg .vlkgl.t1{gap:5px}
+@media (max-height:700px){.vlkg .vlkgp{margin:10px 6px 8px;font-size:15px}.vlkg .vlkgn{margin:8px 6px 2px;font-size:13px}}
 @media (max-height:740px){.vlk .vlkrows{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-top:8px}.vlk .vlkh{margin:0}.vlk .vlkc{height:34px;font-size:13px}.vlk .vlkcol{height:36px}.vlk .vlksw{width:28px;height:28px}.vlk .vlkpv{margin-top:9px}.vlk .vlkhint{margin-top:7px;font-size:12px}.vlk .vbtns{margin-top:9px}.vlk .vbtns .btn{padding:.7rem}}
 @media (max-height:600px){.vhy .yhlk{display:none}}
