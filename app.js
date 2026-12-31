@@ -2616,6 +2616,29 @@ function vlkRefresh() {
   s.onload = () => { s.remove(); if (old) window.VB = old; if (VOC[c.l]) go(VOC[c.l]); }; s.onerror = () => s.remove();
   document.body.appendChild(s);
 }
+// 잠금화면 위젯에 보여 줄 단어 목록을 앱 안(Library/lockword/widget.json)에 쓴다. 아이폰 쪽(WidgetBridge.swift)이 위젯과 같이 쓰는 폴더로 옮긴다
+// l = 급수, rows = 그 급수에서 열려 있는 단어. 같은 급수·같은 구매 상태로는 하루에 한 번만 다시 뽑는다
+function vlkWidget(l, rows, force) {
+  const fsys = vlkFile(); if (!fsys || !rows || !rows.length) return;
+  const tag = `${l}|${vPro() ? 1 : 0}|${rows.length}|${new Date().toDateString()}`;
+  if (!force && localStorage.getItem('vwdg') === tag) return;
+  const pick = rows.map((r, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, VLK_N).map(x => [rows[x[1]][0], rows[x[1]][1] || '', rows[x[1]][2] || '']);
+  const json = JSON.stringify({ l, min: 30, words: pick });
+  fsys.writeFile({ path: `${VLK_DIR}/widget.json`, data: btoa(unescape(encodeURIComponent(json))), directory: 'LIBRARY', recursive: true })
+    .then(() => { try { localStorage.setItem('vwdg', tag); } catch (e) {} }).catch(() => {});
+}
+// 앱을 켤 때: 꾸미기에서 고른 급수(없으면 마지막에 공부한 급수, 그것도 없으면 N3)로 위젯 단어를 준비한다
+function vlkWidgetBoot() {
+  if (!(INAPP && VLK_OK)) return;
+  const c = vlkGet(), openL = l => vPro() || !!VFREE[l], L = vlastGet().l;
+  const l = c.l && openL(c.l) ? c.l : L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3;
+  const go = rows => vlkWidget(l, vlkPool(l, rows));
+  if (VOC[l]) return go(VOC[l]);
+  const old = window.VB; window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
+  const s = document.createElement('script'); s.src = `data/vocab/n${l}.js?v=${V}`;
+  s.onload = () => { s.remove(); if (old) window.VB = old; if (VOC[l]) go(VOC[l]); }; s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
 function vocabLock() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
@@ -2666,7 +2689,7 @@ function vocabLock() {
   };
   const redraw = () => vlkFonts(c, sample).then(paint);
   const save = () => vlkSet(c);
-  const setLevel = l => { c.l = l; rows = null; loadVocab(l, all => { rows = vlkPool(l, all); if (rows.length) sample = rows[0]; redraw(); }); };
+  const setLevel = l => { c.l = l; rows = null; loadVocab(l, all => { rows = vlkPool(l, all); if (rows.length) sample = rows[0]; redraw(); if (INAPP) vlkWidget(l, rows, true); }); };
   addEventListener('resize', fit); fit(); setLevel(c.l);
   if (c.bg === 'photo') vlkImg(localStorage.getItem('vlockbg')).then(i => { if (i) img = i; else c.bg = 'def'; marks(); paint(); });
   function marks() {
@@ -2772,6 +2795,7 @@ if (INAPP || PREVIEW) {
   document.body.classList.add('inapp'); if (INAPP) document.body.classList.add('native'); else if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.body.classList.add('standalone'); // 홈 화면에 추가해 전체 화면으로 연 경우: 상태바 밑에서 바로 시작(실제 앱과 같은 자리) // .native = 실제 앱: 상태바 밑까지 그리므로 위 최소 여백이 필요하다
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
+  if (INAPP) setTimeout(vlkWidgetBoot, 7000); // 잠금화면 위젯에 보여 줄 단어를 준비한다
   if (INAPP) setTimeout(vlkRefresh, 5000); // 잠금화면 단어 묶음을 하루에 한 번쯤 새로 뽑는다
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
 }
