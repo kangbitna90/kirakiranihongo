@@ -2818,21 +2818,23 @@ function vocabLockWidget() {
 // 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
 const VLK_SC = 'https://www.icloud.com/shortcuts/731e1d8d681848718e0c91570692bb00';
 const VLKG = [
-  ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>단축어 앱이 열리면<br>파란 <b>단축어 추가</b>를 눌러요.'],
+  ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>열리면 파란 <b>단축어 추가</b>를 눌러요.'],
   ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br><b>새로운 자동화</b>나 오른쪽 위 <b>+</b>를 눌러요.<br><b>특정 시간</b>을 고르고 시각을 정해요.<br>그 아래 <b>즉시 실행</b>을 고른 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
-  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는<br><b>키라키라 잠금화면</b>을 한 번 눌러요.<br>목록에 한 줄이 생기면 끝난 거예요.'],
+  ['받은 단축어 고르기', '목록에서 <b>키라키라 잠금화면</b>을 눌러요.<br>자동화에 한 줄이 생기면 된 거예요.'],
+  ['바로 적용하기', '<b>보관함</b>의 <b>키라키라 잠금화면</b>을 눌러요.<br>묻는 창이 뜨면 <b>허용</b>을 눌러요.'],
 ];
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
-    <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
+    <div class="vlkgt"><p class="vlkgp">처음 한 번만 설정해 두면<br>정한 시각마다 단어가 바뀌어요.</p><img src="img/kira-mascot.webp?v=${V}" alt=""></div>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-    <p class="vlkgn">처음 바뀔 때 묻는 창이 뜨면 <b>허용</b>을 눌러요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
+    <p class="vlkgn">하루에 여러 번 바뀌게 하려면<br>자동화를 다른 시각으로 하나 더 추가해요.</p>
     <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
   document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
   { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
-    const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1');
+    const g = app.querySelector('.vlkgl'), fit = () => { if (!g.isConnected) return; g.classList.remove('t1'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1'); };
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); // 글꼴이 늦게 뜨면 다시 잰다
   }
 }
 function route() {
