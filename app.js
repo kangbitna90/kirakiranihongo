@@ -2828,7 +2828,7 @@ function vocabLockGuide() {
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
     <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-    <p class="vlkgn">처음 바뀔 때 묻는 창이 뜨면 <b>허용</b>을 눌러요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
+    <p class="vlkgn">바로 보려면 보관함의 <b>키라키라 잠금화면</b>을 눌러요.<br>묻는 창이 뜨면 <b>허용</b>을 눌러요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
     <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
   document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
   { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
