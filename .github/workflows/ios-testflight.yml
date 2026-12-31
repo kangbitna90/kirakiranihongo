@@ -36,8 +36,10 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
-      # 서명은 여기서 하지 않는다: 개발용 프로파일은 등록된 기기가 있어야 만들어져서
+      # 진짜 서명은 여기서 하지 않는다: 개발용 프로파일은 등록된 기기가 있어야 만들어져서
       # 기기 없는 팀은 실패한다. 배포용 서명은 아래 올리기 단계에서 애플이 자동으로 만든다.
+      # 다만 권한(위젯과 같이 쓰는 폴더 App Group)이 앱에 적혀 있어야 올리기 단계가 그 권한을
+      # 그대로 가져가므로, 임시 서명(-)으로 권한만 적어 둔다.
       - name: 빌드(아카이브)
         working-directory: app/ios/App
         run: |
@@ -46,7 +48,8 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" \
             MARKETING_VERSION="${{ inputs.version }}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
       - name: TestFlight 로 올리기
@@ -62,6 +65,19 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
             -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
             -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+      - name: 올린 앱의 권한 확인
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP"
+          for a in App.xcarchive/Products/Applications/App.app App.xcarchive/Products/Applications/App.app/PlugIns/*.appex; do
+            echo "== archive $a"; codesign -d --entitlements - "$a" 2>&1 | grep -A3 -i "application-groups" || echo "(application-groups 없음)"
+          done
+          if ls export/*.ipa >/dev/null 2>&1; then
+            mkdir -p ipa && unzip -q -o export/*.ipa -d ipa
+            for a in ipa/Payload/*.app ipa/Payload/*.app/PlugIns/*.appex; do
+              echo "== ipa $a"; codesign -d --entitlements - "$a" 2>&1 | grep -A3 -i "application-groups" || echo "(application-groups 없음)"
+            done
+          fi
       - name: 키 파일 지우기
         if: always()
         run: rm -f "$RUNNER_TEMP/asc.p8"
