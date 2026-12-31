@@ -115,7 +115,6 @@ struct KiraWidgetView: View {
     }
 }
 
-@main
 struct KiraWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "KiraWordWidget", provider: KiraProvider()) { entry in
@@ -124,5 +123,35 @@ struct KiraWidget: Widget {
         .configurationDisplayName("키라키라 단어")
         .description("고른 급수의 단어가 잠금화면에 떠요.")
         .supportedFamilies([.accessoryRectangular, .accessoryInline])
+    }
+}
+
+// 빈 칸: 아무것도 안 보이는 작은 위젯. 줄에 [빈 칸][단어][빈 칸]으로 넣으면 단어가 가운데로 온다
+struct KiraSpacerEntry: TimelineEntry { let date: Date }
+
+struct KiraSpacerProvider: TimelineProvider {
+    func placeholder(in context: Context) -> KiraSpacerEntry { KiraSpacerEntry(date: Date()) }
+    func getSnapshot(in context: Context, completion: @escaping (KiraSpacerEntry) -> Void) { completion(KiraSpacerEntry(date: Date())) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KiraSpacerEntry>) -> Void) {
+        completion(Timeline(entries: [KiraSpacerEntry(date: Date())], policy: .never))
+    }
+}
+
+struct KiraSpacerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "KiraSpacerWidget", provider: KiraSpacerProvider()) { _ in
+            Color.clear.kiraBackground()
+        }
+        .configurationDisplayName("빈 칸")
+        .description("단어 양옆에 하나씩 넣으면 단어가 가운데로 와요.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+@main
+struct KiraWidgets: WidgetBundle {
+    var body: some Widget {
+        KiraWidget()
+        KiraSpacerWidget()
     }
 }

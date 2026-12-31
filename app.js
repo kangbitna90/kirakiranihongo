@@ -2774,7 +2774,8 @@ function vocabLockWidget() {
   app.innerHTML = `<div class="vapp vlk vlkg vlkw"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="방식 고르기">‹</a><b>위젯으로 띄우기</b></div></div>
     <div class="vlkrows"><b class="vlkh">위젯에 띄울 급수</b><div class="vlkr" id="vlkl">${[5, 4, 3, 2, 1].map(l => `<button type="button" class="vlkc${c.l === l ? ' on' : ''}" data-l="${l}"${openL(l) ? '' : ' data-lock="1"'}>${openL(l) ? '' : '🔒 '}N${l}</button>`).join('')}</div></div>
     <p class="vlkhint" id="vlkhint">단어는 30분마다 다음 단어로 바뀌어요.</p>
-    <ol class="vlkgl">${VLKW.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol></div>`;
+    <ol class="vlkgl">${VLKW.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <p class="vlkgn">가운데에 두려면 <b>빈 칸</b>, <b>키라키라 단어</b>, <b>빈 칸</b><br>순서로 세 개를 넣어요.</p></div>`;
   const hint = document.getElementById('vlkhint'), say = (t, warn) => { hint.textContent = t || '단어는 30분마다 다음 단어로 바뀌어요.'; hint.classList.toggle('warn', !!warn); };
   const setLevel = l => { c.l = l; vlkSet(c); document.querySelectorAll('#vlkl .vlkc').forEach(b => b.classList.toggle('on', +b.dataset.l === l)); loadVocab(l, all => { if (INAPP) vlkWidget(l, vlkPool(l, all), true); }); };
   document.getElementById('vlkl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.lock) return say('이 급수는 정식 버전에서 열려요.', 1); say(''); setLevel(+b.dataset.l); };
