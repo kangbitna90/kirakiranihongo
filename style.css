@@ -1449,18 +1449,6 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vlkg .vlkgl b{font-size:18px;color:#2B241A}.vlkg .vlkgl p{margin:3px 0 0;font-size:15.5px;line-height:1.45;color:#7A6F60;text-wrap:wrap}.vlkg .vlkgl p b{font-size:inherit;color:#3B342A}
 .vlkg .vlkgn{flex:0 0 auto;margin:12px 6px 4px;font-size:14.5px;line-height:1.5;color:#7A6F60;text-align:center;text-wrap:wrap}
 .vlkg .vlkgl.t1 li{padding:6px 12px}.vlkg .vlkgl.t1 li>div>b{font-size:15.5px}.vlkg .vlkgl.t1 p{font-size:13px;line-height:1.32;margin-top:0}.vlkg .vlkgl.t1{gap:5px}
-.vlks .vlksh{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin:16px 6px 8px}
-.vlks .vlksh>i{flex:none;width:32px;height:32px;border-radius:50%;background:#FDEBD0;color:#D97706;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
-.vlks .vlksh>b{flex:1 1 0;min-width:0;font-size:20px;font-weight:800;color:#2B241A}
-.vlks .vlksh>span{flex:none;font-size:13.5px;font-weight:700;color:#A89C8A}
-.vlks .vlksp{flex:0 0 auto;margin:0 6px;min-height:4.5em;font-size:16.5px;line-height:1.5;color:#5C5246;text-wrap:wrap}.vlks .vlksp b{color:#2B241A}
-.vlks .vlksi{flex:1 1 0;min-height:0;margin:10px 6px 0;display:flex;align-items:flex-start;justify-content:center}
-.vlks .vlksi>.btn{align-self:center}
-.vlks .vlksi{position:relative}.vlks .vlksi img.vlks1{position:absolute;left:50%;top:calc(50% + 46px);width:min(300px,86%);transform:translateX(-50%);max-height:none}
-.vlks .vlksi img{display:block;max-width:100%;max-height:100%;border-radius:16px;border:1.5px solid #E7E0D2;background:#fff}
-.vlks .vlksi .btn{padding:1rem 2.2rem;font-size:1.15rem;border-radius:18px;background:#D97706;border-color:#D97706;color:#fff}
-.vlks .vbtns .btn:not(.main){background:#fff;border-color:#E7E0D2;color:#5C5246}
-@media (max-height:700px){.vlks .vlksh{margin:10px 6px 6px}.vlks .vlksh>b{font-size:18px}.vlks .vlksp{font-size:15px}}
 .vlkp .vlkgp{flex:0 0 auto;margin:18px 6px 14px;font-size:17px;font-weight:700;color:#2B241A}
 .vlkp .vlkpk{flex:0 0 auto;display:flex;align-items:center;gap:14px;margin:0 6px 12px;padding:14px 14px 14px 16px;background:#fff;border:1.5px solid #E7E0D2;border-radius:18px;color:#B8AD9C;text-decoration:none}
 .vlkp .vlkpt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-wrap:wrap}

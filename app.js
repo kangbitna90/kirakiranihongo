@@ -2818,36 +2818,24 @@ function vocabLockWidget() {
 // 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
 const VLK_SC = 'https://www.icloud.com/shortcuts/731e1d8d681848718e0c91570692bb00';
 const VLKG = [
-  ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>열리면 파란 <b>단축어 추가</b>를 눌러요.<br>추가했으면 돌아와서 <b>다음</b>을 눌러요.', ''],
-  ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 눌러요.<br><b>새로운 자동화</b>나 오른쪽 위 <b>+</b>를 누르고<br><b>특정 시간</b>을 골라요.', 's2'],
-  ['시각 정하기', '단어가 바뀔 시각을 정해요.<br>아래에서 <b>즉시 실행</b>을 고르고<br>오른쪽 위 <b>다음</b>을 눌러요.', 's3'],
-  ['받은 단축어 고르기', '<b>나의 단축어</b>에 있는<br><b>키라키라 잠금화면</b>을 눌러요.', 's4'],
-  ['만들어졌는지 보기', '자동화에 이런 줄이 생기면 된 거예요.<br>하루에 여러 번 바뀌게 하려면<br>다른 시각으로 하나 더 만들어요.', 's5'],
-  ['지금 바로 띄우기', '하단 <b>보관함</b>에서<br><b>키라키라 잠금화면</b>을 눌러요.<br>묻는 창이 뜨면 <b>허용</b>을 눌러요.', 's6'],
+  ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>열리면 파란 <b>단축어 추가</b>를 눌러요.'],
+  ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br><b>새로운 자동화</b>나 오른쪽 위 <b>+</b>를 눌러요.<br><b>특정 시간</b>을 고르고 시각을 정해요.<br>그 아래 <b>즉시 실행</b>을 고른 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
+  ['받은 단축어 고르기', '목록에서 <b>키라키라 잠금화면</b>을 눌러요.<br>자동화에 한 줄이 생기면 된 거예요.'],
+  ['지금 바로 띄우기', '<b>보관함</b>의 <b>키라키라 잠금화면</b>을 눌러요.<br>묻는 창이 뜨면 <b>허용</b>을 눌러요.'],
 ];
-// 한 단계씩 넘기며 본다(사진 한 장 + 짧은 설명). 12-31 사용자: "사진을 붙여서 설명하면 어때?"
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
-  app.innerHTML = `<div class="vapp vlk vlkg vlks"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
-    <div class="vlksh"><i id="vlksn"></i><b id="vlkst"></b><span id="vlksc"></span></div>
-    <p class="vlksp" id="vlksp"></p>
-    <div class="vlksi" id="vlksi"></div>
-    <div class="vbtns"><button class="btn" id="vlkprev">이전</button><button class="btn main" id="vlknext">다음</button></div></div>`;
-  const $ = id => document.getElementById(id), N = VLKG.length;
-  const get = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
-  let k = 0;
-  const show = () => {
-    const [t, d, im] = VLKG[k];
-    $('vlksn').textContent = k + 1; $('vlkst').textContent = t; $('vlksc').textContent = `${k + 1} / ${N}`; $('vlksp').innerHTML = d;
-    $('vlksi').innerHTML = im ? `<img src="img/lockguide/${im}.jpg?v=${V}" alt="${t} 화면">` : `<button class="btn main" id="vlkopen">단축어 받기</button><img class="vlks1" src="img/lockguide/s1.jpg?v=${V}" alt="단축어 추가 단추">`;
-    if (!im) $('vlkopen').onclick = get;
-    $('vlkprev').style.visibility = k ? '' : 'hidden'; $('vlknext').textContent = k === N - 1 ? '끝' : '다음';
-  };
-  $('vlkprev').onclick = () => { if (k) { k--; show(); } };
-  $('vlknext').onclick = () => { if (k < N - 1) { k++; show(); } else location.hash = '#/vocab/lock/wall'; };
-  show();
-  VLKG.forEach(s => { if (s[2]) new Image().src = `img/lockguide/${s[2]}.jpg?v=${V}`; }); // 다음 사진을 미리 받아 둔다
+  app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
+    <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
+    <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <p class="vlkgn">하루에 여러 번 바뀌게 하려면<br>2번과 3번을 다른 시각으로 한 번 더 해요.</p>
+    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
+  document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
+  { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
+    const g = app.querySelector('.vlkgl'), fit = () => { if (!g.isConnected) return; g.classList.remove('t1'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1'); };
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); // 글꼴이 늦게 뜨면 다시 잰다
+  }
 }
 function route() {
   const [p, qs] = decodeURIComponent(location.hash.slice(2)).split('?'), [a, b, c, d] = p.split('/'), q = new URLSearchParams(qs);
