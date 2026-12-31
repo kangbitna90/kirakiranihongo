@@ -2640,6 +2640,29 @@ function vlkRefresh() {
   s.onload = () => { s.remove(); if (old) window.VB = old; if (VOC[c.l]) go(VOC[c.l]); }; s.onerror = () => s.remove();
   document.body.appendChild(s);
 }
+// 잠금화면 위젯에 보여 줄 단어 목록을 앱 안(Library/lockword/widget.json)에 쓴다. 아이폰 쪽(WidgetBridge.swift)이 위젯과 같이 쓰는 폴더로 옮긴다
+// l = 급수, rows = 그 급수에서 열려 있는 단어. 같은 급수·같은 구매 상태로는 하루에 한 번만 다시 뽑는다
+function vlkWidget(l, rows, force) {
+  const fsys = vlkFile(); if (!fsys || !rows || !rows.length) return;
+  const tag = `${l}|${vPro() ? 1 : 0}|${rows.length}|${new Date().toDateString()}`;
+  if (!force && localStorage.getItem('vwdg') === tag) return;
+  const pick = rows.map((r, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, VLK_N).map(x => [rows[x[1]][0], rows[x[1]][1] || '', rows[x[1]][2] || '']);
+  const json = JSON.stringify({ l, min: 30, words: pick });
+  fsys.writeFile({ path: `${VLK_DIR}/widget.json`, data: btoa(unescape(encodeURIComponent(json))), directory: 'LIBRARY', recursive: true })
+    .then(() => { try { localStorage.setItem('vwdg', tag); } catch (e) {} }).catch(() => {});
+}
+// 앱을 켤 때: 꾸미기에서 고른 급수(없으면 마지막에 공부한 급수, 그것도 없으면 N3)로 위젯 단어를 준비한다
+function vlkWidgetBoot() {
+  if (!(INAPP && VLK_OK)) return;
+  const c = vlkGet(), openL = l => vPro() || !!VFREE[l], L = vlastGet().l;
+  const l = c.l && openL(c.l) ? c.l : L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3;
+  const go = rows => vlkWidget(l, vlkPool(l, rows));
+  if (VOC[l]) return go(VOC[l]);
+  const old = window.VB; window.VB = (n, rows) => { VOC[n] = rows; if (n) vFixLevel(n, rows); };
+  const s = document.createElement('script'); s.src = `data/vocab/n${l}.js?v=${V}`;
+  s.onload = () => { s.remove(); if (old) window.VB = old; if (VOC[l]) go(VOC[l]); }; s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
 function vocabLock() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
@@ -2648,7 +2671,7 @@ function vocabLock() {
   if (!c.l || !openL(c.l)) { const L = vlastGet().l; c.l = L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3; }
   let rows = null, sample = ['約束', 'やくそく', '약속'], img = null, big = '', box = [0, 0], busy = false;
   const chip = (k, v, t, on, x) => `<button type="button" class="vlkc${on ? ' on' : ''}" data-${k}="${v}"${x || ''}>${t}</button>`;
-  app.innerHTML = `<div class="vapp vlk"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>잠금화면에 단어 띄우기</b></div></div>
+  app.innerHTML = `<div class="vapp vlk"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="방식 고르기">‹</a><b>배경화면으로 띄우기</b></div></div>
     <div class="vlkpv" id="vlkpv"><canvas id="vlkcv" aria-label="잠금화면 미리보기"></canvas></div>
     <p class="vlkhint" id="vlkhint">단어를 손가락으로 끌어서 옮겨요</p>
     <div class="vlkrows">
@@ -2690,7 +2713,7 @@ function vocabLock() {
   };
   const redraw = () => vlkFonts(c, sample).then(paint);
   const save = () => vlkSet(c);
-  const setLevel = l => { c.l = l; rows = null; loadVocab(l, all => { rows = vlkPool(l, all); if (rows.length) sample = rows[0]; redraw(); }); };
+  const setLevel = l => { c.l = l; rows = null; loadVocab(l, all => { rows = vlkPool(l, all); if (rows.length) sample = rows[0]; redraw(); if (INAPP) vlkWidget(l, rows, true); }); };
   addEventListener('resize', fit); fit(); setLevel(c.l);
   if (c.bg === 'photo') vlkImg(localStorage.getItem('vlockbg')).then(i => { if (i) img = i; else c.bg = 'def'; marks(); paint(); });
   function marks() {
@@ -2749,22 +2772,65 @@ function vocabLock() {
       .catch(() => { busy = false; goB.disabled = false; goB.textContent = '잠금화면에 쓰기'; say('만들지 못했어요. 앱을 껐다 켠 뒤 다시 해 주세요.'); });
   };
 }
+// 방식 고르기 (#/vocab/lock): 위젯(쉬움) 또는 배경화면(크게 꾸미기). 사용자 2026-12-31 "위젯 혹은 배경화면 단축어 받기 중 선택할 수 있게"
+function vocabLockPick() {
+  if (!VLK_OK) return void location.replace('#/vocab');
+  document.body.classList.add('vmode');
+  const ph = k => `<span class="vlkph ${k}" aria-hidden="true"><i></i>${k === 'wd' ? '<u></u>' : '<b>単語</b>'}</span>`;
+  const card = (k, href, t, tag, d) => `<a class="vlkpk" href="${href}">${ph(k)}<span class="vlkpt"><b>${t}</b><em>${tag}</em><span>${d}</span></span><svg viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+  app.innerHTML = `<div class="vapp vlk vlkp"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab" aria-label="급수 고르기">‹</a><b>잠금화면에 단어 띄우기</b></div></div>
+    <p class="vlkgp">어떤 방식으로 띄울까요?</p>
+    ${card('wd', '#/vocab/lock/widget', '위젯', '설정이 쉬워요', '쓰던 배경화면 그대로 두고<br>시계 아래에 작게 띄워요.')}
+    ${card('wl', '#/vocab/lock/wall', '배경화면', '크게 꾸밀 수 있어요', '사진·글씨체·색·자리를 골라<br>크게 띄워요. 단축어 설정이 필요해요.')}
+    <div class="vlkfill"></div></div>`;
+}
+// 위젯 넣는 법 (#/vocab/lock/widget). 급수를 고르면 위젯에 뜰 단어 묶음을 바꿔 쓴다
+const VLKW = [
+  ['잠금화면 배경을 꾹 누르기', '시계가 보이는 잠금화면에서<br>배경을 1~2초 꾹 누르고 있어요.<br>아래에 <b>사용자화</b>가 나오면 눌러요.'],
+  ['‘잠금 화면’ 고르기', '시계 아래 <b>위젯 추가</b> 칸을 눌러요.'],
+  ['‘키라키라’ 넣기', '목록에서 <b>키라키라</b>를 눌러 넣고<br>오른쪽 위 <b>완료</b>를 눌러요.'],
+];
+function vocabLockWidget() {
+  if (!VLK_OK) return void location.replace('#/vocab');
+  document.body.classList.add('vmode');
+  const c = vlkGet(), openL = l => vPro() || !!VFREE[l];
+  if (!c.l || !openL(c.l)) { const L = vlastGet().l; c.l = L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3; }
+  app.innerHTML = `<div class="vapp vlk vlkg vlkw"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="방식 고르기">‹</a><b>위젯으로 띄우기</b></div></div>
+    <div class="vlkrows"><b class="vlkh">위젯에 띄울 급수</b><div class="vlkr" id="vlkl">${[5, 4, 3, 2, 1].map(l => `<button type="button" class="vlkc${c.l === l ? ' on' : ''}" data-l="${l}"${openL(l) ? '' : ' data-lock="1"'}>${openL(l) ? '' : '🔒 '}N${l}</button>`).join('')}</div></div>
+    <p class="vlkhint" id="vlkhint">단어는 30분마다 다음 단어로 바뀌어요.</p>
+    <ol class="vlkgl">${VLKW.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <p class="vlkgn">가운데에 두려면 <b>빈 칸</b>, <b>키라키라 단어</b>, <b>빈 칸</b><br>순서로 세 개를 넣어요.</p></div>`;
+  const hint = document.getElementById('vlkhint'), say = (t, warn) => { hint.textContent = t || '단어는 30분마다 다음 단어로 바뀌어요.'; hint.classList.toggle('warn', !!warn); };
+  const setLevel = l => { c.l = l; vlkSet(c); document.querySelectorAll('#vlkl .vlkc').forEach(b => b.classList.toggle('on', +b.dataset.l === l)); loadVocab(l, all => { if (INAPP) vlkWidget(l, vlkPool(l, all), true); }); };
+  document.getElementById('vlkl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.lock) return say('이 급수는 정식 버전에서 열려요.', 1); say(''); setLevel(+b.dataset.l); };
+  setLevel(c.l);
+  { const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1'); }
+  // 아이폰 쪽(WidgetBridge.swift)이 적어 둔 연결 여부를 읽어 알려 준다
+  const fsys = INAPP && vlkFile();
+  if (fsys && fsys.readFile) fsys.readFile({ path: `${VLK_DIR}/widget-status.json`, directory: 'LIBRARY' }).then(r => {
+    let ok; try { ok = JSON.parse(typeof r.data === 'string' ? atob(r.data) : '{}').ok; } catch (e) { return; }
+    if (!hint.isConnected || hint.classList.contains('warn')) return;
+    if (ok === true) hint.textContent = '✓ 위젯 준비됨 · 30분마다 다음 단어로 바뀌어요.';
+    else if (ok === false) { hint.textContent = '위젯에 급수가 전달되지 않고 있어요.'; hint.classList.add('warn'); }
+  }).catch(() => {});
+}
 // 처음 한 번 하는 단축어 설정 안내 (#/vocab/lock/guide)
+// 나눠 주는 단축어(단어 배경화면 만들기 + 배경화면 사진 설정). 단축어를 고쳐서 다시 공유하면 이 주소도 바꾼다
+const VLK_SC = 'https://www.icloud.com/shortcuts/731e1d8d681848718e0c91570692bb00';
 const VLKG = [
-  ['단축어 앱 열기', '아래 가운데 <b>자동화</b>를 누르고<br>오른쪽 위 <b>+</b>를 눌러요.'],
-  ['‘특정 시간’ 고르기', '단어가 바뀔 시각을 정하고<br><b>즉시 실행</b>을 고른 뒤 <b>다음</b>을 눌러요.'],
-  ['‘키라키라’ 동작 넣기', '<b>새로운 빈 자동화</b>를 누르고 검색 칸에 <b>키라키라</b>를 쳐서<br><b>단어 배경화면 만들기</b>를 골라요.'],
-  ['‘배경화면 설정’ 넣기', '검색 칸에 <b>배경화면</b>을 쳐서 <b>배경화면 설정</b>을 골라요.<br><b>잠금 화면</b>만 고르고 <b>미리보기 보기</b>는 꺼요.'],
-  ['완료 누르기', '이제 정한 시각마다 단어가 바뀌어요.<br>더 자주 바꾸려면 시각을 바꿔 가며 한 번 더 만들어요.'],
+  ['단축어 받기', '아래 <b>단축어 받기</b>를 눌러요.<br>단축어 앱이 열리면<br>파란 <b>단축어 추가</b>를 눌러요.'],
+  ['자동화 만들기', '단축어 앱 하단 중앙 <b>자동화</b>를 누르고<br><b>새로운 자동화</b>나 오른쪽 위 <b>+</b>를 눌러요.<br><b>특정 시간</b>을 고르고 시각을 정해요.<br>그 아래 <b>즉시 실행</b>을 고른 뒤<br>오른쪽 위 <b>다음</b>을 눌러요.'],
+  ['받은 단축어 고르기', '<b>나의 단축어</b>에 보이는<br><b>키라키라 잠금화면</b>을 한 번 눌러요.<br>목록에 한 줄이 생기면 끝난 거예요.'],
 ];
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
-  app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
+  app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
     <p class="vlkgp">아이폰 규칙 때문에 처음 한 번만<br>단축어 앱에서 설정해야 해요.</p>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 앱 열기</button></div></div>`;
-  document.getElementById('vlkopen').onclick = () => { if (INAPP) location.href = 'shortcuts://'; else alert('실제 앱에서는 단축어 앱이 열려요.'); };
+    <p class="vlkgn">처음 바뀔 때 묻는 창이 뜨면 <b>허용</b>을 눌러요.<br>더 자주 바꾸려면 2·3번을 시각만 바꿔 한 번 더 해요.</p>
+    <div class="vbtns one"><button class="btn main" id="vlkopen">단축어 받기</button></div></div>`;
+  document.getElementById('vlkopen').onclick = () => { if (!INAPP) return alert('실제 앱에서는 단축어 받는 화면이 열려요.'); if (!window.open(VLK_SC, '_blank')) location.href = VLK_SC; };
   { // 작은 화면에서 넘치면 설명 글씨를 한 단계 줄인다
     const g = app.querySelector('.vlkgl'); if (g.scrollHeight > g.clientHeight + 1) g.classList.add('t1');
   }
@@ -2782,7 +2848,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !(INAPP || PREVIEW)) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다 (?app=1 미리보기는 허용)
-  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : b === 'lock' ? (c === 'guide' ? vocabLockGuide() : vocabLock()) : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
+  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : b === 'lock' ? (c === 'guide' ? vocabLockGuide() : c === 'wall' ? vocabLock() : c === 'widget' ? vocabLockWidget() : vocabLockPick()) : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();
@@ -2795,6 +2861,7 @@ if (INAPP || PREVIEW) {
   document.body.classList.add('inapp'); if (INAPP) document.body.classList.add('native'); else if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.body.classList.add('standalone'); // 홈 화면에 추가해 전체 화면으로 연 경우: 상태바 밑에서 바로 시작(실제 앱과 같은 자리) // .native = 실제 앱: 상태바 밑까지 그리므로 위 최소 여백이 필요하다
   document.querySelectorAll('.fnav a').forEach(a => a.getAttribute('href') === '/sitemap.xml' ? a.remove() : (a.href = 'https://kirakiranihongo.com' + a.getAttribute('href')));
   if (!location.hash || location.hash === '#/') location.replace('#/vocab/start'); // 앱을 켜면 대문부터
+  if (INAPP) setTimeout(vlkWidgetBoot, 7000); // 잠금화면 위젯에 보여 줄 단어를 준비한다
   if (INAPP) setTimeout(vlkRefresh, 5000); // 잠금화면 단어 묶음을 하루에 한 번쯤 새로 뽑는다
   if (INAPP) iapInit(); // 스토어 결제(RevenueCat)는 실제 앱에서만
 }
