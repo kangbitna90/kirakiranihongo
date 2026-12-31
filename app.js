@@ -2840,7 +2840,7 @@ function vocabLockGuide() {
   const show = () => {
     const [t, d, im] = VLKG[k];
     $('vlksn').textContent = k + 1; $('vlkst').textContent = t; $('vlksc').textContent = `${k + 1} / ${N}`; $('vlksp').innerHTML = d;
-    $('vlksi').innerHTML = im ? `<img src="img/lockguide/${im}.jpg?v=${V}" alt="${t} 화면">` : '<button class="btn main" id="vlkopen">단축어 받기</button>';
+    $('vlksi').innerHTML = im ? `<img src="img/lockguide/${im}.jpg?v=${V}" alt="${t} 화면">` : `<button class="btn main" id="vlkopen">단축어 받기</button><img class="vlks1" src="img/lockguide/s1.jpg?v=${V}" alt="단축어 추가 단추">`;
     if (!im) $('vlkopen').onclick = get;
     $('vlkprev').style.visibility = k ? '' : 'hidden'; $('vlknext').textContent = k === N - 1 ? '끝' : '다음';
   };

@@ -1456,6 +1456,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vlks .vlksp{flex:0 0 auto;margin:0 6px;min-height:4.5em;font-size:16.5px;line-height:1.5;color:#5C5246;text-wrap:wrap}.vlks .vlksp b{color:#2B241A}
 .vlks .vlksi{flex:1 1 0;min-height:0;margin:10px 6px 0;display:flex;align-items:flex-start;justify-content:center}
 .vlks .vlksi>.btn{align-self:center}
+.vlks .vlksi{position:relative}.vlks .vlksi img.vlks1{position:absolute;left:50%;top:calc(50% + 46px);width:min(300px,86%);transform:translateX(-50%);max-height:none}
 .vlks .vlksi img{display:block;max-width:100%;max-height:100%;border-radius:16px;border:1.5px solid #E7E0D2;background:#fff}
 .vlks .vlksi .btn{padding:1rem 2.2rem;font-size:1.15rem;border-radius:18px;background:#D97706;border-color:#D97706;color:#fff}
 .vlks .vbtns .btn:not(.main){background:#fff;border-color:#E7E0D2;color:#5C5246}
