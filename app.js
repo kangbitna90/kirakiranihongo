@@ -2539,7 +2539,7 @@ const VLK_DIR = 'lockword', VLK_N = 300, VLK_S = [.5, 1.8];
 const VLK_COL = ['#ffffff', '#111111', '#ffd166', '#ff9f6b', '#ff8fa3', '#c9a7f5', '#9ad1ff', '#b8e6b0'];
 const VLK_JF = { '': '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif', exam: '"KiraExam","Hiragino Mincho ProN","KiraRareHan",serif', round: '"KiraRound","Hiragino Maru Gothic ProN","KiraRareHan",sans-serif' };
 const VLK_KF = '"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-const VLK_DEF = { l: 0, x: .5, y: .62, s: 1, f: '', c: '#ffffff', bg: 'def', bc: '#334155', on: 0, t: 0 };
+const VLK_DEF = { l: 0, x: .5, y: VLK_AND ? .8 : .62, /* 안드로이드(픽셀)는 알림이 없으면 큰 시계가 화면 가운데까지 내려와서 처음 자리를 더 아래로 둔다 */ s: 1, f: '', c: '#ffffff', bg: 'def', bc: '#334155', on: 0, t: 0 };
 const vlkGet = () => { try { return Object.assign({}, VLK_DEF, JSON.parse(localStorage.getItem('vlock') || '{}')); } catch (e) { return Object.assign({}, VLK_DEF); } };
 const vlkSet = c => { try { localStorage.setItem('vlock', JSON.stringify(c)); } catch (e) {} };
 // 잠금화면 그림 크기(기기 픽셀). 미리보기(?app=1)는 아이폰 15 크기로 본다
