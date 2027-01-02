@@ -81,7 +81,8 @@ jobs:
         working-directory: app/android
         run: |
           [ -s lockscreen.png ] || exit 0
-          convert lockscreen.png -resize 540x -quality 82 lockscreen.jpg
+          python3 -m pip install --quiet pillow
+          python3 -c "from PIL import Image; i=Image.open('lockscreen.png').convert('RGB'); i.thumbnail((540,1400)); i.save('lockscreen.jpg',quality=82)"
           echo LOCKSHOT_BEGIN; base64 -w0 lockscreen.jpg; echo; echo LOCKSHOT_END
       - uses: actions/upload-artifact@v4
         if: always()
