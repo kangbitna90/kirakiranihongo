@@ -71,8 +71,9 @@ jobs:
           working-directory: app/android
           script: |
             ./gradlew --no-daemon :app:connectedDebugAndroidTest
-            adb shell input keyevent 26
-            sleep 3
+            adb shell locksettings set-disabled false
+            adb shell input keyevent 223
+            sleep 4
             adb shell input keyevent 224
             sleep 4
             adb exec-out screencap -p > lockscreen.png
