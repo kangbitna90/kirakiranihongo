@@ -76,6 +76,13 @@ jobs:
             adb shell input keyevent 224
             sleep 4
             adb exec-out screencap -p > lockscreen.png
+      - name: 잠금화면 그림을 기록에도 남기기(작게 줄여서)
+        if: always()
+        working-directory: app/android
+        run: |
+          [ -s lockscreen.png ] || exit 0
+          convert lockscreen.png -resize 540x -quality 82 lockscreen.jpg
+          echo LOCKSHOT_BEGIN; base64 -w0 lockscreen.jpg; echo; echo LOCKSHOT_END
       - uses: actions/upload-artifact@v4
         if: always()
         with:
