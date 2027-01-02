@@ -1462,6 +1462,7 @@ html:has(body.inapp),body.inapp{touch-action:manipulation}
 .vlkp .vlkph>u{position:absolute;left:9px;top:45px;width:30px;height:13px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #D97706}
 .vlkp .vlkph>b{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:19px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .vlkp .vlkfill{flex:1 1 0}
+.vlkd .vlkfill{flex:1 1 0}.vlkd .vlkrows{margin-top:6px}.vlkd .vlkhint{min-height:1.3em;margin:12px 6px 0}.vlkd .vlkgn b{color:#5C5246}.vlkd .vbtns .btn:not(.main){background:#fff;border-color:#E7E0D2;color:#5C5246}
 .vlkw .vlkrows{margin-top:14px}.vlkw .vlkhint{margin:10px 6px 12px;text-align:left}
 @media (max-height:700px){.vlkg .vlkgp{margin:10px 6px 8px;font-size:15px}.vlkg .vlkgt img{margin-bottom:12.5px}.vlkg .vlkgn{margin:8px 6px 2px;font-size:13px}}
 @media (max-height:740px){.vlk .vlkrows{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-top:8px}.vlk .vlkh{margin:0}.vlk .vlkc{height:34px;font-size:13px}.vlk .vlkcol{height:36px}.vlk .vlksw{width:28px;height:28px}.vlk .vlkpv{margin-top:9px}.vlk .vlkhint{margin-top:7px;font-size:12px}.vlk .vbtns{margin-top:9px}.vlk .vbtns .btn{padding:.7rem}}
