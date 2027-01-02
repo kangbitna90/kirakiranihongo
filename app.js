@@ -733,7 +733,8 @@ const CAP = window.Capacitor, INAPP = !!(CAP && CAP.isNativePlatform && CAP.isNa
 const PREVIEWQ = new URLSearchParams(location.search).get('app') === '1';
 const PREVIEW = PREVIEWQ || (() => { try { return sessionStorage.getItem('vpreview') === '1'; } catch (e) { return false; } })();
 // 잠금화면에 단어 띄우기(#/vocab/lock)를 보여 줄지: 미리보기와 아이폰 앱에서만
-const VLK_OK = PREVIEW || (INAPP && !!CAP.getPlatform && CAP.getPlatform() === 'ios');
+const VLK_AND = INAPP ? !!CAP.getPlatform && CAP.getPlatform() === 'android' : PREVIEW && new URLSearchParams(location.search).get('os') === 'android'; // 안드로이드: 앱이 잠금화면 배경을 직접 바꾼다(위젯·단축어 없음)
+const VLK_OK = PREVIEW || (INAPP && !!CAP.getPlatform && (CAP.getPlatform() === 'ios' || VLK_AND));
 if (PREVIEWQ) { try { sessionStorage.setItem('vpreview', '1'); } catch (e) {} }
 const IAP = { key: { ios: '', android: '' }, ent: 'pro', pkg: null, price: '', busy: false };
 const iapPlugin = () => INAPP && CAP.registerPlugin ? (IAP.p ||= CAP.registerPlugin('Purchases')) : null;
@@ -2538,7 +2539,7 @@ const VLK_DIR = 'lockword', VLK_N = 300, VLK_S = [.5, 1.8];
 const VLK_COL = ['#ffffff', '#111111', '#ffd166', '#ff9f6b', '#ff8fa3', '#c9a7f5', '#9ad1ff', '#b8e6b0'];
 const VLK_JF = { '': '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","KiraRareHan",sans-serif', exam: '"KiraExam","Hiragino Mincho ProN","KiraRareHan",serif', round: '"KiraRound","Hiragino Maru Gothic ProN","KiraRareHan",sans-serif' };
 const VLK_KF = '"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-const VLK_DEF = { l: 0, x: .5, y: .62, s: 1, f: '', c: '#ffffff', bg: 'def', bc: '#334155', on: 0, t: 0 };
+const VLK_DEF = { l: 0, x: .5, y: VLK_AND ? .8 : .62, /* 안드로이드(픽셀)는 알림이 없으면 큰 시계가 화면 가운데까지 내려와서 처음 자리를 더 아래로 둔다 */ s: 1, f: '', c: '#ffffff', bg: 'def', bc: '#334155', on: 0, t: 0 };
 const vlkGet = () => { try { return Object.assign({}, VLK_DEF, JSON.parse(localStorage.getItem('vlock') || '{}')); } catch (e) { return Object.assign({}, VLK_DEF); } };
 const vlkSet = c => { try { localStorage.setItem('vlock', JSON.stringify(c)); } catch (e) {} };
 // 잠금화면 그림 크기(기기 픽셀). 미리보기(?app=1)는 아이폰 15 크기로 본다
@@ -2653,7 +2654,7 @@ function vlkWidget(l, rows, force) {
 }
 // 앱을 켤 때: 꾸미기에서 고른 급수(없으면 마지막에 공부한 급수, 그것도 없으면 N3)로 위젯 단어를 준비한다
 function vlkWidgetBoot() {
-  if (!(INAPP && VLK_OK)) return;
+  if (!(INAPP && VLK_OK) || VLK_AND) return;
   const c = vlkGet(), openL = l => vPro() || !!VFREE[l], L = vlastGet().l;
   const l = c.l && openL(c.l) ? c.l : L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3;
   const go = rows => vlkWidget(l, vlkPool(l, rows));
@@ -2671,7 +2672,7 @@ function vocabLock() {
   if (!c.l || !openL(c.l)) { const L = vlastGet().l; c.l = L >= 1 && L <= 5 && openL(L) ? L : [3, 5, 4, 2, 1].find(openL) || 3; }
   let rows = null, sample = ['約束', 'やくそく', '약속'], img = null, big = '', box = [0, 0], busy = false;
   const chip = (k, v, t, on, x) => `<button type="button" class="vlkc${on ? ' on' : ''}" data-${k}="${v}"${x || ''}>${t}</button>`;
-  app.innerHTML = `<div class="vapp vlk"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock" aria-label="방식 고르기">‹</a><b>배경화면으로 띄우기</b></div></div>
+  app.innerHTML = `<div class="vapp vlk"><div class="vlktop"><div class="vbar"><a class="vback" href="${VLK_AND ? '#/vocab' : '#/vocab/lock'}" aria-label="${VLK_AND ? '급수 고르기' : '방식 고르기'}">‹</a><b>${VLK_AND ? '잠금화면에 단어 띄우기' : '배경화면으로 띄우기'}</b></div></div>
     <div class="vlkpv" id="vlkpv"><canvas id="vlkcv" aria-label="잠금화면 미리보기"></canvas></div>
     <p class="vlkhint" id="vlkhint">단어를 손가락으로 끌어서 옮겨요</p>
     <div class="vlkrows">
@@ -2768,8 +2769,9 @@ function vocabLock() {
     if (!INAPP) return void (location.hash = '#/vocab/lock/guide'); // 미리보기: 파일은 만들지 않고 안내만 보여 준다
     busy = true; goB.disabled = true; goB.textContent = '단어 그림 만드는 중…';
     vlkWrite(c, rows, big, (i, n) => { goB.textContent = `단어 그림 만드는 중 ${i}/${n}`; })
+      .then(() => { if (!VLK_AND) return; goB.textContent = '잠금화면에 넣는 중…'; const P = vlkAnd(); return P.apply({ restart: true }).then(() => P.schedule({ minutes: vlkEv(c) })); }) // 안드로이드: 바로 잠금화면에 넣고 자동으로 바뀌게 한다
       .then(() => { location.hash = '#/vocab/lock/guide'; })
-      .catch(() => { busy = false; goB.disabled = false; goB.textContent = '잠금화면에 쓰기'; say('만들지 못했어요. 앱을 껐다 켠 뒤 다시 해 주세요.'); });
+      .catch(e => { busy = false; goB.disabled = false; goB.textContent = '잠금화면에 쓰기'; say(VLK_AND && e && e.code === 'NOT_ALLOWED' ? '이 휴대폰은 앱이 배경화면을 바꿀 수 없게 되어 있어요.' : '만들지 못했어요. 앱을 껐다 켠 뒤 다시 해 주세요.'); });
   };
 }
 // 방식 고르기 (#/vocab/lock): 위젯(쉬움) 또는 배경화면(크게 꾸미기). 사용자 2026-12-31 "위젯 혹은 배경화면 단축어 받기 중 선택할 수 있게"
@@ -2823,9 +2825,34 @@ const VLKG = [
   ['받은 단축어 고르기', '목록에서 <b>키라키라 잠금화면</b>을 눌러요.<br>자동화에 한 줄이 생기면 된 거예요.'],
   ['바로 적용하기', '<b>보관함</b>의 <b>키라키라 잠금화면</b>을 눌러요.<br>묻는 창이 뜨면 <b>허용</b>을 눌러요.'],
 ];
+// 안드로이드 쪽 창구(LockWordPlugin.java)와 바뀌는 간격(분)
+const vlkAnd = () => vlkAnd.p || (vlkAnd.p = CAP.registerPlugin('LockWord'));
+const VLK_EV = [[30, '30분'], [60, '1시간'], [180, '3시간'], [1440, '하루']];
+const vlkEv = c => VLK_EV.some(e => e[0] === c.ev) ? c.ev : 60;
+// 안드로이드: 잠금화면에 넣은 뒤 화면 (#/vocab/lock/guide). 간격 고르기, 지금 다음 단어로, 그만 바꾸기
+function vocabLockDone() {
+  const c = vlkGet(); let busy = false;
+  app.innerHTML = `<div class="vapp vlk vlkg vlkd"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>잠금화면에 띄웠어요</b></div></div>
+    <div class="vlkgt"><p class="vlkgp">화면을 껐다 켜면 단어가 보여요.<br>단어는 정한 간격마다 바뀌어요.</p><img src="img/kira-mascot.webp?v=${V}" alt=""></div>
+    <div class="vlkrows"><b class="vlkh">단어가 바뀌는 간격</b><div class="vlkr" id="vlkev">${VLK_EV.map(([m, t]) => `<button type="button" class="vlkc${vlkEv(c) === m ? ' on' : ''}" data-m="${m}">${t}</button>`).join('')}</div></div>
+    <p class="vlkhint" id="vlkhint"></p>
+    <div class="vlkfill"></div>
+    <p class="vlkgn">원래 배경으로 돌아가려면 <b>그만 바꾸기</b>를 누른 뒤<br>휴대폰 설정에서 배경화면을 다시 골라요.</p>
+    <div class="vbtns"><button class="btn" id="vlkoff">그만 바꾸기</button><button class="btn main" id="vlknow">다음 단어로</button></div></div>`;
+  const hint = document.getElementById('vlkhint'), say = (t, bad) => { hint.textContent = t; hint.classList.toggle('warn', !!bad); };
+  const run = (f, ok) => { if (busy) return; if (!INAPP) return say(ok); busy = true; f(vlkAnd()).then(() => say(ok), () => say('바꾸지 못했어요. 꾸미기 화면에서 다시 해 주세요.', 1)).then(() => { busy = false; }); };
+  document.getElementById('vlkev').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; c.ev = +b.dataset.m; c.on = 1; vlkSet(c);
+    [...b.parentNode.children].forEach(x => x.classList.toggle('on', x === b));
+    run(P => P.schedule({ minutes: c.ev }), `${b.textContent}마다 다음 단어로 바뀌어요.`);
+  };
+  document.getElementById('vlknow').onclick = () => run(P => P.apply({}), '다음 단어로 바꿨어요.');
+  document.getElementById('vlkoff').onclick = () => { c.on = 0; vlkSet(c); run(P => P.cancel(), '이제 단어가 바뀌지 않아요.'); };
+}
 function vocabLockGuide() {
   if (!VLK_OK) return void location.replace('#/vocab');
   document.body.classList.add('vmode');
+  if (VLK_AND) return vocabLockDone();
   app.innerHTML = `<div class="vapp vlk vlkg"><div class="vlktop"><div class="vbar"><a class="vback" href="#/vocab/lock/wall" aria-label="꾸미기로">‹</a><b>자동으로 바뀌게 하기</b></div></div>
     <div class="vlkgt"><p class="vlkgp">처음 한 번만 설정해 두면<br>정한 시각마다 단어가 바뀌어요.</p><img src="img/kira-mascot.webp?v=${V}" alt=""></div>
     <ol class="vlkgl">${VLKG.map(([t, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
@@ -2850,7 +2877,7 @@ function route() {
   else if (a === 'search') search(b || '');
   else if (a === 'test') test(lv(b));
   else if (a === 'vocab' && !(INAPP || PREVIEW)) return void location.replace('#/'); // 단어 회독은 앱 전용: 웹사이트에서는 첫 화면으로 보낸다 (?app=1 미리보기는 허용)
-  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : b === 'lock' ? (c === 'guide' ? vocabLockGuide() : c === 'wall' ? vocabLock() : c === 'widget' ? vocabLockWidget() : vocabLockPick()) : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
+  else if (a === 'vocab') { const kn = b === 'hira' ? 'h' : b === 'kata' ? 'k' : 0, g = kn || lv(b); b === 'start' ? vocabCover() : b === 'guide' ? vocabGuide() : b === 'lock' ? (c === 'guide' ? vocabLockGuide() : c === 'wall' ? vocabLock() : c === 'widget' && !VLK_AND ? vocabLockWidget() : VLK_AND ? vocabLock() : vocabLockPick()) : kn && c === 'chart' ? kanaChart(kn) : kn && c === 'test' ? kanaTest(kn) : kn && c === 'write' ? kanaWrite(kn, (+d || 1) - 1) : g ? (+c ? vocab(g, +c - 1) : vocabChapters(g)) : vocabHome(); }
   else if (a === 'random') return void location.replace('#/k/' + K[Math.random() * K.length | 0][0]);
   else if (a === 'guide') guide();
   else notFound();
