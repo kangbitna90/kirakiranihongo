@@ -8,12 +8,18 @@ on:
       - "app/package.json"
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "설치 파일을 Releases 에 시험용으로 올리기 (yes 면 올림)"
+        default: "no"
 permissions:
   contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +43,15 @@ jobs:
           name: kirakira-debug-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+      - name: 시험용 설치 파일을 Releases 에 올리기(로그인 없이 받을 수 있게)
+        if: github.event_name == 'workflow_dispatch' && inputs.release == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk kirakira-test.apk
+          gh release delete android-test --yes --cleanup-tag || true
+          gh release create android-test kirakira-test.apk --prerelease --target "$GITHUB_SHA" \
+            --title "안드로이드 시험용 설치 파일" --notes "시험용입니다. 확인이 끝나면 지웁니다."
   lockscreen:
     runs-on: ubuntu-latest
     timeout-minutes: 45
