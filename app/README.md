@@ -26,6 +26,7 @@
 ## 빌드
 
 - 아이폰: GitHub Actions → **iOS TestFlight** → Run workflow. 끝나면 TestFlight 앱에 새 빌드가 뜬다.
+- 안드로이드(플레이스토어용): GitHub Actions → **Android release** → Run workflow. 끝나면 Artifacts 의 `kirakira-release-aab`(AAB 파일)를 받아 Play Console 에 올린다. Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`(업로드 키)가 필요하다. 버전 코드는 실행 번호가 자동으로 들어간다.
 - 로컬(맥/안드로이드 스튜디오가 있을 때): `cd app && npm ci && npm run sync` 후 `npx cap open ios` 또는 `npx cap open android`.
 
 Capacitor 8 을 쓴다(RevenueCat 플러그인이 8 기준). Capacitor CLI 는 Node 22 이상이 필요하다.
